@@ -5,6 +5,22 @@ Living log for formskills' window. Source files stay comment-free; what they wou
 Current build version: v0.13.0
 Last updated: 2026-11-20 · v0.13.0 version bump only; Antigravity named where the window lists the agent programs; FormVis's token names and values, own names as aliases; 2026-11-19 · the footer names the list's repository with no commit and no version (the entries are in the core log); 2026-11-11 · v0.10.4 version bump only; 2026-11-10 · skill lists notice a changed name or description; the extension check command for your own skills; FORM_FAMILY_DIR without a trailing slash; the reader's front matter quotes and comments; the dev engine bridge refuses foreign pages; v0.10.2 version bump only; 2026-10-25 · the Install and Installed pages; Your skills, the Release row, Trust; search, topics, the format page and Check; editing your own copy; the reader and downloads; where each app's skills come from; chips, cards and the detail pane
 
+## Unreleased · saving and undo {#unreleased-saving-and-undo}
+
+### main.ts · autosave writes to the file that was typed in
+- refers-to: frontend/src/main.ts :: saveTarget, saveNow, openSkill, the editor input listener
+- kind: fix
+- logged: unreleased · 2026-11-29
+
+`saveNow` read the open skill and file when the 800 ms timer fired, not when the person typed. An extension's `open-skill` (or `formskills-cli extensions command`) that opened another skill of the same app inside that window sent the typed text to the other skill's copy, or lost it when that skill had none. The input listener now records the app, skill, file and typed text in `saveTarget`, `saveNow` writes that text there (so a save that waits for an earlier one, or a skill of your own opened meanwhile, which clears the editor, cannot change what is written), and `openSkill` saves first when leaving an edit, as `closeReader` already did.
+
+### main.ts · an extension's Undo keeps work done since
+- refers-to: frontend/src/main.ts :: copyTexts, sameTexts, discardIfUntouched, runAppCommand (edit-start, edit-write, own-new)
+- kind: fix
+- logged: unreleased · 2026-11-29
+
+The Undo button stays until it is clicked, and the steps behind it acted blindly: undoing `edit-start` or `own-new` discarded the whole copy or skill, including anything written by hand afterwards, and undoing `edit-write` wrote the old text over later changes. `edit-start` also took a copy made from the command line after the window loaded as new, and its Undo discarded it. Now `edit-start` asks the engine for the current copies before making one, and registers no Undo when the copy already exists. `edit-start` and `own-new` keep the text of every file as the step left it; Undo saves any open edit, compares, and discards only when nothing changed, otherwise it keeps the copy and says so. `edit-write`'s Undo restores the old text only while the file still holds what the extension wrote. A file that is not text is compared by its size.
+
 ## v0.12.0 · the four agent programs {#v0-12-0}
 
 ### index.html · the window names Antigravity where it lists the agent programs

@@ -213,6 +213,7 @@ let editPath = "";
 let dirty = false;
 let saving: Promise<void> | null = null;
 let saveTimer = 0;
+let saveTarget: { app: string; folder: string; path: string; text: string } | null = null;
 let previewTimer = 0;
 let editSeq = 0;
 let discardArmed = 0;
@@ -358,10 +359,8 @@ function setSave(text: string, fault = false): void {
 async function saveNow(): Promise<void> {
   window.clearTimeout(saveTimer);
   if (saving) await saving;
-  if (!dirty || !reading || !invoke) return;
-  const { app, folder } = reading;
-  const path = editPath;
-  const text = editor.value;
+  if (!dirty || !saveTarget || !invoke) return;
+  const { app, folder, path, text } = saveTarget;
   dirty = false;
   setSave("Saving");
   saving = (async () => {
@@ -489,6 +488,8 @@ function selectTab(original: boolean): void {
 }
 
 editor.addEventListener("input", () => {
+  if (!reading || !editing) return;
+  saveTarget = { app: reading.app, folder: reading.folder, path: editPath, text: editor.value };
   dirty = true;
   setSave("Unsaved changes");
   window.clearTimeout(previewTimer);
@@ -669,6 +670,7 @@ async function openFile(path: string): Promise<void> {
 }
 
 function openSkill(app: string, folder: string): void {
+  if (editing) void saveNow();
   editing = false;
   editSeq += 1;
   checkOpen = false;
@@ -1199,7 +1201,8 @@ async function runInstall(force: boolean): Promise<void> {
       return li;
     });
     if (!force && rows.some((r) => r.error?.includes("with force"))) {
-      const again = el("button", "btn btn-small btn-danger", "Install anyway, replacing your changes there");
+      const clash = rows.some((r) => r.error?.includes(" installed from "));
+      const again = el("button", "btn btn-small btn-danger", clash ? "Install anyway, replacing what is there" : "Install anyway, replacing your changes there");
       again.type = "button";
       again.addEventListener("click", () => void runInstall(true));
       const li = el("li", "install-row");
@@ -1456,6 +1459,35 @@ function syncEditor(app: string, folder: string, path: string, text: string): vo
   void runCheck();
 }
 
+async function copyTexts(app: string, folder: string): Promise<Map<string, string> | null> {
+  if (reading?.app === app && reading.folder === folder && editing) await saveNow();
+  const copy = ((await engine("edits")) as Edit[]).find((e) => e.app === app && e.folder === folder);
+  if (!copy) return null;
+  const texts = new Map<string, string>();
+  for (const f of copy.files) {
+    const file = (await engine("edit_read", { app, skill: folder, path: f.path }).catch(() => null)) as FileText | null;
+    texts.set(f.path, file?.text ?? `\u0000${f.bytes}:${file?.bytes ?? -1}`);
+  }
+  return texts;
+}
+
+function sameTexts(a: Map<string, string>, b: Map<string, string>): boolean {
+  return a.size === b.size && [...a].every(([path, text]) => b.get(path) === text);
+}
+
+async function discardIfUntouched(app: string, folder: string, made: Map<string, string>): Promise<void> {
+  const now = await copyTexts(app, folder);
+  if (!now) return;
+  if (!sameTexts(made, now)) throw new Error(`${folder} was changed after the extension made it, so it was kept; discard it yourself if you no longer want it`);
+  if (reading?.app === app && reading.folder === folder && editing) {
+    if (app === OWN) {
+      editing = false;
+      closeReader();
+    } else await leaveEdit(false);
+  }
+  await engine("edit_discard", { app, skill: folder });
+}
+
 async function runAppCommand(command: string, raw: unknown, step: Step): Promise<unknown> {
   const a = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const str = (k: string): string => {
@@ -1516,13 +1548,16 @@ async function runAppCommand(command: string, raw: unknown, step: Step): Promise
       const skill = str("skill");
       if (app === OWN) throw new HostError(ERR.REFUSED, "your own skills have no original to copy; write them with edit-write");
       const key = editKey(app, skill);
-      const had = editsMap.get(key);
-      if (had) return had;
+      const had = editsMap.get(key) ?? ((await engine("edits")) as Edit[]).find((e) => e.app === app && e.folder === skill);
+      if (had) {
+        editsMap.set(key, had);
+        return had;
+      }
       const made = (await engine("edit_start", { app, skill })) as Edit;
       editsMap.set(key, made);
+      const texts = await copyTexts(app, skill);
       step.undo.push(async () => {
-        if (reading?.app === app && reading.folder === skill && editing) await leaveEdit(false);
-        await engine("edit_discard", { app, skill });
+        if (texts) await discardIfUntouched(app, skill, texts);
         editsMap.delete(key);
         if (chosen) showSkills(chosen);
         updateControls();
@@ -1548,6 +1583,9 @@ async function runAppCommand(command: string, raw: unknown, step: Step): Promise
       editsMap.set(editKey(app, skill), copy);
       syncEditor(app, skill, path, text);
       step.undo.push(async () => {
+        if (reading?.app === app && reading.folder === skill && editing && editPath === path) await saveNow();
+        const now = (await engine("edit_read", { app, skill, path })) as FileText;
+        if (now.text !== text) throw new Error(`${path} in ${skill} was changed after the extension wrote it, so it was kept as it is`);
         const back = (await engine("edit_write", { app, skill, path, text: old })) as Edit;
         editsMap.set(editKey(app, skill), back);
         syncEditor(app, skill, path, old);
@@ -1560,12 +1598,13 @@ async function runAppCommand(command: string, raw: unknown, step: Step): Promise
       const made = (await engine("own_new", { name: str("name"), description: opt("description") })) as Edit;
       editsMap.set(editKey(OWN, made.folder), made);
       await loadOwn();
+      const texts = await copyTexts(OWN, made.folder);
       step.undo.push(async () => {
+        if (texts) await discardIfUntouched(OWN, made.folder, texts);
         if (reading?.app === OWN && reading.folder === made.folder) {
           editing = false;
           closeReader();
         }
-        await engine("edit_discard", { app: OWN, skill: made.folder });
         editsMap.delete(editKey(OWN, made.folder));
         await loadOwn();
         if (chosen === OWN && !reading) showOwn();

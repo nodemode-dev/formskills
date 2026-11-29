@@ -5,6 +5,22 @@ Living log for `formskills-core`, `formskills-cli` and `setup/apps.py`. Source f
 Current build version: v0.13.0
 Last updated: 2026-11-20 · v0.13.0 version bump only; v0.12.0 version bump only; 2026-11-19 · the list of apps comes from the family spec, public apps only, and carries no registry version; the generator keeps the copy of the spec; 2026-11-11 · read and edit read fail on a file that is not text; setup/apps.py's bytecode cache is ignored; 2026-11-10 · edit read notes a non-text file; removing a project install whose folder is gone; formskills.bat forwards every argument; backslashes in a new skill's description; FormPortal's macOS folder for the kept catalogue; front matter comments, nested maps and lists, and quotes as YAML reads them; a changed install without SKILL.md or with extra entries needs force; plain multi-line front matter values, quotes off the joined value, formskills.bat cli and apps; 2026-11-02 · the catalogue from the public download store; 2026-10-26 · the test suite; installing into Claude Code, Codex and Cursor; pins, one-app update, your own skills, script counts; search, the format check, licences and topics; registered in formcompiler; personal edited copies; no partial download; reading one file and packing downloads; released skills fetched, checked and kept, and the dev mode; the generated list of apps that ship skills
 
+## Unreleased · install records {#unreleased-install-records}
+
+### install.rs, main.ts · another app's skill under the same folder name needs force
+- refers-to: core/src/install.rs :: install, origin_name · frontend/src/main.ts :: runInstall · cli/tests/resilience.rs
+- kind: fix
+- logged: unreleased · 2026-11-29
+
+Records were matched by agent target and folder only, so installing a skill from another app (or one of your own) whose folder name matched an earlier install replaced it with no warning. An agent's skills folder holds one folder per name, so the clash cannot be avoided, but it is no longer silent: when the recorded install came from a different app, install stops and names both, and goes ahead only with force. A copy or a release of the same app replaces it as before. The window's "Install anyway" button covers this case too, with its own label.
+
+### install.rs · one install record change at a time
+- refers-to: core/src/install.rs :: hold_records, install, uninstall · data_dir/installed.lock · cli/tests/resilience.rs
+- kind: fix
+- logged: unreleased · 2026-11-29
+
+The window and the command line both read `installed.json`, change it and write it back. Two installs at the same moment could each write their own list, and the later one dropped the other's record, leaving a folder formskills then refused to update or remove. Install and uninstall now hold an exclusive lock on `installed.lock` beside it (the standard library's `File::lock`, no new dependency) from reading the records to writing them; the lock is released when the file closes, so a crashed process never leaves it held.
+
 ## v0.11.0 · family update {#v0-11-0}
 
 ### setup/apps.py, apps.rs, main.ts · the list comes from the family spec

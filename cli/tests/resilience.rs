@@ -96,3 +96,57 @@ fn reading_a_file_that_is_not_text_fails() {
     assert!(ok);
     assert!(out.contains("name: tidy-notes"), "{out}");
 }
+
+#[test]
+fn installing_a_skill_from_another_app_under_the_same_folder_needs_force() {
+    let s = Sandbox::new("clash");
+    let server = Server::start();
+    let e = released(&s, &server);
+    s.json(&["install", "formcut", "cut-video", "--to", "claude"], &env(&e));
+    let installed = s.path("home/.claude/skills/cut-video/SKILL.md");
+    let released_text = std::fs::read_to_string(&installed).unwrap();
+    s.json(&["new", "cut-video", "Mine"], &[]);
+    let (ok, out, err) = s.run(&["install", "yours", "cut-video", "--to", "claude"], &env(&e));
+    assert!(!ok, "{out}");
+    assert!(err.contains("formcut") && err.contains("with force"), "{err}");
+    assert_eq!(std::fs::read_to_string(&installed).unwrap(), released_text);
+    let listed = s.json(&["installed"], &env(&e));
+    assert_eq!(listed["installed"][0]["origin"]["app"], "formcut");
+    s.json(&["install", "yours", "cut-video", "--to", "claude", "--force"], &env(&e));
+    assert_ne!(std::fs::read_to_string(&installed).unwrap(), released_text);
+    let listed = s.json(&["installed"], &env(&e));
+    assert_eq!(listed["installed"][0]["origin"]["app"], "yours");
+}
+
+#[test]
+fn installs_run_at_the_same_time_keep_every_record() {
+    let s = Sandbox::new("together");
+    let server = Server::start();
+    let names: Vec<String> = (0..8).map(|i| format!("skill-{i}")).collect();
+    let cards: Vec<(String, String)> = names.iter().map(|n| (format!("{n}/SKILL.md"), skill_card(n, "Body."))).collect();
+    let entries: Vec<(&str, &str)> = cards.iter().map(|(p, t)| (p.as_str(), t.as_str())).collect();
+    let a = asset(&server, "formcut-skills.zip", &zip_of(&entries));
+    let k = key(7);
+    write_catalogue(&s, &[product("formcut", "2.10.6", Some(a), vec![])], Some(&k));
+    let e = vec![("FORMAI_CATALOG_PUBKEY", public(&k))];
+    s.json(&["fetch", "formcut"], &env(&e));
+    for _ in 0..3 {
+        let running: Vec<std::process::Child> = names
+            .iter()
+            .map(|n| {
+                let mut c = s.command();
+                for (k, v) in &e {
+                    c.env(k, v);
+                }
+                c.args(["install", "formcut", n, "--to", "claude"]).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn().unwrap()
+            })
+            .collect();
+        for mut child in running {
+            assert!(child.wait().unwrap().success());
+        }
+    }
+    let listed = s.json(&["installed"], &env(&e));
+    let mut folders: Vec<String> = listed["installed"].as_array().unwrap().iter().map(|r| r["folder"].as_str().unwrap().to_string()).collect();
+    folders.sort();
+    assert_eq!(folders, names);
+}
