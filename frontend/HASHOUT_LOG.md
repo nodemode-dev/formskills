@@ -12,7 +12,7 @@ Last updated: 2026-11-20 · v0.13.0 version bump only; Antigravity named where t
 - kind: fix
 - logged: unreleased · 2026-11-29
 
-`saveNow` read the open skill and file when the 800 ms timer fired, not when the person typed. An extension's `open-skill` (or `formskills-cli extensions command`) that opened another skill of the same app inside that window sent the typed text to the other skill's copy, or lost it when that skill had none. The input listener now records the app, skill and file it belongs to in `saveTarget`, `saveNow` writes there, and `openSkill` saves first when leaving an edit, as `closeReader` already did.
+`saveNow` read the open skill and file when the 800 ms timer fired, not when the person typed. An extension's `open-skill` (or `formskills-cli extensions command`) that opened another skill of the same app inside that window sent the typed text to the other skill's copy, or lost it when that skill had none. The input listener now records the app, skill, file and typed text in `saveTarget`, `saveNow` writes that text there (so a save that waits for an earlier one, or a skill of your own opened meanwhile, which clears the editor, cannot change what is written), and `openSkill` saves first when leaving an edit, as `closeReader` already did.
 
 ### main.ts · an extension's Undo keeps work done since
 - refers-to: frontend/src/main.ts :: copyTexts, sameTexts, discardIfUntouched, runAppCommand (edit-start, edit-write, own-new)

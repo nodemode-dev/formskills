@@ -213,7 +213,7 @@ let editPath = "";
 let dirty = false;
 let saving: Promise<void> | null = null;
 let saveTimer = 0;
-let saveTarget: { app: string; folder: string; path: string } | null = null;
+let saveTarget: { app: string; folder: string; path: string; text: string } | null = null;
 let previewTimer = 0;
 let editSeq = 0;
 let discardArmed = 0;
@@ -360,8 +360,7 @@ async function saveNow(): Promise<void> {
   window.clearTimeout(saveTimer);
   if (saving) await saving;
   if (!dirty || !saveTarget || !invoke) return;
-  const { app, folder, path } = saveTarget;
-  const text = editor.value;
+  const { app, folder, path, text } = saveTarget;
   dirty = false;
   setSave("Saving");
   saving = (async () => {
@@ -490,7 +489,7 @@ function selectTab(original: boolean): void {
 
 editor.addEventListener("input", () => {
   if (!reading || !editing) return;
-  saveTarget = { app: reading.app, folder: reading.folder, path: editPath };
+  saveTarget = { app: reading.app, folder: reading.folder, path: editPath, text: editor.value };
   dirty = true;
   setSave("Unsaved changes");
   window.clearTimeout(previewTimer);
