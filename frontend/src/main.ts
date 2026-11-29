@@ -1199,7 +1199,8 @@ async function runInstall(force: boolean): Promise<void> {
       return li;
     });
     if (!force && rows.some((r) => r.error?.includes("with force"))) {
-      const again = el("button", "btn btn-small btn-danger", "Install anyway, replacing your changes there");
+      const clash = rows.some((r) => r.error?.includes(" installed from "));
+      const again = el("button", "btn btn-small btn-danger", clash ? "Install anyway, replacing what is there" : "Install anyway, replacing your changes there");
       again.type = "button";
       again.addEventListener("click", () => void runInstall(true));
       const li = el("li", "install-row");

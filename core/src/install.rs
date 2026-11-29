@@ -135,6 +135,16 @@ fn save(records: &[Record]) -> Result<(), String> {
     Ok(())
 }
 
+fn hold_records() -> Result<std::fs::File, String> {
+    let file = records_path().with_extension("lock");
+    if let Some(parent) = file.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
+    }
+    let held = std::fs::OpenOptions::new().create(true).truncate(false).write(true).open(&file).map_err(|e| format!("{}: {e}", file.display()))?;
+    held.lock().map_err(|e| format!("{}: {e}", file.display()))?;
+    Ok(held)
+}
+
 fn now() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
@@ -216,6 +226,10 @@ fn copy_into(from: &Path, part: &Path) -> Result<(), String> {
     Ok(())
 }
 
+fn origin_name(app: &str) -> String {
+    if app == OWN { "your own skills".to_string() } else { app.to_string() }
+}
+
 pub fn install(from: &Path, folder: &str, origin: Origin, target: &Target, force: bool) -> Result<State, String> {
     if !plain(folder) {
         return Err(format!("{folder:?} is not a folder name formskills will write"));
@@ -225,8 +239,15 @@ pub fn install(from: &Path, folder: &str, origin: Origin, target: &Target, force
     }
     let root = target.root()?;
     let dest = root.join(folder);
+    let _held = hold_records()?;
     let mut records = load()?;
     let mine = records.iter().position(|r| r.target == *target && r.folder == folder);
+    if let Some(i) = mine {
+        let was = &records[i].origin.app;
+        if *was != origin.app && !force && std::fs::symlink_metadata(&dest).is_ok() {
+            return Err(format!("{} holds {folder} installed from {}; install again with force to replace it with the one from {}", dest.display(), origin_name(was), origin_name(&origin.app)));
+        }
+    }
     if let Ok(meta) = std::fs::symlink_metadata(&dest) {
         match mine {
             _ if meta.file_type().is_symlink() => return Err(format!("{} is a link formskills did not make; it is left alone", dest.display())),
@@ -261,6 +282,7 @@ pub fn install(from: &Path, folder: &str, origin: Origin, target: &Target, force
 }
 
 pub fn uninstall(target: &Target, folder: &str, force: bool) -> Result<(), String> {
+    let _held = hold_records()?;
     let mut records = load()?;
     let i = records.iter().position(|r| r.target == *target && r.folder == folder).ok_or_else(|| format!("formskills did not install {folder} for {}; nothing was removed", target.describe()))?;
     let now = state_of(&records[i]);
