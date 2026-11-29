@@ -213,6 +213,7 @@ let editPath = "";
 let dirty = false;
 let saving: Promise<void> | null = null;
 let saveTimer = 0;
+let saveTarget: { app: string; folder: string; path: string } | null = null;
 let previewTimer = 0;
 let editSeq = 0;
 let discardArmed = 0;
@@ -358,9 +359,8 @@ function setSave(text: string, fault = false): void {
 async function saveNow(): Promise<void> {
   window.clearTimeout(saveTimer);
   if (saving) await saving;
-  if (!dirty || !reading || !invoke) return;
-  const { app, folder } = reading;
-  const path = editPath;
+  if (!dirty || !saveTarget || !invoke) return;
+  const { app, folder, path } = saveTarget;
   const text = editor.value;
   dirty = false;
   setSave("Saving");
@@ -489,6 +489,8 @@ function selectTab(original: boolean): void {
 }
 
 editor.addEventListener("input", () => {
+  if (!reading || !editing) return;
+  saveTarget = { app: reading.app, folder: reading.folder, path: editPath };
   dirty = true;
   setSave("Unsaved changes");
   window.clearTimeout(previewTimer);
@@ -669,6 +671,7 @@ async function openFile(path: string): Promise<void> {
 }
 
 function openSkill(app: string, folder: string): void {
+  if (editing) void saveNow();
   editing = false;
   editSeq += 1;
   checkOpen = false;
