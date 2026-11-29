@@ -5,6 +5,15 @@ Living log for formskills' window. Source files stay comment-free; what they wou
 Current build version: v0.13.0
 Last updated: 2026-11-20 · v0.13.0 version bump only; Antigravity named where the window lists the agent programs; FormVis's token names and values, own names as aliases; 2026-11-19 · the footer names the list's repository with no commit and no version (the entries are in the core log); 2026-11-11 · v0.10.4 version bump only; 2026-11-10 · skill lists notice a changed name or description; the extension check command for your own skills; FORM_FAMILY_DIR without a trailing slash; the reader's front matter quotes and comments; the dev engine bridge refuses foreign pages; v0.10.2 version bump only; 2026-10-25 · the Install and Installed pages; Your skills, the Release row, Trust; search, topics, the format page and Check; editing your own copy; the reader and downloads; where each app's skills come from; chips, cards and the detail pane
 
+## Unreleased · about and licences {#unreleased-about-and-licences}
+
+### index.html, about.ts, main.ts, demos.ts · Help > About and Licences shows the third-party notices
+- refers-to: frontend/index.html :: #about-open, #about · frontend/src/about.ts :: initNotices · frontend/src/main.ts :: Overlay, setOverlay · frontend/src/demos.ts :: the help menu click listener · frontend/vite.engine.ts :: notices · frontend/src/styles/app.css :: .about-notices
+- kind: feature
+- logged: unreleased · 2026-11-29
+
+The Help menu gains About and Licences under a separator. It opens a fixed pane in the detail area like Trust: the app's own licence, a line on the skills' licences, and a closed Third-party notices section. Opening that section the first time asks the shell's `notices` command for `THIRD-PARTY-NOTICES.txt` and puts it in a `pre` as text (never HTML); a failure says so, names the file beside the app, and asks again next time. The pane is in the first-frame layout, so nothing is built later. The demos' own pages have no About pane, so main.ts looks the nodes up optionally and the demo bundles are unchanged. The dev engine bridge answers `notices` from the repository's file.
+
 ## Unreleased · saving and undo {#unreleased-saving-and-undo}
 
 ### main.ts · autosave writes to the file that was typed in

@@ -48,7 +48,7 @@ if (stage && frame) {
       openDemo(item.dataset.demo ?? "");
       return;
     }
-    if (helpPop && !helpPop.hidden && !target?.closest("#help-menu")) setHelp(false);
+    if (helpPop && !helpPop.hidden && (!target?.closest("#help-menu") || target.closest("#about-open"))) setHelp(false);
   });
   helpOpen?.addEventListener("click", () => setHelp(helpPop ? helpPop.hidden !== false : false));
   exitButton?.addEventListener("click", closeDemo);

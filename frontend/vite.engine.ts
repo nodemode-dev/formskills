@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
 import { createReadStream } from "node:fs";
+import { readFile } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
@@ -64,6 +65,7 @@ const HANDLERS: Record<string, (a: Args) => Promise<unknown>> = {
   extensions_stamp: async () => (await json(["extensions", "stamp"])).stamp,
   extension_requests: async () => json(["extensions", "requests"]),
   extension_answer: async (a) => json(["extensions", "answer", s(a.key), "-"], JSON.stringify({ result: a.result ?? null, ...(a.error ? { error: s(a.error) } : {}) })),
+  notices: async () => readFile(fileURLToPath(new URL("../THIRD-PARTY-NOTICES.txt", import.meta.url)), "utf-8"),
 };
 
 function body(req: IncomingMessage): Promise<Args> {

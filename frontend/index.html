@@ -44,6 +44,8 @@
               <button class="ext-pop-item" type="button" role="menuitem" data-demo="author">Author Demo</button>
               <button class="ext-pop-item" type="button" role="menuitem" data-demo="install">Install Demo</button>
             </div>
+            <div class="ext-pop-sep" role="separator"></div>
+            <button class="ext-pop-item" id="about-open" type="button" role="menuitem">About and Licences</button>
           </div>
         </div>
         <span class="version" id="version" translate="no"></span>
@@ -249,6 +251,20 @@
             <p class="pane-note ext-root" id="ext-root"></p>
           </article>
           <div class="ext-panels" id="ext-panels" hidden></div>
+          <article class="guide" id="about" hidden>
+            <header class="pane-head">
+              <h2 class="pane-title">About and licences</h2>
+              <button class="btn btn-quiet" id="about-close" type="button">Close</button>
+            </header>
+            <div class="fs-md guide-body">
+              <p>formskills is free software under the GNU General Public License v3.0 (GPL-3.0-only), without warranty. LICENSE and NOTICE.md beside the app hold the licence and the list of what it uses and why.</p>
+              <p>The skills it shows belong to the Form apps that ship them, under each app's own licence.</p>
+              <details class="about-notices" id="about-notices">
+                <summary>Third-party notices</summary>
+                <pre class="about-notices-text" id="about-notices-text" tabindex="0">Loading the notices...</pre>
+              </details>
+            </div>
+          </article>
           <article class="guide" id="trust" hidden>
             <header class="pane-head">
               <h2 class="pane-title">Trust and how far to rely on skills</h2>
