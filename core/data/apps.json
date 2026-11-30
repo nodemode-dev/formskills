@@ -31,7 +31,7 @@
       "kind": "notes",
       "topic": "Documents",
       "licence": "Apache-2.0",
-      "summary": "Notes, docs and databases built on plain Markdown files.",
+      "summary": "Documents and databases in one Go binary with one SQLite file, self-hosted.",
       "repository": "https://github.com/nodemode-dev/form.md",
       "skills": ".claude/skills",
       "state": "live",
@@ -40,14 +40,14 @@
     {
       "id": "format",
       "app": "format",
-      "name": "Format",
+      "name": "FormAT",
       "kind": "chat",
       "topic": "Documents",
       "licence": "Apache-2.0",
       "summary": "A chat and agent workspace for the Claude API, with a terminal, artifacts and documents.",
       "repository": "https://github.com/nodemode-dev/format",
       "skills": ".claude/skills",
-      "state": "prelaunch",
+      "state": "live",
       "released": true
     },
     {
@@ -60,7 +60,7 @@
       "summary": "CAD studio: 2D drafting, parametric parts, NURBS surfaces and automation on OpenCascade.",
       "repository": "https://github.com/nodemode-dev/formCAD",
       "skills": "skills",
-      "state": "prelaunch",
+      "state": "live",
       "released": true
     },
     {
@@ -73,7 +73,20 @@
       "summary": "Spreadsheets on your own machine, with Excel files in and out.",
       "repository": "https://github.com/nodemode-dev/formcel",
       "skills": ".claude/skills",
-      "state": "prelaunch",
+      "state": "live",
+      "released": true
+    },
+    {
+      "id": "formcraft",
+      "app": "formcraft",
+      "name": "FormCraft",
+      "kind": "generation",
+      "topic": "Family",
+      "licence": "Apache-2.0",
+      "summary": "The generation studio: AI images, video, audio, 3D and worlds in canvases, scenes and a timeline, on your own keys.",
+      "repository": "https://github.com/nodemode-dev/formcraft",
+      "skills": ".claude/skills",
+      "state": "live",
       "released": true
     },
     {
@@ -125,7 +138,7 @@
       "summary": "Convert, compress and export media in batches, with presets.",
       "repository": "https://github.com/nodemode-dev/formencoder",
       "skills": ".claude/skills",
-      "state": "public",
+      "state": "live",
       "released": true
     },
     {
@@ -138,7 +151,7 @@
       "summary": "Garment pattern design and cloth simulation: draw patterns, sew, drape and export.",
       "repository": "https://github.com/nodemode-dev/formfabric",
       "skills": ".claude/skills",
-      "state": "prelaunch",
+      "state": "live",
       "released": true
     },
     {
@@ -157,14 +170,14 @@
     {
       "id": "formmcp",
       "app": "formMCP",
-      "name": "formMCP",
+      "name": "FormMCP",
       "kind": "connect",
       "topic": "Family",
       "licence": "GPL-3.0-only",
-      "summary": "One MCP connection from Claude Code, Codex and Cursor to every Form app.",
+      "summary": "One MCP connection from Claude Code, Codex and Cursor to every FormAI app.",
       "repository": "https://github.com/nodemode-dev/formMCP",
       "skills": ".claude/skills",
-      "state": "prelaunch",
+      "state": "live",
       "released": true
     },
     {
@@ -177,7 +190,7 @@
       "summary": "The network tab for the whole computer: what websites, apps and the machine actually send.",
       "repository": "https://github.com/nodemode-dev/formNET",
       "skills": ".claude/skills",
-      "state": "prelaunch",
+      "state": "live",
       "released": true
     },
     {
@@ -203,7 +216,7 @@
       "summary": "A PDF editor that runs on your computer: view, comment, fill, sign and edit.",
       "repository": "https://github.com/nodemode-dev/formpdf",
       "skills": ".claude/skills",
-      "state": "prelaunch",
+      "state": "live",
       "released": true
     },
     {
@@ -213,10 +226,23 @@
       "kind": "portal",
       "topic": "Family",
       "licence": "GPL-3.0-only",
-      "summary": "One place to install, open and update every Form app.",
+      "summary": "One place to install, open and update every FormAI app.",
       "repository": "https://github.com/nodemode-dev/formportal",
       "skills": ".claude/skills",
-      "state": "public",
+      "state": "live",
+      "released": true
+    },
+    {
+      "id": "formpromo",
+      "app": "formpromo",
+      "name": "FormPromo",
+      "kind": "promo",
+      "topic": "Media",
+      "licence": "GPL-3.0-only",
+      "summary": "Promo films from your own media, style and sourced claims: render a film or hand off an editable project.",
+      "repository": "https://github.com/nodemode-dev/formpromo",
+      "skills": ".claude/skills",
+      "state": "live",
       "released": true
     },
     {
@@ -229,7 +255,7 @@
       "summary": "Open FormWeb sites, check every route, package them and prepare them for hosts.",
       "repository": "https://github.com/nodemode-dev/formpublisher",
       "skills": ".claude/skills",
-      "state": "prelaunch",
+      "state": "live",
       "released": true
     },
     {
@@ -242,7 +268,20 @@
       "summary": "Reference boards for images, ideas and creative work.",
       "repository": "https://github.com/nodemode-dev/formref",
       "skills": ".claude/skills",
-      "state": "prelaunch",
+      "state": "live",
+      "released": true
+    },
+    {
+      "id": "formrig",
+      "app": "formrig",
+      "name": "FormRig",
+      "kind": "rigging",
+      "topic": "Family",
+      "licence": "Apache-2.0",
+      "summary": "Character rigging: skeleton, skin, controls, face and retargeting from any mesh, on a Rust engine.",
+      "repository": "https://github.com/nodemode-dev/formrig",
+      "skills": ".claude/skills",
+      "state": "live",
       "released": true
     },
     {
@@ -255,7 +294,7 @@
       "summary": "3D sculpting and modeling, with a Rust engine and a command set agents can drive.",
       "repository": "https://github.com/nodemode-dev/formsculpt",
       "skills": ".claude/skills",
-      "state": "prelaunch",
+      "state": "live",
       "released": true
     },
     {
@@ -268,7 +307,7 @@
       "summary": "Codebase memory for coding agents: what is built, where it lives and the rules it follows.",
       "repository": "https://github.com/nodemode-dev/formslot",
       "skills": "plugin/formslot/skills",
-      "state": "prelaunch",
+      "state": "live",
       "released": true
     },
     {
@@ -281,7 +320,7 @@
       "summary": "A code and text editor that runs Claude Code agents, each in its own git worktree.",
       "repository": "https://github.com/nodemode-dev/formsubstrate",
       "skills": ".claude/skills",
-      "state": "prelaunch",
+      "state": "live",
       "released": true
     },
     {
@@ -294,7 +333,7 @@
       "summary": "Paint textures and materials straight onto 3D models.",
       "repository": "https://github.com/nodemode-dev/formsurface",
       "skills": ".claude/skills",
-      "state": "prelaunch",
+      "state": "live",
       "released": true
     },
     {
@@ -307,7 +346,7 @@
       "summary": "Viewers for almost any file, batch image tools, 3D viewing and desktop utilities in one window.",
       "repository": "https://github.com/nodemode-dev/formtools",
       "skills": ".claude/skills",
-      "state": "prelaunch",
+      "state": "live",
       "released": true
     },
     {
@@ -320,7 +359,7 @@
       "summary": "Documents on your own machine: paginated and pageless, with .docx and .odt round trips.",
       "repository": "https://github.com/nodemode-dev/formtxt",
       "skills": ".claude/skills",
-      "state": "prelaunch",
+      "state": "live",
       "released": true
     },
     {
@@ -372,7 +411,7 @@
       "summary": "Design and publish web pages visually.",
       "repository": "https://github.com/nodemode-dev/formweb",
       "skills": ".claude/skills",
-      "state": "prelaunch",
+      "state": "live",
       "released": true
     }
   ]
