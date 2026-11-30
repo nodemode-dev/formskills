@@ -820,6 +820,19 @@ html.booting body {
   margin-top: var(--sp-3);
 }
 
+.about-notices summary {
+  cursor: pointer;
+  color: var(--ink-soft);
+}
+
+.fs-md .about-notices-text {
+  max-height: 60vh;
+  margin-top: var(--sp-2);
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .reader-head {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;

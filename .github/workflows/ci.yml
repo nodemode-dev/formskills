@@ -52,6 +52,10 @@ jobs:
       - uses: swatinem/rust-cache@v2
       - name: Released skills, digest and unpacking checks, format gates, reading, family layers
         run: cargo test --locked -p formskills-core -p formskills-cli
+      - name: Third-party notices cover what ships
+        run: python3 -I setup/notices.py --check
+      - name: Notices generator tests
+        run: python3 -I -m unittest discover -s setup/tests
 
   scripts:
     runs-on: ubuntu-latest
@@ -64,7 +68,7 @@ jobs:
             bash -n "$f"
           done
       - name: Python compiles
-        run: python3 -m py_compile setup/apps.py
+        run: python3 -m py_compile setup/apps.py setup/notices.py setup/notices_crates.py
       - name: App list in step with the committed family spec
         run: python3 -I setup/apps.py --family setup/family.spec.json --check
       - name: No em dash in tracked markdown, no emoji in tracked text

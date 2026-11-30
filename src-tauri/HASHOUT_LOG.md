@@ -5,6 +5,15 @@ Living log for formskills' desktop shell. Source files stay comment-free; what t
 Current build version: v0.13.0
 Last updated: 2026-11-20 · v0.13.0 version bump only; v0.12.0 version bump only; 2026-11-19 · v0.11.0 version bump only; 2026-11-11 · the unused BACKGROUND colour removed; 2026-11-10 · install_remove for a project folder that is gone; 2026-11-03 · v0.7.5 the bundle names the publisher and the licence; 2026-10-25 · the install commands; one app at a time, pins, your own skills; search and the check commands; the edit commands; read_file and download; library and refresh; the shell
 
+## Unreleased · third-party notices {#unreleased-third-party-notices}
+
+### src/notices.rs, tauri.conf.json · the bundle carries THIRD-PARTY-NOTICES.txt and the window can read it
+- refers-to: src-tauri/src/notices.rs :: notices, located · src-tauri/src/lib.rs :: run · tauri.conf.json :: bundle.resources
+- kind: feature
+- logged: unreleased · 2026-11-29
+
+The bundle resources carry `THIRD-PARTY-NOTICES.txt` beside `LICENSE` and `NOTICE.md`, so the build stops when it is missing. The `notices` command reads it from the resource folder, or in a debug build from the repository root when the resource folder has none, off the main thread, and refuses a file over 16 MiB (the file is about 0.9 MiB). It takes no argument and reads one fixed file. `core:default` already lets the window call the app's own commands.
+
 ## v0.10.4 · QA fixes {#v0-10-4}
 
 ### src/reveal.rs · BACKGROUND removed

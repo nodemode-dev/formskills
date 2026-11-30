@@ -1,6 +1,7 @@
 import list from "../../core/data/apps.json";
 import { renderMarkdown, splitFrontMatter } from "./markdown";
 import { engineInvoke } from "./engine-bridge";
+import { initNotices } from "./about";
 import { emit, emitSoon, initExtensions, type Op } from "./extensions";
 import { ERR, HostError, type ExtensionRecord } from "./formext/host-bridge";
 
@@ -998,7 +999,8 @@ const guide = document.getElementById("guide") as HTMLElement;
 const guideOpen = document.getElementById("guide-open") as HTMLButtonElement;
 const trust = document.getElementById("trust") as HTMLElement;
 const trustOpen = document.getElementById("trust-open") as HTMLButtonElement;
-type Overlay = "" | "results" | "guide" | "trust" | "install" | "installed" | "extensions" | "panel";
+const about = document.getElementById("about") as HTMLElement | null;
+type Overlay = "" | "results" | "guide" | "trust" | "about" | "install" | "installed" | "extensions" | "panel";
 const extensionsPane = document.getElementById("extensions") as HTMLElement | null;
 const extensionPanels = document.getElementById("ext-panels") as HTMLElement | null;
 let overlay: Overlay = "";
@@ -1024,6 +1026,7 @@ function setOverlay(next: Overlay): void {
   show(results, next === "results");
   show(guide, next === "guide");
   show(trust, next === "trust");
+  if (about) show(about, next === "about");
   show(installPane, next === "install");
   show(installedPane, next === "installed");
   if (extensionsPane) show(extensionsPane, next === "extensions");
@@ -1325,6 +1328,9 @@ installedOpen.addEventListener("click", () => {
 });
 (document.getElementById("installed-close") as HTMLButtonElement).addEventListener("click", () => setOverlay(hits && searchBox.value.trim().length >= 2 ? "results" : ""));
 (document.getElementById("trust-close") as HTMLButtonElement).addEventListener("click", () => setOverlay(hits && searchBox.value.trim().length >= 2 ? "results" : ""));
+document.getElementById("about-open")?.addEventListener("click", () => setOverlay("about"));
+document.getElementById("about-close")?.addEventListener("click", () => setOverlay(hits && searchBox.value.trim().length >= 2 ? "results" : ""));
+initNotices(invoke);
 
 function apply(next: string): void {
   filter = next;
