@@ -124,6 +124,37 @@ class NoticesTest(unittest.TestCase):
                                                                                    "manifest_path": os.path.join(folder, "Cargo.toml")}})
         self.assertEqual((info["licence"], info["source"], info["files"], info["state"]), ("MIT", "https://example.org/serde", [], "no-files"))
 
+    def test_a_crate_with_no_licence_file_takes_the_vendored_texts(self) -> None:
+        folder, vendored = os.path.join(self.root, "serde-1.0.0"), os.path.join(self.root, "texts")
+        os.makedirs(folder)
+        os.makedirs(os.path.join(vendored, "serde-1.0.0"))
+        record = ("Upstream licence files for this package, fetched from its source repository.\n"
+                  "Repository: https://example.org/serde\nRef: abc123\nFiles:\n"
+                  "  LICENSE-MIT: https://example.org/serde/blob/abc123/LICENSE-MIT\n")
+        for name, body in (("LICENSE-MIT", "MIT text\n"), ("SOURCE.txt", record)):
+            with open(os.path.join(vendored, "serde-1.0.0", name), "w", encoding="utf-8") as handle:
+                handle.write(body)
+        info = notices_crates.describe(("serde", "1.0.0"), {("serde", "1.0.0"): {"license": "MIT", "manifest_path": os.path.join(folder, "Cargo.toml")}},
+                                       vendored)
+        self.assertEqual(info["state"], "vendored")
+        self.assertEqual(info["files"], [("LICENSE-MIT", "MIT text\n"), ("SOURCE.txt", record)])
+        self.assertEqual(info["provenance"], "upstream LICENSE-MIT: https://example.org/serde/blob/abc123/LICENSE-MIT")
+
+    def test_a_reconstructed_text_names_the_spdx_source(self) -> None:
+        record = ("reconstructed from SPDX MPL-2.0, holders from authors in the crate's Cargo.toml\n\n"
+                  "Standard text: spdx/license-list-data v3.29.0\n"
+                  "  LICENSE: https://github.com/spdx/license-list-data/blob/v3.29.0/text/MPL-2.0.txt\n")
+        self.assertEqual(notices_crates.provenance(record),
+                         "reconstructed from SPDX MPL-2.0, holders from authors in the crate's Cargo.toml "
+                         "(spdx/license-list-data v3.29.0: https://github.com/spdx/license-list-data/blob/v3.29.0/text/MPL-2.0.txt)")
+
+    def test_every_vendored_folder_records_its_source_and_is_used(self) -> None:
+        shipped = {f"{n}-{v}" for n, v in notices_crates.locked_crates(REPO)}
+        for name in os.listdir(notices_crates.VENDORED):
+            folder = os.path.join(notices_crates.VENDORED, name)
+            self.assertTrue(os.path.isfile(os.path.join(folder, notices_crates.SOURCE_FILE)), name)
+            self.assertIn(name, shipped)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -6,6 +6,8 @@ import tomllib
 from typing import Dict, List, Optional, Tuple
 
 ROOT_CRATE = "formskills"
+VENDORED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "licence_texts", "crate")
+SOURCE_FILE = "SOURCE.txt"
 LICENCE_PREFIXES = ("LICENSE", "LICENCE", "COPYING", "NOTICE", "COPYRIGHT", "UNLICENSE", "AUTHORS")
 Crate = Tuple[str, str]
 
@@ -59,19 +61,52 @@ def _from_manifest(path: str) -> dict:
             "repository": package.get("repository"), "manifest_path": path}
 
 
-def describe(crate: Crate, metadata: Dict[Crate, dict]) -> dict:
+def describe(crate: Crate, metadata: Dict[Crate, dict], vendored: str = VENDORED) -> dict:
     meta = metadata.get(crate)
     if meta is None:
         manifest = _registry_manifest(crate)
         meta = _from_manifest(manifest) if manifest else {}
     folder = os.path.dirname(meta["manifest_path"]) if meta.get("manifest_path") else None
     files = _licence_files(folder, meta.get("license_file")) if folder and os.path.isdir(folder) else []
+    state = "files" if files else ("no-files" if folder and os.path.isdir(folder) else "missing")
+    provenance = ""
+    if not files:
+        files, provenance = vendored_texts(crate, vendored)
+        state = "vendored" if files else state
     return {
         "licence": meta.get("license") or ("see licence file" if meta.get("license_file") else "unknown here"),
         "source": meta.get("repository") or f"https://crates.io/crates/{crate[0]}/{crate[1]}",
         "files": files,
-        "state": "files" if files else ("no-files" if folder and os.path.isdir(folder) else "missing"),
+        "state": state,
+        "provenance": provenance,
     }
+
+
+def vendored_texts(crate: Crate, vendored: str = VENDORED) -> Tuple[List[Tuple[str, str]], str]:
+    """Licence texts kept in setup/licence_texts for a crate that publishes none, and where they came from."""
+    folder = os.path.join(vendored, f"{crate[0]}-{crate[1]}")
+    source = os.path.join(folder, SOURCE_FILE)
+    if not os.path.isfile(source):
+        return [], ""
+    with open(source, encoding="utf-8") as handle:
+        record = handle.read()
+    names = sorted(n for n in os.listdir(folder) if n != SOURCE_FILE and os.path.isfile(os.path.join(folder, n)))
+    files = []
+    for name in [*names, SOURCE_FILE]:
+        with open(os.path.join(folder, name), encoding="utf-8", errors="replace") as handle:
+            files.append((name, handle.read()))
+    return files, provenance(record)
+
+
+def provenance(record: str) -> str:
+    """One line naming where vendored texts came from: each upstream file at its ref, or the SPDX text."""
+    lines = [line.strip() for line in record.splitlines()]
+    urls = [line for line in lines if ": https://" in line and not line.startswith(("Repository:", "Standard text:"))]
+    if lines and lines[0].startswith("reconstructed"):
+        standard = next((line.split(": ", 1)[1] for line in lines if line.startswith("Standard text:")), "")
+        where = ", ".join(line.split(": ", 1)[1] for line in urls)
+        return f"{lines[0]} ({standard}: {where})"
+    return "upstream " + "; ".join(urls)
 
 
 def _licence_files(folder: str, named: Optional[str]) -> List[Tuple[str, str]]:
