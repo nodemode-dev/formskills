@@ -28,24 +28,30 @@
         <div class="ext-menu" id="ext-menu">
           <button class="btn btn-quiet" id="ext-open" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="ext-pop">Extensions</button>
           <div class="ext-pop" id="ext-pop" role="menu" aria-label="Extensions" hidden>
-            <div class="ext-pop-commands" id="ext-pop-commands" hidden></div>
-            <div class="ext-pop-sep" id="ext-pop-sep" role="separator" hidden></div>
-            <button class="ext-pop-item" id="ext-pop-panel" type="button" role="menuitem">Extensions Panel</button>
-            <button class="ext-pop-item" id="ext-pop-reload" type="button" role="menuitem">Reload Extensions</button>
-            <button class="ext-pop-item" id="ext-pop-manage" type="button" role="menuitem">Manage in FormPortal</button>
+            <div class="ext-pop-list" role="none">
+              <div class="ext-pop-commands" id="ext-pop-commands" hidden></div>
+              <div class="ext-pop-sep" id="ext-pop-sep" role="separator" hidden></div>
+              <button class="ext-pop-item" id="ext-pop-panel" type="button" role="menuitem">Extensions Panel</button>
+              <button class="ext-pop-item" id="ext-pop-reload" type="button" role="menuitem">Reload Extensions</button>
+              <button class="ext-pop-item" id="ext-pop-manage" type="button" role="menuitem">Manage in FormPortal</button>
+            </div>
+            <div class="ext-pop-more" aria-hidden="true"><svg viewBox="0 0 12 8"><path d="M1.5 1.5 6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
           </div>
         </div>
         <div class="help-menu" id="help-menu">
           <button class="btn btn-quiet" id="help-open" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="help-pop">Help</button>
           <div class="ext-pop" id="help-pop" role="menu" aria-label="Help" hidden>
-            <p class="help-pop-label" id="help-pop-demos">Demos</p>
-            <div class="help-pop-group" role="group" aria-labelledby="help-pop-demos">
-              <button class="ext-pop-item" type="button" role="menuitem" data-demo="explore">Explore Demo</button>
-              <button class="ext-pop-item" type="button" role="menuitem" data-demo="author">Author Demo</button>
-              <button class="ext-pop-item" type="button" role="menuitem" data-demo="install">Install Demo</button>
+            <div class="ext-pop-list" role="none">
+              <p class="help-pop-label" id="help-pop-demos">Demos</p>
+              <div class="help-pop-group" role="group" aria-labelledby="help-pop-demos">
+                <button class="ext-pop-item" type="button" role="menuitem" data-demo="explore">Explore Demo</button>
+                <button class="ext-pop-item" type="button" role="menuitem" data-demo="author">Author Demo</button>
+                <button class="ext-pop-item" type="button" role="menuitem" data-demo="install">Install Demo</button>
+              </div>
+              <div class="ext-pop-sep" role="separator"></div>
+              <button class="ext-pop-item" id="about-open" type="button" role="menuitem">About and Licences</button>
             </div>
-            <div class="ext-pop-sep" role="separator"></div>
-            <button class="ext-pop-item" id="about-open" type="button" role="menuitem">About and Licences</button>
+            <div class="ext-pop-more" aria-hidden="true"><svg viewBox="0 0 12 8"><path d="M1.5 1.5 6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
           </div>
         </div>
         <span class="version" id="version" translate="no"></span>

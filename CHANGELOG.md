@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.14.0 · 2026-11-30
+
+- The Extensions and Help menus in the window's header now stay inside the window. Each is at most three quarters of the window tall and never runs past its bottom edge; what does not fit scrolls. Before, a long Extensions menu (one row per extension command) could run off the bottom of a short window.
+- A menu cut off this way shows a soft fade and a small down arrow at its bottom while more rows are below. Both go when you reach the last row and come back when you scroll up. A menu that fits shows neither.
+- Help > About and Licences shows the app's licence and the full licence texts of the third-party code built into it.
+- Typing in a copy and then opening another skill quickly no longer sends the typed text to the other skill; it is saved to the file it was typed in.
+- Undoing an extension's step no longer throws away work you did by hand afterwards: it undoes only while the result is unchanged, and otherwise keeps it and says so.
+- Installing a skill into a folder that another app's skill was installed in now asks first. Two installs at once both keep their records.
+- The list of Form apps follows the family's current releases: FormSlot and FormSubstrate join it and FormNET is public.
+
 ## v0.13.0 · 2026-11-20
 
 - The install and author demos now say where Antigravity stands, as the window does: it reads no skills and gets an app's MCP server only, so it is not offered as a place to install a skill. Both demos were rebuilt and carry the window's current colours and this version.

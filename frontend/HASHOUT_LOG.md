@@ -2,8 +2,31 @@
 
 Living log for formskills' window. Source files stay comment-free; what they would have said lives here.
 
-Current build version: v0.13.0
-Last updated: 2026-11-20 · v0.13.0 version bump only; Antigravity named where the window lists the agent programs; FormVis's token names and values, own names as aliases; 2026-11-19 · the footer names the list's repository with no commit and no version (the entries are in the core log); 2026-11-11 · v0.10.4 version bump only; 2026-11-10 · skill lists notice a changed name or description; the extension check command for your own skills; FORM_FAMILY_DIR without a trailing slash; the reader's front matter quotes and comments; the dev engine bridge refuses foreign pages; v0.10.2 version bump only; 2026-10-25 · the Install and Installed pages; Your skills, the Release row, Trust; search, topics, the format page and Check; editing your own copy; the reader and downloads; where each app's skills come from; chips, cards and the detail pane
+Current build version: v0.14.0
+Last updated: 2026-11-30 · v0.14.0 the Extensions and Help menus take a cap and the more-below hint; 2026-11-20 · v0.13.0 version bump only; Antigravity named where the window lists the agent programs; FormVis's token names and values, own names as aliases; 2026-11-19 · the footer names the list's repository with no commit and no version (the entries are in the core log); 2026-11-11 · v0.10.4 version bump only; 2026-11-10 · skill lists notice a changed name or description; the extension check command for your own skills; FORM_FAMILY_DIR without a trailing slash; the reader's front matter quotes and comments; the dev engine bridge refuses foreign pages; v0.10.2 version bump only; 2026-10-25 · the Install and Installed pages; Your skills, the Release row, Trust; search, topics, the format page and Check; editing your own copy; the reader and downloads; where each app's skills come from; chips, cards and the detail pane
+
+## v0.14.0 · the header menus keep to the window {#v0-14-0}
+
+### popmenu.ts, index.html, extensions.css, extensions.ts, demos.ts · Extensions and Help: floor, cap and the more-below hint
+- refers-to: frontend/src/popmenu.ts :: openPop, syncPop, watchPop · frontend/index.html :: #ext-pop, #help-pop · frontend/src/styles/extensions.css :: .ext-pop, .ext-pop-list, .ext-pop-more · frontend/src/extensions.ts :: renderMenu, openMenu, watchPop call · frontend/src/demos.ts :: setHelp, watchPop call
+- kind: fix
+- logged: v0.14.0 · 2026-11-30
+
+FORM-MENU-OVERLAP-FIX guide 1.2.0, section 3b (formskills is in group D: no in-window menu bar). The only menus are the two header popovers, hung from their buttons by CSS (`top: calc(100% + var(--sp-1))`), and neither had a height cap, so the Extensions menu, one row per contributed command, could run past the window's bottom. Floor: the popover's own top, the anchor edge plus the gap, which CSS already holds and nothing moves. Cap: `min(75% of innerHeight, innerHeight - top - 4)` as an inline `max-height`, set by `openPop` while the card is `visibility: hidden`, before the first paint; `watchPop` recomputes it on `resize` while open. Hint: the rows move into `.ext-pop-list`, the scroller that carries the mask, inside the card, which stays the glass and no longer scrolls; `.ext-pop-more` is the pill, with the card's own `--glass-solid` and `--edge-strong` (the app has no `--glass-bg` or `--glass-border`). `openPop` sets `has-more` with `no-fade`, so it is in place on the first frame; the list's `scroll` and `syncPop` after `renderMenu` (rows that change while open) update it. `scroll-padding-block-end` keeps an arrowed-to row out of the fade. The card's `display: grid` became a flex column and the list is the grid, so the rows lay out as before. Removed from `setHelp` and `openMenu`:
+
+```ts
+  helpPop.hidden = !open;
+```
+
+```ts
+    pop.hidden = false;
+```
+
+Removed from `.ext-pop` in extensions.css:
+
+```css
+  display: grid;
+```
 
 ## Unreleased · about and licences {#unreleased-about-and-licences}
 

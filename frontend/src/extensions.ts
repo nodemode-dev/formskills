@@ -1,5 +1,6 @@
 import { ERR, ExtensionHost, HostError, PERMISSION_WORDS, type ExtensionRecord, type Frame, type Permission, type Theme } from "./formext/host-bridge";
 import type { Invoke } from "./engine-bridge";
+import { openPop, syncPop, watchPop } from "./popmenu";
 
 export type Op = { command: string; args?: unknown };
 
@@ -314,6 +315,7 @@ export function initExtensions(ctx: HostContext): Promise<void> | null {
     }
     if (popSep.hidden === items.length > 0) popSep.hidden = items.length === 0;
     if (popCommands.hidden === items.length > 0) popCommands.hidden = items.length === 0;
+    syncPop(pop);
   }
 
   function apply(listing: Listing): void {
@@ -526,7 +528,7 @@ export function initExtensions(ctx: HostContext): Promise<void> | null {
 
   function openMenu(): void {
     renderMenu();
-    pop.hidden = false;
+    openPop(pop);
     opener!.setAttribute("aria-expanded", "true");
     menuItems()[0]?.focus();
   }
@@ -542,6 +544,7 @@ export function initExtensions(ctx: HostContext): Promise<void> | null {
     else window.location.href = PORTAL;
   }
 
+  watchPop(pop);
   opener.addEventListener("click", () => (pop.hidden ? openMenu() : closeMenu()));
   document.addEventListener("click", (e) => {
     if (!pop.hidden && !(e.target as Element).closest("#ext-menu")) closeMenu();
