@@ -1,3 +1,5 @@
+import { openPop, watchPop } from "./popmenu";
+
 export const DEMOS: Record<string, { title: string; page: string }> = {
   explore: { title: "Explore: read, search and check skills", page: "demo/index.html" },
   author: { title: "Author: write a skill and package it", page: "demos/author/index.html" },
@@ -14,7 +16,8 @@ let returnFocus: HTMLElement | null = null;
 
 function setHelp(open: boolean): void {
   if (!helpOpen || !helpPop) return;
-  helpPop.hidden = !open;
+  if (open && helpPop.hidden) openPop(helpPop);
+  else if (!open) helpPop.hidden = true;
   helpOpen.setAttribute("aria-expanded", String(open));
 }
 
@@ -50,6 +53,7 @@ if (stage && frame) {
     }
     if (helpPop && !helpPop.hidden && (!target?.closest("#help-menu") || target.closest("#about-open"))) setHelp(false);
   });
+  if (helpPop) watchPop(helpPop);
   helpOpen?.addEventListener("click", () => setHelp(helpPop ? helpPop.hidden !== false : false));
   exitButton?.addEventListener("click", closeDemo);
   document.addEventListener("keydown", (e) => {
