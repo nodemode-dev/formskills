@@ -51,6 +51,19 @@
       "released": true
     },
     {
+      "id": "formblocks",
+      "app": "formblocks",
+      "name": "FormBlocks",
+      "kind": "bricks",
+      "topic": "Family",
+      "licence": "Apache-2.0",
+      "summary": "Brick building on the open LDraw parts library: find parts, place and snap them in 3D, colour them and save LDraw files.",
+      "repository": "https://github.com/nodemode-dev/formblocks",
+      "skills": "skills",
+      "state": "live",
+      "released": false
+    },
+    {
       "id": "formcad",
       "app": "formCAD",
       "name": "FormCAD",
