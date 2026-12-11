@@ -111,13 +111,17 @@ pub fn open_portal() -> Result<(), String> {
         c.arg(PORTAL);
         c
     } else if cfg!(target_os = "windows") {
-        let mut c = std::process::Command::new("cmd");
-        c.args(["/C", "start", "", PORTAL]);
+        let mut c = std::process::Command::new("rundll32.exe");
+        c.args(["url.dll,FileProtocolHandler", PORTAL]);
         c
     } else {
         let mut c = std::process::Command::new("xdg-open");
         c.arg(PORTAL);
         c
     };
-    command.spawn().map(|_| ()).map_err(|e| format!("FormPortal could not be opened: {e}"))
+    let mut child = command.spawn().map_err(|e| format!("FormPortal could not be opened: {e}"))?;
+    std::thread::spawn(move || {
+        let _ = child.wait();
+    });
+    Ok(())
 }

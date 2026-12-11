@@ -922,18 +922,20 @@ dependencies = [
 
 [[package]]
 name = "formskills"
-version = "0.14.0"
+version = "0.15.0"
 dependencies = [
  "formskills-core",
  "objc2",
  "objc2-app-kit",
+ "serde",
+ "serde_json",
  "tauri",
  "tauri-build",
 ]
 
 [[package]]
 name = "formskills-cli"
-version = "0.14.0"
+version = "0.15.0"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
@@ -945,7 +947,7 @@ dependencies = [
 
 [[package]]
 name = "formskills-core"
-version = "0.14.0"
+version = "0.15.0"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",

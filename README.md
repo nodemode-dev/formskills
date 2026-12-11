@@ -7,16 +7,16 @@
 <p align="center">
   <b>Agent skills; every Form app's released skills in one place.</b><br>
   Read them, download them and keep your own edited copies,<br>
-  then install them into Claude Code, Codex or Cursor. Runs on your own computer.
+  then install them into Claude Code, Codex, Cursor or Grok Build. Runs on your own computer.
 </p>
 
 <p align="center">
-  <img alt="version 0.14.0" src="https://img.shields.io/badge/version-0.14.0-eef0f4?style=flat-square">
+  <img alt="version 0.15.0" src="https://img.shields.io/badge/version-0.15.0-eef0f4?style=flat-square">
   <img alt="Rust" src="https://img.shields.io/badge/Rust-stable-B7410E?style=flat-square&logo=rust&logoColor=white">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square">
   <img alt="License: GPL-3.0-only" src="https://img.shields.io/badge/license-GPL--3.0--only-3a3a3a?style=flat-square">
-  <img alt="Status: released" src="https://img.shields.io/badge/status-released-d69e2e?style=flat-square">
+  <img alt="Status: Live - v0.15.0" src="https://img.shields.io/badge/status-Live%20--%20v0.15.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -48,7 +48,7 @@
     <td width="25%" valign="top"><h3>Released only</h3>Shows what each app's latest signed release carries, with its digest checked. No unreleased work.</td>
     <td width="25%" valign="top"><h3>Your edits stay yours</h3>Edit a copy beside the read-only original. It is flagged when a new release changes the original.</td>
     <td width="25%" valign="top"><h3>Read, never run</h3>Skills are shown as text and never executed. Cards say when a skill holds scripts.</td>
-    <td width="25%" valign="top"><h3>Agent-ready</h3>The same engine runs from the window and from a JSON command line, and installs skills into three agents.</td>
+    <td width="25%" valign="top"><h3>Agent-ready</h3>The same engine runs from the window and from a JSON command line, and installs skills into four agents.</td>
   </tr>
 </table>
 
@@ -77,7 +77,7 @@
   <tr>
     <td width="33%" valign="top"><h4>Every public Form app</h4>Each one that ships skills, listed from the family spec that formadaptor builds from formcompiler's registry</td>
     <td width="33%" valign="top"><h4>Actions</h4>Read · Search · Check · Download one or a whole set · Pin a release · Edit a copy · Write your own · Install · Update · Remove</td>
-    <td width="33%" valign="top"><h4>Agents</h4>Claude Code (<code>~/.claude/skills</code>) · Codex (<code>~/.agents/skills</code>) · Cursor (<code>~/.cursor/skills</code>), for you or for one project</td>
+    <td width="33%" valign="top"><h4>Agents</h4>Claude Code (<code>~/.claude/skills</code>) · Codex (<code>~/.agents/skills</code>) · Cursor (<code>~/.cursor/skills</code>) · Grok Build (<code>~/.grok/skills</code>), for you or for one project. Antigravity reads no skills; it gets an app's MCP server only</td>
   </tr>
 </table>
 
@@ -102,7 +102,7 @@ formskills loads extensions under the Form Extension Contract, API 1: FormPortal
 
 - **Engine:** `formskills-core` fetches the signed family catalogue, checks each skills asset's SHA-256, unpacks it safely and keeps it until a newer release.
 - **Trust:** the catalogue is verified with the same key model as FormPortal and formMCP, and reads never leave the skills folder.
-- **Shell and window:** a Tauri 2 shell around a vanilla TypeScript and Vite window with zero runtime dependencies.
+- **Shell and window:** a Tauri 2 shell around a vanilla TypeScript and Vite window with zero runtime dependencies, with the family's 26 themes (FORM-DARK by default), an accent colour and an interface size from 50 to 200% in Settings.
 - **Generated list:** the public apps that ship skills come from the family spec that formadaptor builds from formcompiler's registry (`./formskills apps --family PATH`).
 - **Tested:** 36 Rust tests (catalogue trust, digests, safe unpacking, the format checks, link resolution).
 
@@ -143,7 +143,7 @@ The window needs its Tauri shell to read skills; the interface alone in a browse
 On Windows run `formskills_oc_install.bat`, then `formskills.bat`. Ports: 5630 (Vite dev server) and 5631 (preview), localhost only.
 
 > [!IMPORTANT]
-> **Status:** released. FormSkills is built and bundled for macOS, Windows and Linux and has been tested on all three. Agents loading installed skills is taken from each agent's docs, not tried here.
+> **Status:** live, built and released. FormSkills is built and bundled for macOS, Windows and Linux and has been tested on all three. Agents loading installed skills is taken from each agent's docs, not tried here.
 
 **Contributing:** branch from `main`, keep changes to source here, and leave packaging and releases to formcompiler. See [`.docs/BRANCHING.md`](.docs/BRANCHING.md) and [`AGENTS.md`](AGENTS.md).
 
@@ -178,4 +178,4 @@ FormSkills is licensed under the GNU General Public License v3.0 ([`LICENSE`](LI
 
 <sub>Screenshot content: the released skills of the Form apps, read from local checkouts of their repositories.</sub>
 
-Claude Code, Codex and Cursor are named only as the agent tools the skills are written for. FormSkills is an independent project and is not affiliated with or endorsed by Anthropic, OpenAI or Anysphere.
+Claude Code, Codex, Cursor, Antigravity and Grok Build are named only as the agent tools the skills are written for. FormSkills is an independent project and is not affiliated with or endorsed by Anthropic, OpenAI, Anysphere, Google or xAI.

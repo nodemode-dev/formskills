@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.15.0 · 2026-12-11
+
+### Added
+
+- Grok Build is a fourth place to install skills, beside Claude Code, Codex and Cursor: tick Grok Build on the Install page, or use `--to grok` on the command line. Skills go to `~/.grok/skills`, or `.grok/skills` in a project folder, the folders Grok Build's own docs name. Antigravity still reads no skills and is not offered.
+- Settings, opened from the new View menu in the header, with the family's 26 themes (six of them light, FORM-DARK and AMOLED Black among them), an accent colour with a way back to the default, and the interface size.
+- New windows start in the FORM-DARK theme with FormSkills' own accent, `#ffc069`. FormSkills saved no theme before (it followed the system's light or dark setting), so everyone starts in FORM-DARK; anyone who prefers a light look picks Light, Paper or another light theme once, and that choice is kept. Text on the accent colour turns black or white for contrast, accent-coloured text is darker on light themes, and AMOLED Black is true black for every surface, menus and dialogs included.
+- Interface size: presets of 75, 90, 100, 110, 125 and 150%, or any size from 50 to 200%. Ctrl or Cmd with + and - change it anywhere in the window and Ctrl or Cmd 0 goes back to 100%; the View menu has Zoom In, Zoom Out and Actual Size. The size is kept and applied before the window first shows, using the window's own zoom, so text stays sharp.
+- On Linux, the AppImage adds FormSkills to your applications menu, with its icon, the first time it starts, and keeps the entry pointing at the AppImage if you move it. A notice says so with a Remove button, and Settings has "Add to the applications menu (AppImage)" to turn it off or on at any time. The deb and rpm keep their own menu entry.
+- About and licences names FormSkills' version.
+
+### Fixed
+
+- Linux AppImage no longer crashes at start on Wayland desktops; it uses the system's Wayland libraries when present; FORMSKILLS_BUNDLED_WAYLAND=1 keeps the AppImage's own copies; deb, rpm and Flatpak are not affected.
+- On Windows, Manage in FormPortal opens FormPortal without going through cmd.exe, so the link is passed as it is and no console window flashes.
+- On macOS and Linux, opening FormPortal no longer leaves a finished process behind each time until FormSkills quits.
+- In a narrow window the app's name ends in an ellipsis instead of running under the header buttons.
+
+### Changed
+
+- The README's status badge reads Live with the version, and the README, wiki and trademark note name Grok Build.
+- The three browser demos are not rebuilt in this release: their build reads every family app's release tags from checkouts beside this one. They still show the 0.14 window.
+
 ## v0.14.0 · 2026-11-30
 
 - The Extensions and Help menus in the window's header now stay inside the window. Each is at most three quarters of the window tall and never runs past its bottom edge; what does not fit scrolls. Before, a long Extensions menu (one row per extension command) could run off the bottom of a short window.

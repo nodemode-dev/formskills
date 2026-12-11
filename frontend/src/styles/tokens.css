@@ -1,8 +1,9 @@
 :root {
   color-scheme: dark;
 
-  --accent-color: #f97316;
-  --accent-color-dim: #f9731633;
+  --accent-color: #ffc069;
+  --accent-color-dim: #ffc06933;
+  --accent-ink: #000000;
   --accent-color-hover: color-mix(in srgb, var(--accent-color) 82%, #ffffff);
 
   --bg-primary: #111111;
@@ -64,7 +65,7 @@
   --bg-input: var(--bg-tertiary);
   --bg-hover: rgba(255, 255, 255, 0.06);
   --bg-scrim: rgba(0, 0, 0, 0.6);
-  --text-on-accent: #fff;
+  --text-on-accent: var(--accent-ink);
   --border-soft: rgba(255, 255, 255, 0.08);
   --surface-0: var(--bg-primary);
   --surface-2: var(--bg-node);
@@ -90,16 +91,17 @@
   --fault: #f87171;
   --live: #46c37b;
   --focus: var(--text-primary);
-  --select: rgb(249 115 22 / 0.22);
+  --select: color-mix(in srgb, var(--accent) 22%, transparent);
   --shadow: var(--shadow-lg);
 
   --glass-fill: rgb(25 25 25 / 0.18);
-  --glass-solid: rgb(17 17 17 / 0.94);
+  --glass-solid: color-mix(in srgb, var(--bg-primary) 94%, transparent);
 
   --accent: var(--accent-color);
-  --accent-2: #ffc069;
-  --accent-soft: rgb(249 115 22 / 0.16);
-  --accent-2-soft: rgb(255 192 105 / 0.2);
+  --accent-2: #f97316;
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+  --accent-text: var(--accent);
+  --accent-2-soft: rgb(249 115 22 / 0.2);
 
   --radius-s: var(--radius-md);
   --radius-m: var(--radius-xl);
@@ -127,27 +129,22 @@
   --quick: 120ms;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color-scheme: light;
-    --bg-primary: #ecebe6;
-    --bg-secondary: #f7f6f1;
-    --bg-tertiary: #e2e0d8;
-    --bg-node: #f4f3ed;
-    --border-color: #d1cdc1;
-    --border-light: #beb9aa;
-    --text-primary: #26241d;
-    --text-secondary: #4c4a40;
-    --text-muted: #8b887a;
-    --canvas-bg: #e7e5dd;
-    --grid-color: rgba(70,60,30,0.10);
-    --node-shadow: 0 5px 14px rgba(96,90,70,0.15);
-    --ground: var(--bg-tertiary);
-    --sheen: rgb(255 255 255 / 0.6);
-    --fault: #c2362f;
-    --live: #2f8a55;
-    --select: rgb(249 115 22 / 0.2);
-    --glass-fill: rgb(249 248 244 / 0.14);
-    --glass-solid: rgb(236 235 230 / 0.95);
-  }
+:root[data-oled] {
+  --float: #000000;
+  --glass-solid: #000000;
+  --glass-fill: rgb(0 0 0 / 0.18);
+}
+
+body.theme-light {
+  color-scheme: light;
+  --ground: var(--bg-tertiary);
+  --bg-hover: rgba(0, 0, 0, 0.06);
+  --border-soft: rgba(0, 0, 0, 0.1);
+  --sheen: rgb(255 255 255 / 0.6);
+  --fault: #c2362f;
+  --live: #2f8a55;
+  --select: color-mix(in srgb, var(--accent) 20%, transparent);
+  --accent-text: color-mix(in srgb, var(--accent) 50%, #000000);
+  --glass-fill: rgb(249 248 244 / 0.14);
+  --glass-solid: color-mix(in srgb, var(--bg-primary) 95%, transparent);
 }

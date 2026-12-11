@@ -41,6 +41,16 @@ html.booting body {
   padding-bottom: var(--sp-4);
 }
 
+@media (max-width: 760px) {
+  .bar {
+    gap: var(--sp-1);
+  }
+
+  .bar .btn-quiet {
+    padding: 0 var(--sp-2);
+  }
+}
+
 .mark {
   display: block;
   width: 32px;
@@ -54,6 +64,9 @@ html.booting body {
 
 .title h1 {
   margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-size: var(--fs-l);
   font-weight: 650;
   letter-spacing: 0.01em;
@@ -520,7 +533,7 @@ html.booting body {
 }
 
 .finding-level {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -562,7 +575,7 @@ html.booting body {
 }
 
 .skill-meta .is-note {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .release-row {
@@ -585,7 +598,9 @@ html.booting body {
 }
 
 .release-row select,
-.own-field input {
+.own-field input,
+.settings-pick,
+.settings-number {
   height: 28px;
   padding: 0 var(--sp-2);
   border: 1px solid var(--edge-strong);
@@ -600,7 +615,9 @@ html.booting body {
 }
 
 .release-row select:focus-visible,
-.own-field input:focus-visible {
+.own-field input:focus-visible,
+.settings-pick:focus-visible,
+.settings-number:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
@@ -685,6 +702,76 @@ html.booting body {
   opacity: 0.5;
 }
 
+.settings-pick {
+  flex: 0 1 12em;
+  min-width: 0;
+}
+
+.settings-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--ink-soft);
+}
+
+.settings-number {
+  width: 5em;
+}
+
+.settings-colour {
+  width: 44px;
+  height: 28px;
+  padding: 2px;
+  border: 1px solid var(--edge-strong);
+  border-radius: var(--radius-s);
+  background: var(--control);
+  cursor: pointer;
+}
+
+.settings-group .hint {
+  flex: 1 1 100%;
+}
+
+.menu-notice {
+  position: fixed;
+  bottom: var(--sp-6);
+  left: 50%;
+  z-index: var(--z-toast);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: max-content;
+  max-width: calc(100% - 2 * var(--sp-5));
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--edge-strong);
+  border-radius: var(--radius-m);
+  background: var(--float);
+  box-shadow: var(--shadow);
+  transform: translateX(-50%);
+}
+
+.menu-notice-text {
+  color: var(--ink-soft);
+  font-size: var(--fs-s);
+}
+
+.menu-notice .btn {
+  flex: none;
+}
+
+.ext-pop-item.view-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
+.view-key {
+  flex: none;
+  color: var(--ink-faint);
+  font-size: var(--fs-s);
+}
+
 #install-where {
   min-height: 2.9em;
   overflow-wrap: anywhere;
@@ -716,7 +803,7 @@ html.booting body {
 }
 
 .installed-info.is-note {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .installed-row {
@@ -990,7 +1077,7 @@ html.booting body {
 .flag-text {
   flex: 1;
   overflow: hidden;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: var(--fs-s);
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -1252,7 +1339,7 @@ html.booting body {
 }
 
 .fs-md-link.is-file {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: underline;
   cursor: pointer;
 }

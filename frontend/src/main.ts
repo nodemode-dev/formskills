@@ -4,6 +4,13 @@ import { engineInvoke } from "./engine-bridge";
 import { initNotices } from "./about";
 import { emit, emitSoon, initExtensions, type Op } from "./extensions";
 import { ERR, HostError, type ExtensionRecord } from "./formext/host-bridge";
+import { bootScale } from "./ui-scale";
+import { mountSettings } from "./settings";
+import { applyTheme } from "./family-themes";
+import { mountDesktopEntry } from "./desktop-entry";
+
+bootScale();
+applyTheme();
 
 type App = (typeof list.apps)[number];
 
@@ -130,6 +137,7 @@ const cards = list.apps.map((app) => ({ app, node: card(app) }));
 cardsBox.append(...cards.map((c) => c.node));
 
 (document.getElementById("version") as HTMLElement).textContent = `v${__APP_VERSION__}`;
+setText(document.getElementById("about-version"), `version ${__APP_VERSION__}`);
 (document.getElementById("source") as HTMLElement).textContent = `List from ${list.source.repository}`;
 
 let filter = "all";
@@ -1000,7 +1008,8 @@ const guideOpen = document.getElementById("guide-open") as HTMLButtonElement;
 const trust = document.getElementById("trust") as HTMLElement;
 const trustOpen = document.getElementById("trust-open") as HTMLButtonElement;
 const about = document.getElementById("about") as HTMLElement | null;
-type Overlay = "" | "results" | "guide" | "trust" | "about" | "install" | "installed" | "extensions" | "panel";
+const settingsPane = document.getElementById("settings") as HTMLElement | null;
+type Overlay = "" | "results" | "guide" | "trust" | "about" | "settings" | "install" | "installed" | "extensions" | "panel";
 const extensionsPane = document.getElementById("extensions") as HTMLElement | null;
 const extensionPanels = document.getElementById("ext-panels") as HTMLElement | null;
 let overlay: Overlay = "";
@@ -1027,6 +1036,7 @@ function setOverlay(next: Overlay): void {
   show(guide, next === "guide");
   show(trust, next === "trust");
   if (about) show(about, next === "about");
+  if (settingsPane) show(settingsPane, next === "settings");
   show(installPane, next === "install");
   show(installedPane, next === "installed");
   if (extensionsPane) show(extensionsPane, next === "extensions");
@@ -1159,7 +1169,7 @@ const installResult = document.getElementById("install-result") as HTMLUListElem
 const installedList = document.getElementById("installed-list") as HTMLUListElement;
 const installSkill = document.getElementById("install-skill") as HTMLButtonElement;
 const installApp = document.getElementById("install-app") as HTMLButtonElement;
-const AGENT_DIRS: Record<string, [string, string]> = { claude: ["Claude Code", ".claude/skills"], codex: ["Codex", ".agents/skills"], cursor: ["Cursor", ".cursor/skills"] };
+const AGENT_DIRS: Record<string, [string, string]> = { claude: ["Claude Code", ".claude/skills"], codex: ["Codex", ".agents/skills"], cursor: ["Cursor", ".cursor/skills"], grok: ["Grok Build", ".grok/skills"] };
 let installSpec: InstallSpec | null = null;
 let returnTo: ReturnTo | null = null;
 
@@ -1331,6 +1341,12 @@ installedOpen.addEventListener("click", () => {
 document.getElementById("about-open")?.addEventListener("click", () => setOverlay("about"));
 document.getElementById("about-close")?.addEventListener("click", () => setOverlay(hits && searchBox.value.trim().length >= 2 ? "results" : ""));
 initNotices(invoke);
+mountSettings({
+  open: () => setOverlay("settings"),
+  close: () => setOverlay(hits && searchBox.value.trim().length >= 2 ? "results" : ""),
+  say: (text) => setText(status, text),
+});
+mountDesktopEntry(tauriInvoke, (text) => setText(status, text));
 
 function apply(next: string): void {
   filter = next;

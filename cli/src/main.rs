@@ -17,9 +17,9 @@ const HELP: &str = "formskills-cli: formskills without the window
   pins            the apps you pinned (JSON)
   new <name> [description...]   start a skill of your own from the template (then edit it with `edit ... yours <name> ...`)
   own             your own skills (JSON)
-  install <id> [skill] --to claude[,codex,cursor] [--project DIR] [--copy] [--force]
+  install <id> [skill] --to claude[,codex,cursor,grok] [--project DIR] [--copy] [--force]
                   put an app's skills, one skill, your copy (--copy) or your own skill (id yours) into an agent's skills
-                  folder: for you (~/.claude/skills, ~/.agents/skills, ~/.cursor/skills) or one project (DIR/.claude/skills ...)
+                  folder: for you (~/.claude/skills, ~/.agents/skills, ~/.cursor/skills, ~/.grok/skills) or one project (DIR/.claude/skills ...)
   installed       what formskills installed, where, whether it was changed there, and newer releases (JSON)
   update <skill> --for AGENT [--project DIR]   install that skill again from its source (a newer release, your latest copy)
   uninstall <skill> --from AGENT [--project DIR] [--force]   remove a skill formskills installed; never one it did not
@@ -282,7 +282,7 @@ fn main() -> ExitCode {
             "install" => (|| {
                 let id = plain.first().copied().ok_or("install needs an app id (or yours) and --to")?;
                 let id = if id == own::OWN { own::OWN.to_string() } else { apps.get(id).map(|a| a.id.clone()).ok_or_else(|| format!("no Form app ships skills under {id:?}"))? };
-                let agents: Vec<String> = value("--to").ok_or("install needs --to claude, codex or cursor (comma separated)")?.split(',').map(|a| a.trim().to_string()).filter(|a| !a.is_empty()).collect();
+                let agents: Vec<String> = value("--to").ok_or("install needs --to claude, codex, cursor or grok (comma separated)")?.split(',').map(|a| a.trim().to_string()).filter(|a| !a.is_empty()).collect();
                 let skill = plain.get(1).copied();
                 if skill.is_none() && id == own::OWN {
                     return Err("install yours needs the skill's name".to_string());
@@ -296,7 +296,7 @@ fn main() -> ExitCode {
             })(),
             _ => (|| {
                 let folder = plain.first().copied().ok_or_else(|| format!("{command} needs the skill's folder name"))?;
-                let agent = value(if command == "update" { "--for" } else { "--from" }).ok_or_else(|| format!("{command} needs {} claude, codex or cursor", if command == "update" { "--for" } else { "--from" }))?;
+                let agent = value(if command == "update" { "--for" } else { "--from" }).ok_or_else(|| format!("{command} needs {} claude, codex, cursor or grok",if command == "update" { "--for" } else { "--from" }))?;
                 let target = if command == "update" { install::Target::new(&agent, project.as_deref())? } else { install::Target::recorded(&agent, project.as_deref())? };
                 if command == "update" {
                     install::update(&lib.apps, &target, folder).map(|s| json!(s))

@@ -38,6 +38,19 @@
             <div class="ext-pop-more" aria-hidden="true"><svg viewBox="0 0 12 8"><path d="M1.5 1.5 6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
           </div>
         </div>
+        <div class="help-menu" id="view-menu">
+          <button class="btn btn-quiet" id="view-open" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="view-pop">View</button>
+          <div class="ext-pop" id="view-pop" role="menu" aria-label="View" hidden>
+            <div class="ext-pop-list" role="none">
+              <button class="ext-pop-item view-item" id="view-zoom-in" type="button" role="menuitem"><span>Zoom In</span><span class="view-key" data-key="+">Ctrl +</span></button>
+              <button class="ext-pop-item view-item" id="view-zoom-out" type="button" role="menuitem"><span>Zoom Out</span><span class="view-key" data-key="-">Ctrl -</span></button>
+              <button class="ext-pop-item view-item" id="view-zoom-reset" type="button" role="menuitem"><span>Actual Size</span><span class="view-key" data-key="0">Ctrl 0</span></button>
+              <div class="ext-pop-sep" role="separator"></div>
+              <button class="ext-pop-item" id="view-settings" type="button" role="menuitem">Settings</button>
+            </div>
+            <div class="ext-pop-more" aria-hidden="true"><svg viewBox="0 0 12 8"><path d="M1.5 1.5 6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+        </div>
         <div class="help-menu" id="help-menu">
           <button class="btn btn-quiet" id="help-open" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="help-pop">Help</button>
           <div class="ext-pop" id="help-pop" role="menu" aria-label="Help" hidden>
@@ -218,6 +231,7 @@
               <label class="install-option"><input type="checkbox" name="agent" value="claude" checked /> <span>Claude Code</span></label>
               <label class="install-option"><input type="checkbox" name="agent" value="codex" /> <span>Codex</span></label>
               <label class="install-option"><input type="checkbox" name="agent" value="cursor" /> <span>Cursor</span></label>
+              <label class="install-option"><input type="checkbox" name="agent" value="grok" /> <span>Grok Build</span></label>
             </fieldset>
             <fieldset class="install-group">
               <legend>For</legend>
@@ -228,7 +242,7 @@
             <p class="pane-note" id="install-where"></p>
             <div class="install-actions">
               <button class="btn" id="install-go" type="button">Install</button>
-              <span class="hint" id="install-hint">Cursor also reads Claude Code's and Codex's folders, so it already sees skills installed for them. Antigravity is not a choice here: it reads no skills and gets an app's MCP server only.</span>
+              <span class="hint" id="install-hint">Cursor also reads Claude Code's and Codex's folders, so it already sees skills installed for them. Grok Build reads its own folder and also finds Claude Code's skills. Antigravity is not a choice here: it reads no skills and gets an app's MCP server only.</span>
             </div>
             <ul class="install-result" id="install-result" aria-live="polite"></ul>
           </article>
@@ -257,12 +271,44 @@
             <p class="pane-note ext-root" id="ext-root"></p>
           </article>
           <div class="ext-panels" id="ext-panels" hidden></div>
+          <article class="guide" id="settings" hidden>
+            <header class="pane-head">
+              <h2 class="pane-title">Settings</h2>
+              <button class="btn btn-quiet" id="settings-close" type="button">Close</button>
+            </header>
+            <p class="pane-note">How this window looks on this computer. Your skills, copies and installs are not affected.</p>
+            <fieldset class="install-group settings-group">
+              <legend>Theme</legend>
+              <select class="settings-pick" id="theme-pick" aria-label="Theme"></select>
+              <input class="settings-colour" id="accent-pick" type="color" aria-label="Accent colour" title="Accent colour" />
+              <button class="btn btn-small" id="accent-reset" type="button">Default accent</button>
+            </fieldset>
+            <fieldset class="install-group settings-group">
+              <legend>Interface size</legend>
+              <select class="settings-pick" id="scale-pick" aria-label="Interface size">
+                <option value="0.75">75%</option>
+                <option value="0.9">90%</option>
+                <option value="1">100%</option>
+                <option value="1.1">110%</option>
+                <option value="1.25">125%</option>
+                <option value="1.5">150%</option>
+                <option value="custom">Custom</option>
+              </select>
+              <label class="settings-custom"><input class="settings-number" id="scale-custom" type="number" min="50" max="200" step="1" aria-label="Custom interface size, 50 to 200 percent" /><span>%</span></label>
+              <span class="hint">Any size from 50 to 200%. Ctrl + and Ctrl - (Cmd on macOS) change it anywhere in the window, Ctrl 0 goes back to 100%; the View menu has the same.</span>
+            </fieldset>
+            <fieldset class="install-group settings-group" id="menu-row" hidden>
+              <legend>Linux</legend>
+              <label class="install-option" title="Keeps FormSkills in your applications menu, pointing at this AppImage"><input type="checkbox" id="menu-switch" disabled /> <span>Add to the applications menu (AppImage)</span></label>
+            </fieldset>
+          </article>
           <article class="guide" id="about" hidden>
             <header class="pane-head">
               <h2 class="pane-title">About and licences</h2>
               <button class="btn btn-quiet" id="about-close" type="button">Close</button>
             </header>
             <div class="fs-md guide-body">
+              <p class="about-version"><strong translate="no">FormSkills</strong> <span id="about-version" translate="no"></span> by <span translate="no">nodemode.ai</span></p>
               <p>formskills is free software under the GNU General Public License v3.0 (GPL-3.0-only), without warranty. LICENSE and NOTICE.md beside the app hold the licence and the list of what it uses and why.</p>
               <p>The skills it shows belong to the Form apps that ship them, under each app's own licence.</p>
               <details class="about-notices" id="about-notices">
@@ -298,7 +344,7 @@
               <button class="btn btn-quiet" id="guide-close" type="button">Close</button>
             </header>
             <div class="fs-md guide-body">
-              <p>A skill is a folder holding a <code>SKILL.md</code> file and any files it points to. The Form apps follow the open Agent Skills format, which Claude Code, Codex and Cursor read. Antigravity reads no skills; it gets an app's MCP server only.</p>
+              <p>A skill is a folder holding a <code>SKILL.md</code> file and any files it points to. The Form apps follow the open Agent Skills format, which Claude Code, Codex, Cursor and Grok Build read. Antigravity reads no skills; it gets an app's MCP server only.</p>
               <h3 class="fs-md-h fs-md-h3">The folder</h3>
               <pre><code>skill-name/
   SKILL.md                    the card: front matter, then instructions
@@ -341,6 +387,11 @@ license: GPL-3.0-only
         <span translate="no">by nodemode.ai</span>
         <span class="source" id="source"></span>
       </footer>
+    </div>
+    <div class="menu-notice" id="menu-notice" role="status" hidden>
+      <span class="menu-notice-text">FormSkills was added to your applications menu. You can remove it now or turn this off at any time in Settings.</span>
+      <button class="btn btn-small" id="menu-notice-remove" type="button">Remove</button>
+      <button class="btn btn-small btn-quiet" id="menu-notice-close" type="button">Close</button>
     </div>
     <div class="ext-hidden" id="ext-hidden" aria-hidden="true"></div>
     <div class="demo-stage" id="demo-stage" role="dialog" aria-modal="true" aria-labelledby="demo-stage-title" hidden>

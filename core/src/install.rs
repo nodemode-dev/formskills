@@ -11,13 +11,14 @@ use crate::own::OWN;
 use crate::places::{data_dir, home};
 use crate::skills::{self, SkillFile};
 
-pub const AGENTS: [&str; 3] = ["claude", "codex", "cursor"];
+pub const AGENTS: [&str; 4] = ["claude", "codex", "cursor", "grok"];
 
 pub fn agent_label(agent: &str) -> &'static str {
     match agent {
         "claude" => "Claude Code",
         "codex" => "Codex",
         "cursor" => "Cursor",
+        "grok" => "Grok Build",
         _ => "an unknown agent",
     }
 }
@@ -27,6 +28,7 @@ fn agent_dir(agent: &str) -> Option<&'static str> {
         "claude" => Some(".claude/skills"),
         "codex" => Some(".agents/skills"),
         "cursor" => Some(".cursor/skills"),
+        "grok" => Some(".grok/skills"),
         _ => None,
     }
 }
@@ -41,7 +43,7 @@ pub struct Target {
 impl Target {
     pub fn new(agent: &str, project: Option<&str>) -> Result<Target, String> {
         if agent_dir(agent).is_none() {
-            return Err(format!("there is no agent {agent:?}; use claude, codex or cursor"));
+            return Err(format!("there is no agent {agent:?}; use claude, codex, cursor or grok"));
         }
         let project = match project.map(str::trim).filter(|p| !p.is_empty()) {
             None => None,
