@@ -6,8 +6,10 @@ import { emit, emitSoon, initExtensions, type Op } from "./extensions";
 import { ERR, HostError, type ExtensionRecord } from "./formext/host-bridge";
 import { bootScale } from "./ui-scale";
 import { mountSettings } from "./settings";
+import { applyTheme } from "./family-themes";
 
 bootScale();
+applyTheme();
 
 type App = (typeof list.apps)[number];
 

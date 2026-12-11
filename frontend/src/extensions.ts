@@ -64,13 +64,13 @@ function setText(node: Element, text: string): void {
 }
 
 function theme(): Theme {
-  const style = getComputedStyle(document.documentElement);
+  const style = getComputedStyle(document.body);
   const tokens: Record<string, string> = {};
   for (const [name, from] of TOKENS) {
     const v = style.getPropertyValue(from).trim();
     if (v) tokens[name] = v;
   }
-  return { mode: matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark", tokens };
+  return { mode: document.body.classList.contains("theme-light") ? "light" : "dark", tokens };
 }
 
 function base64(file: File): Promise<string> {
@@ -222,7 +222,7 @@ export function initExtensions(ctx: HostContext): Promise<void> | null {
     consent,
   });
 
-  matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => host?.setTheme(theme()));
+  document.addEventListener("nm:ui-settings-changed", () => host?.setTheme(theme()));
 
   const stateText = (ext: ExtensionRecord): [string, string] => {
     if (ext.state === "refused") return [`Refused: ${ext.reason}`, "is-fault"];

@@ -533,7 +533,7 @@ html.booting body {
 }
 
 .finding-level {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -575,7 +575,7 @@ html.booting body {
 }
 
 .skill-meta .is-note {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .release-row {
@@ -718,6 +718,16 @@ html.booting body {
   width: 5em;
 }
 
+.settings-colour {
+  width: 44px;
+  height: 28px;
+  padding: 2px;
+  border: 1px solid var(--edge-strong);
+  border-radius: var(--radius-s);
+  background: var(--control);
+  cursor: pointer;
+}
+
 .settings-group .hint {
   flex: 1 1 100%;
 }
@@ -766,7 +776,7 @@ html.booting body {
 }
 
 .installed-info.is-note {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .installed-row {
@@ -1040,7 +1050,7 @@ html.booting body {
 .flag-text {
   flex: 1;
   overflow: hidden;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: var(--fs-s);
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -1302,7 +1312,7 @@ html.booting body {
 }
 
 .fs-md-link.is-file {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: underline;
   cursor: pointer;
 }

@@ -166,7 +166,7 @@
 }
 
 .ext-state.is-note {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .ext-state.is-fault {
@@ -317,11 +317,11 @@
 .btn-accent {
   border-color: var(--accent);
   background: var(--accent);
-  color: var(--ground);
+  color: var(--accent-ink);
 }
 
 .btn-accent:hover:not(:disabled) {
-  background: var(--accent-2);
+  background: var(--accent-color-hover);
 }
 
 .dialog-panel {

@@ -1,3 +1,4 @@
+import { DEFAULT_ACCENT, DEFAULT_THEME, THEMES, readChoice, setAccent, setTheme } from "./family-themes";
 import { openPop, watchPop } from "./popmenu";
 import { UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS, clampScale, readScale, scaleChord, setScale, syncScale, zoomIn, zoomOut, zoomReset } from "./ui-scale";
 
@@ -86,11 +87,47 @@ function mountView(hooks: Hooks): void {
   });
 }
 
+function mountTheme(say: (text: string) => void): void {
+  const themePick = find<HTMLSelectElement>("theme-pick");
+  const accentPick = find<HTMLInputElement>("accent-pick");
+  const accentReset = find<HTMLButtonElement>("accent-reset");
+  if (!themePick || !accentPick || !accentReset) return;
+  const choice = readChoice();
+  themePick.append(...Object.entries(THEMES).map(([id, theme]) => {
+    const option = document.createElement("option");
+    option.value = id;
+    option.textContent = theme.label;
+    return option;
+  }));
+  themePick.value = THEMES[choice.theme] ? choice.theme : DEFAULT_THEME;
+  accentPick.value = /^#[0-9a-f]{6}$/i.test(choice.accentColor) ? choice.accentColor : DEFAULT_ACCENT;
+  const accentShown = (): void => {
+    const same = accentPick.value.toLowerCase() === DEFAULT_ACCENT;
+    if (accentReset.disabled !== same) accentReset.disabled = same;
+  };
+  accentShown();
+  themePick.addEventListener("change", () => {
+    setTheme(themePick.value);
+    say(`Theme: ${THEMES[themePick.value]?.label ?? themePick.value}. It is kept for this computer.`);
+  });
+  accentPick.addEventListener("input", () => {
+    setAccent(accentPick.value);
+    accentShown();
+  });
+  accentReset.addEventListener("click", () => {
+    accentPick.value = DEFAULT_ACCENT;
+    setAccent(DEFAULT_ACCENT);
+    accentShown();
+    say("Accent back to formskills' own colour.");
+  });
+}
+
 export function mountSettings(hooks: Hooks): void {
   window.addEventListener("keydown", (event) => {
     if (scaleChord(event)) event.preventDefault();
   });
   mountView(hooks);
+  mountTheme(hooks.say);
   mountScale(hooks.say);
   find<HTMLButtonElement>("settings-close")?.addEventListener("click", hooks.close);
 }
