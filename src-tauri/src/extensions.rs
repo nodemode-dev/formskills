@@ -111,8 +111,8 @@ pub fn open_portal() -> Result<(), String> {
         c.arg(PORTAL);
         c
     } else if cfg!(target_os = "windows") {
-        let mut c = std::process::Command::new("cmd");
-        c.args(["/C", "start", "", PORTAL]);
+        let mut c = std::process::Command::new("rundll32.exe");
+        c.args(["url.dll,FileProtocolHandler", PORTAL]);
         c
     } else {
         let mut c = std::process::Command::new("xdg-open");

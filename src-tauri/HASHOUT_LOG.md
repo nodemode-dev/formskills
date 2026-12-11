@@ -5,6 +5,15 @@ Living log for formskills' desktop shell. Source files stay comment-free; what t
 Current build version: v0.14.0
 Last updated: 2026-11-30 · v0.14.0 version bump only; 2026-11-20 · v0.13.0 version bump only; v0.12.0 version bump only; 2026-11-19 · v0.11.0 version bump only; 2026-11-11 · the unused BACKGROUND colour removed; 2026-11-10 · install_remove for a project folder that is gone; 2026-11-03 · v0.7.5 the bundle names the publisher and the licence; 2026-10-25 · the install commands; one app at a time, pins, your own skills; search and the check commands; the edit commands; read_file and download; library and refresh; the shell
 
+## Unreleased · the FormAI suite update {#unreleased-form-suite}
+
+### src/extensions.rs · FormPortal opens on Windows without cmd.exe
+- refers-to: src-tauri/src/extensions.rs :: open_portal, PORTAL
+- kind: fix
+- logged: unreleased · 2026-12-11
+
+The shell starts one outside program: the system's handler for the `formai://extensions?product=formskills` link that opens FormPortal. On Windows it went through `cmd /C start "" <link>`, so cmd.exe parsed words the app made (a link with `&`, `^` or `%` would be split or changed) and a console window flashed. It now hands the link to `rundll32.exe url.dll,FileProtocolHandler`, which asks the shell to open it with no command interpreter in between and no console; the link goes through as one word. macOS (`open`) and Linux (`xdg-open`) start their opener directly as before. formskills starts no agent program, has no terminal tab and no Chat, so the family's other launch rules have nothing else to cover here.
+
 ## Unreleased · third-party notices {#unreleased-third-party-notices}
 
 ### src/notices.rs, tauri.conf.json · the bundle carries THIRD-PARTY-NOTICES.txt and the window can read it
