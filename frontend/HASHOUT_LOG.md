@@ -42,6 +42,13 @@ The window had one dark look and followed the system's light setting. It now off
 
 When the shell reports that this start added FormSkills to the applications menu, one notice says "FormSkills was added to your applications menu. You can remove it now or turn this off at any time in Settings." with Remove (turns it off through `desktop_entry_set(false)`) and Close. The window had no notice of its own: the status line is rewritten by every load and would lose it. The notice is a fixed card at the bottom on the toast layer (`--z-toast`), so it moves nothing when it appears or goes. Settings gets a Linux row with the checkbox "Add to the applications menu (AppImage)", the same control as the Install page's boxes, shown only when the shell says it runs from an AppImage; it turns the entry off or writes it again at once and says so in the status line. Only the app asks (`tauriInvoke`); the browser preview and the dev bridge have no such command, so nothing shows there.
 
+### index.html, main.ts · About names the version
+- refers-to: frontend/index.html :: #about .about-version, #about-version · frontend/src/main.ts :: about-version
+- kind: feature
+- logged: unreleased · 2026-12-11
+
+About and licences now opens with "FormSkills version X by nodemode.ai", the version being the build's `__APP_VERSION__` (from `package.json`, the same value the header's `v0.x.y` shows), written once at start while the body is hidden. formskills has no home or start screen: it opens on its library, whose header already shows the app's mark and name and whose footer says by nodemode.ai, so the family's home side panel header does not apply.
+
 ## v0.14.0 · the header menus keep to the window {#v0-14-0}
 
 ### popmenu.ts, index.html, extensions.css, extensions.ts, demos.ts · Extensions and Help: floor, cap and the more-below hint

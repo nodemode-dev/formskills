@@ -137,6 +137,7 @@ const cards = list.apps.map((app) => ({ app, node: card(app) }));
 cardsBox.append(...cards.map((c) => c.node));
 
 (document.getElementById("version") as HTMLElement).textContent = `v${__APP_VERSION__}`;
+setText(document.getElementById("about-version"), `version ${__APP_VERSION__}`);
 (document.getElementById("source") as HTMLElement).textContent = `List from ${list.source.repository}`;
 
 let filter = "all";
