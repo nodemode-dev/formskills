@@ -14,6 +14,13 @@ Last updated: 2026-11-30 · v0.14.0 version bump only; 2026-11-20 · v0.13.0 ver
 
 The shell starts one outside program: the system's handler for the `formai://extensions?product=formskills` link that opens FormPortal. On Windows it went through `cmd /C start "" <link>`, so cmd.exe parsed words the app made (a link with `&`, `^` or `%` would be split or changed) and a console window flashed. It now hands the link to `rundll32.exe url.dll,FileProtocolHandler`, which asks the shell to open it with no command interpreter in between and no console; the link goes through as one word. macOS (`open`) and Linux (`xdg-open`) start their opener directly as before. formskills starts no agent program, has no terminal tab and no Chat, so the family's other launch rules have nothing else to cover here.
 
+### src/system_wayland.rs, src/main.rs · the AppImage uses the system's Wayland libraries
+- refers-to: src-tauri/src/system_wayland.rs :: use_system_wayland · src-tauri/src/main.rs :: main
+- kind: fix
+- logged: unreleased · 2026-12-11
+
+The Linux AppImage carries the build machine's libwayland copies; on a newer desktop the system's Mesa EGL driver needs the newer copy and WebKitGTK stops at start with "Could not create default EGL display: EGL_BAD_PARAMETER". `system_wayland.rs` is the family's file from FormVis 2.10.1 with the app's names put in: when the program runs from an AppImage that carries its own libwayland and the system has its own copies for this processor, it starts itself once more with the system's copies in `LD_PRELOAD`, which the web view's processes inherit. `FORMSKILLS_BUNDLED_WAYLAND=1` keeps the AppImage's copies. It is the first call in `main()`, before the shell's `run()` reads anything, so nothing runs twice; it does nothing outside an AppImage, so deb and rpm are not affected, and it is compiled only on Linux.
+
 ## Unreleased · third-party notices {#unreleased-third-party-notices}
 
 ### src/notices.rs, tauri.conf.json · the bundle carries THIRD-PARTY-NOTICES.txt and the window can read it
