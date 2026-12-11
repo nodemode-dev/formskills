@@ -41,6 +41,16 @@ html.booting body {
   padding-bottom: var(--sp-4);
 }
 
+@media (max-width: 760px) {
+  .bar {
+    gap: var(--sp-1);
+  }
+
+  .bar .btn-quiet {
+    padding: 0 var(--sp-2);
+  }
+}
+
 .mark {
   display: block;
   width: 32px;
@@ -54,6 +64,9 @@ html.booting body {
 
 .title h1 {
   margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-size: var(--fs-l);
   font-weight: 650;
   letter-spacing: 0.01em;
@@ -585,7 +598,9 @@ html.booting body {
 }
 
 .release-row select,
-.own-field input {
+.own-field input,
+.settings-pick,
+.settings-number {
   height: 28px;
   padding: 0 var(--sp-2);
   border: 1px solid var(--edge-strong);
@@ -600,7 +615,9 @@ html.booting body {
 }
 
 .release-row select:focus-visible,
-.own-field input:focus-visible {
+.own-field input:focus-visible,
+.settings-pick:focus-visible,
+.settings-number:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
@@ -683,6 +700,39 @@ html.booting body {
 
 .install-path:disabled {
   opacity: 0.5;
+}
+
+.settings-pick {
+  flex: 0 1 12em;
+  min-width: 0;
+}
+
+.settings-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--ink-soft);
+}
+
+.settings-number {
+  width: 5em;
+}
+
+.settings-group .hint {
+  flex: 1 1 100%;
+}
+
+.ext-pop-item.view-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
+.view-key {
+  flex: none;
+  color: var(--ink-faint);
+  font-size: var(--fs-s);
 }
 
 #install-where {

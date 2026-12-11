@@ -38,6 +38,19 @@
             <div class="ext-pop-more" aria-hidden="true"><svg viewBox="0 0 12 8"><path d="M1.5 1.5 6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
           </div>
         </div>
+        <div class="help-menu" id="view-menu">
+          <button class="btn btn-quiet" id="view-open" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="view-pop">View</button>
+          <div class="ext-pop" id="view-pop" role="menu" aria-label="View" hidden>
+            <div class="ext-pop-list" role="none">
+              <button class="ext-pop-item view-item" id="view-zoom-in" type="button" role="menuitem"><span>Zoom In</span><span class="view-key" data-key="+">Ctrl +</span></button>
+              <button class="ext-pop-item view-item" id="view-zoom-out" type="button" role="menuitem"><span>Zoom Out</span><span class="view-key" data-key="-">Ctrl -</span></button>
+              <button class="ext-pop-item view-item" id="view-zoom-reset" type="button" role="menuitem"><span>Actual Size</span><span class="view-key" data-key="0">Ctrl 0</span></button>
+              <div class="ext-pop-sep" role="separator"></div>
+              <button class="ext-pop-item" id="view-settings" type="button" role="menuitem">Settings</button>
+            </div>
+            <div class="ext-pop-more" aria-hidden="true"><svg viewBox="0 0 12 8"><path d="M1.5 1.5 6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+        </div>
         <div class="help-menu" id="help-menu">
           <button class="btn btn-quiet" id="help-open" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="help-pop">Help</button>
           <div class="ext-pop" id="help-pop" role="menu" aria-label="Help" hidden>
@@ -258,6 +271,27 @@
             <p class="pane-note ext-root" id="ext-root"></p>
           </article>
           <div class="ext-panels" id="ext-panels" hidden></div>
+          <article class="guide" id="settings" hidden>
+            <header class="pane-head">
+              <h2 class="pane-title">Settings</h2>
+              <button class="btn btn-quiet" id="settings-close" type="button">Close</button>
+            </header>
+            <p class="pane-note">How this window looks on this computer. Your skills, copies and installs are not affected.</p>
+            <fieldset class="install-group settings-group">
+              <legend>Interface size</legend>
+              <select class="settings-pick" id="scale-pick" aria-label="Interface size">
+                <option value="0.75">75%</option>
+                <option value="0.9">90%</option>
+                <option value="1">100%</option>
+                <option value="1.1">110%</option>
+                <option value="1.25">125%</option>
+                <option value="1.5">150%</option>
+                <option value="custom">Custom</option>
+              </select>
+              <label class="settings-custom"><input class="settings-number" id="scale-custom" type="number" min="50" max="200" step="1" aria-label="Custom interface size, 50 to 200 percent" /><span>%</span></label>
+              <span class="hint">Any size from 50 to 200%. Ctrl + and Ctrl - (Cmd on macOS) change it anywhere in the window, Ctrl 0 goes back to 100%; the View menu has the same.</span>
+            </fieldset>
+          </article>
           <article class="guide" id="about" hidden>
             <header class="pane-head">
               <h2 class="pane-title">About and licences</h2>

@@ -21,6 +21,13 @@ The Install page gets a fourth box, Grok Build, and the line that says where eac
 
 The family's `ui-scale.ts`, copied as it is. `bootScale()` is the first thing `main.ts` runs: in the app it does nothing (the shell has already set the page zoom from the saved value), and in a browser preview it sets CSS `zoom` on the root from localStorage, while the body is still hidden by `booting`. The settings and keys that change it come in the next entry.
 
+### settings.ts, index.html, main.ts, app.css · the View menu, Settings and Interface size
+- refers-to: frontend/src/settings.ts :: mountSettings, mountView, mountScale · frontend/index.html :: #view-menu, #view-pop, #settings, #scale-pick, #scale-custom · frontend/src/main.ts :: Overlay "settings", settingsPane, mountSettings · frontend/src/styles/app.css :: .bar (max-width 760px), .title h1, .settings-pick, .settings-custom, .settings-number, .ext-pop-item.view-item, .view-key
+- kind: feature
+- logged: unreleased · 2026-12-11
+
+formskills had no settings and no View menu. The header gets a View menu, built like Help (the same `ext-pop` list, `openPop` and `watchPop`, Escape, arrow keys and an outside click closing it), with Zoom In, Zoom Out and Actual Size, each showing its key (Ctrl, or Cmd on macOS, set once before the window shows), then Settings. Settings is a pane like About and Trust (`setOverlay("settings")`), with Interface size: the family presets 75, 90, 100, 110, 125 and 150%, Custom, and a number field for any size from 50 to 200%. Ctrl or Cmd with + (or =), - and 0 change the size anywhere in the window through `scaleChord`; the window has no canvas zoom and no other use of those keys (the editor takes only Ctrl or Cmd S). The picker follows a change made by the keys or the menu through the family's scale event and writes only its own value. The header has one more button, so below 760 px wide its gaps and the quiet buttons' side padding are smaller, and the app name now ends in an ellipsis instead of running under the buttons when the title column is narrow. Checked in a browser at 75%, 100% and 150% at 1040 by 720 and at the smallest window, 640 by 480: nothing overlaps at 75% and 100%, and at 150% the 1040 by 720 window keeps every header button whole; at 150% in the smallest window the header is wider than the window, the family's known limit that the minimum window size does not grow with the scale.
+
 ## v0.14.0 · the header menus keep to the window {#v0-14-0}
 
 ### popmenu.ts, index.html, extensions.css, extensions.ts, demos.ts · Extensions and Help: floor, cap and the more-below hint
