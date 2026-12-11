@@ -2,43 +2,43 @@
 
 Living log for formskills' desktop shell. Source files stay comment-free; what they would have said lives here.
 
-Current build version: v0.14.0
-Last updated: 2026-11-30 · v0.14.0 version bump only; 2026-11-20 · v0.13.0 version bump only; v0.12.0 version bump only; 2026-11-19 · v0.11.0 version bump only; 2026-11-11 · the unused BACKGROUND colour removed; 2026-11-10 · install_remove for a project folder that is gone; 2026-11-03 · v0.7.5 the bundle names the publisher and the licence; 2026-10-25 · the install commands; one app at a time, pins, your own skills; search and the check commands; the edit commands; read_file and download; library and refresh; the shell
+Current build version: v0.15.0
+Last updated: 2026-12-11 · v0.15.0 FormPortal opens on Windows without cmd.exe; the AppImage's Wayland libraries; the interface size engine; the applications menu entry; the opener is waited for; 2026-11-30 · v0.14.0 version bump only; 2026-11-20 · v0.13.0 version bump only; v0.12.0 version bump only; 2026-11-19 · v0.11.0 version bump only; 2026-11-11 · the unused BACKGROUND colour removed; 2026-11-10 · install_remove for a project folder that is gone; 2026-11-03 · v0.7.5 the bundle names the publisher and the licence; 2026-10-25 · the install commands; one app at a time, pins, your own skills; search and the check commands; the edit commands; read_file and download; library and refresh; the shell
 
-## Unreleased · the FormAI suite update {#unreleased-form-suite}
+## v0.15.0 · the FormAI suite update {#v0-15-0}
 
 ### src/extensions.rs · FormPortal opens on Windows without cmd.exe
 - refers-to: src-tauri/src/extensions.rs :: open_portal, PORTAL
 - kind: fix
-- logged: unreleased · 2026-12-11
+- logged: v0.15.0 · 2026-12-11
 
 The shell starts one outside program: the system's handler for the `formai://extensions?product=formskills` link that opens FormPortal. On Windows it went through `cmd /C start "" <link>`, so cmd.exe parsed words the app made (a link with `&`, `^` or `%` would be split or changed) and a console window flashed. It now hands the link to `rundll32.exe url.dll,FileProtocolHandler`, which asks the shell to open it with no command interpreter in between and no console; the link goes through as one word. macOS (`open`) and Linux (`xdg-open`) start their opener directly as before. formskills starts no agent program, has no terminal tab and no Chat, so the family's other launch rules have nothing else to cover here.
 
 ### src/system_wayland.rs, src/main.rs · the AppImage uses the system's Wayland libraries
 - refers-to: src-tauri/src/system_wayland.rs :: use_system_wayland · src-tauri/src/main.rs :: main
 - kind: fix
-- logged: unreleased · 2026-12-11
+- logged: v0.15.0 · 2026-12-11
 
 The Linux AppImage carries the build machine's libwayland copies; on a newer desktop the system's Mesa EGL driver needs the newer copy and WebKitGTK stops at start with "Could not create default EGL display: EGL_BAD_PARAMETER". `system_wayland.rs` is the family's file from FormVis 2.10.1 with the app's names put in: when the program runs from an AppImage that carries its own libwayland and the system has its own copies for this processor, it starts itself once more with the system's copies in `LD_PRELOAD`, which the web view's processes inherit. `FORMSKILLS_BUNDLED_WAYLAND=1` keeps the AppImage's copies. It is the first call in `main()`, before the shell's `run()` reads anything, so nothing runs twice; it does nothing outside an AppImage, so deb and rpm are not affected, and it is compiled only on Linux.
 
 ### src/ui_scale.rs, src/lib.rs, capabilities/default.json, Cargo.toml · the interface size engine
 - refers-to: src-tauri/src/ui_scale.rs :: saved, apply, ui_scale_get, ui_scale_set · src-tauri/src/lib.rs :: run (on_page_load, invoke_handler) · src-tauri/capabilities/default.json :: permissions · src-tauri/Cargo.toml :: serde_json
 - kind: feature
-- logged: unreleased · 2026-12-11
+- logged: v0.15.0 · 2026-12-11
 
 The family's `ui_scale.rs`, copied as it is. The scale, 50 to 200%, is kept in `ui-scale.json` in the app's config folder and applied with the web view's own page zoom, so text stays sharp and each monitor's scaling still applies. `on_page_load` applies the saved value to the main window as its page loads, before the body is shown (the window reveals itself only after `main.ts` has built every node), so no frame paints at the wrong size; the splash card is a fixed 360 by 200 picture and stays at 100%. `ui_scale_get` and `ui_scale_set` are registered beside the other commands (the app's own commands need no permission file here); `core:webview:allow-set-webview-zoom` is listed in the capability as the family does. `serde_json` becomes a direct dependency of the shell; it was already in the lock through the engine, so nothing new ships.
 
 ### src/desktop_entry.rs, src/lib.rs, Cargo.toml · the AppImage adds FormSkills to the applications menu
 - refers-to: src-tauri/src/desktop_entry.rs :: Spec, sync, status, set_enabled · src-tauri/src/lib.rs :: DESKTOP, desktop_entry_status, desktop_entry_set, run (setup, invoke_handler) · src-tauri/Cargo.toml :: serde
 - kind: feature
-- logged: unreleased · 2026-12-11
+- logged: v0.15.0 · 2026-12-11
 
 The family's `desktop_entry.rs`, copied as it is. On Linux, `setup` manages its state and runs `sync` before anything else: from an AppImage (the `APPIMAGE` variable names a real file) it writes `ai.nodemode.formskills.desktop` with the AppImage's icons under the user's applications folder, or rewrites it when the AppImage moved, unless the person turned it off (a `desktop-entry-off` file in the config folder). The Wayland restart has already happened in `main()` by then, so the entry is written once. `DESKTOP` names FormSkills with the catalogue's summary and the Development and Utility categories. `desktop_entry_status` and `desktop_entry_set` answer the window; on macOS and Windows they answer `{ "outcome": "none", "appimage": false, "enabled": false, "path": "" }`, and a deb or rpm install, which has its own entry, never sees `APPIMAGE`, so nothing is written there. `serde`, already in the lock, becomes a direct dependency for the status's derive.
 
 ### src/extensions.rs · the opener started for FormPortal is waited for
 - refers-to: src-tauri/src/extensions.rs :: open_portal
 - kind: fix
-- logged: unreleased · 2026-12-11
+- logged: v0.15.0 · 2026-12-11
 
 `open_portal` started `open`, `xdg-open` or `rundll32.exe` and dropped the child without waiting for it, so on macOS and Linux every press of Manage in FormPortal left one finished opener behind as a zombie process until formskills quit. A short thread now waits for the opener to end; the command still returns as soon as it has started, and a start that fails is still reported to the window.
 

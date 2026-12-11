@@ -2,50 +2,50 @@
 
 Living log for formskills' window. Source files stay comment-free; what they would have said lives here.
 
-Current build version: v0.14.0
-Last updated: 2026-11-30 · v0.14.0 the Extensions and Help menus take a cap and the more-below hint; 2026-11-20 · v0.13.0 version bump only; Antigravity named where the window lists the agent programs; FormVis's token names and values, own names as aliases; 2026-11-19 · the footer names the list's repository with no commit and no version (the entries are in the core log); 2026-11-11 · v0.10.4 version bump only; 2026-11-10 · skill lists notice a changed name or description; the extension check command for your own skills; FORM_FAMILY_DIR without a trailing slash; the reader's front matter quotes and comments; the dev engine bridge refuses foreign pages; v0.10.2 version bump only; 2026-10-25 · the Install and Installed pages; Your skills, the Release row, Trust; search, topics, the format page and Check; editing your own copy; the reader and downloads; where each app's skills come from; chips, cards and the detail pane
+Current build version: v0.15.0
+Last updated: 2026-12-11 · v0.15.0 Grok Build on the Install page; the interface size, Settings and the View menu; 26 themes, FORM-DARK and the accent; the applications menu notice and switch; About names the version; 2026-11-30 · v0.14.0 the Extensions and Help menus take a cap and the more-below hint; 2026-11-20 · v0.13.0 version bump only; Antigravity named where the window lists the agent programs; FormVis's token names and values, own names as aliases; 2026-11-19 · the footer names the list's repository with no commit and no version (the entries are in the core log); 2026-11-11 · v0.10.4 version bump only; 2026-11-10 · skill lists notice a changed name or description; the extension check command for your own skills; FORM_FAMILY_DIR without a trailing slash; the reader's front matter quotes and comments; the dev engine bridge refuses foreign pages; v0.10.2 version bump only; 2026-10-25 · the Install and Installed pages; Your skills, the Release row, Trust; search, topics, the format page and Check; editing your own copy; the reader and downloads; where each app's skills come from; chips, cards and the detail pane
 
-## Unreleased · the FormAI suite update {#unreleased-form-suite}
+## v0.15.0 · the FormAI suite update {#v0-15-0}
 
 ### index.html, main.ts · Grok Build on the Install page and in the format page
 - refers-to: frontend/index.html :: #install fieldset input[value="grok"], #install-hint, #guide · frontend/src/main.ts :: AGENT_DIRS
 - kind: feature
-- logged: unreleased · 2026-12-11
+- logged: v0.15.0 · 2026-12-11
 
 The Install page gets a fourth box, Grok Build, and the line that says where each skill goes names `~/.grok/skills` (or the project's) for it, from `AGENT_DIRS`. The hint says Grok Build reads its own folder and also finds Claude Code's skills (its docs say so), and keeps the Antigravity sentence. The format page names Grok Build among the programs that read the format.
 
 ### ui-scale.ts, main.ts · the interface size, applied before the first paint
 - refers-to: frontend/src/ui-scale.ts :: bootScale, setScale, syncScale, scaleChord, zoomIn, zoomOut, zoomReset · frontend/src/main.ts :: bootScale call
 - kind: feature
-- logged: unreleased · 2026-12-11
+- logged: v0.15.0 · 2026-12-11
 
 The family's `ui-scale.ts`, copied as it is. `bootScale()` is the first thing `main.ts` runs: in the app it does nothing (the shell has already set the page zoom from the saved value), and in a browser preview it sets CSS `zoom` on the root from localStorage, while the body is still hidden by `booting`. The settings and keys that change it come in the next entry.
 
 ### settings.ts, index.html, main.ts, app.css · the View menu, Settings and Interface size
 - refers-to: frontend/src/settings.ts :: mountSettings, mountView, mountScale · frontend/index.html :: #view-menu, #view-pop, #settings, #scale-pick, #scale-custom · frontend/src/main.ts :: Overlay "settings", settingsPane, mountSettings · frontend/src/styles/app.css :: .bar (max-width 760px), .title h1, .settings-pick, .settings-custom, .settings-number, .ext-pop-item.view-item, .view-key
 - kind: feature
-- logged: unreleased · 2026-12-11
+- logged: v0.15.0 · 2026-12-11
 
 formskills had no settings and no View menu. The header gets a View menu, built like Help (the same `ext-pop` list, `openPop` and `watchPop`, Escape, arrow keys and an outside click closing it), with Zoom In, Zoom Out and Actual Size, each showing its key (Ctrl, or Cmd on macOS, set once before the window shows), then Settings. Settings is a pane like About and Trust (`setOverlay("settings")`), with Interface size: the family presets 75, 90, 100, 110, 125 and 150%, Custom, and a number field for any size from 50 to 200%. Ctrl or Cmd with + (or =), - and 0 change the size anywhere in the window through `scaleChord`; the window has no canvas zoom and no other use of those keys (the editor takes only Ctrl or Cmd S). The picker follows a change made by the keys or the menu through the family's scale event and writes only its own value. The header has one more button, so below 760 px wide its gaps and the quiet buttons' side padding are smaller, and the app name now ends in an ellipsis instead of running under the buttons when the title column is narrow. Checked in a browser at 75%, 100% and 150% at 1040 by 720 and at the smallest window, 640 by 480: nothing overlaps at 75% and 100%, and at 150% the 1040 by 720 window keeps every header button whole; at 150% in the smallest window the header is wider than the window, the family's known limit that the minimum window size does not grow with the scale.
 
 ### family-themes.ts, settings.ts, main.ts, index.html, tokens.css, app.css, extensions.css, demos.css, extensions.ts · 26 themes, FORM-DARK and formskills' accent
 - refers-to: frontend/src/family-themes.ts :: THEMES, DEFAULT_THEME, DEFAULT_ACCENT, accentInk, applyTheme, setTheme, setAccent · frontend/src/settings.ts :: mountTheme · frontend/src/main.ts :: applyTheme call · frontend/index.html :: #theme-pick, #accent-pick, #accent-reset · frontend/src/styles/tokens.css :: --accent-color, --accent-ink, --accent-text, --accent-2, --accent-soft, --select, --glass-solid, --text-on-accent, :root[data-oled], body.theme-light · frontend/src/styles/extensions.css :: .btn-accent, .ext-state.is-note · frontend/src/extensions.ts :: theme, nm:ui-settings-changed · src-tauri/tauri.conf.json :: main backgroundColor
 - kind: feature
-- logged: unreleased · 2026-12-11
+- logged: v0.15.0 · 2026-12-11
 
 The window had one dark look and followed the system's light setting. It now offers the family's 26 themes (`family-themes.ts`, the family file with two app lines changed: `DEFAULT_ACCENT` is formskills' hue `#ffc069` from the family's app-hues list, and the theme kept under the id `github-dark` is labelled Harbor Dark, because CONTRIBUTING.md keeps other products' names out of theme names). formskills had no themes of its own, so all 26 come from the family set: six light, FORM-DARK and AMOLED Black among them; FORM-DARK is the default. The family variables are formskills' own (`--bg-*`, `--border-*`, `--text-*`), so they apply as they are; the light-only values that are not theme colours moved from the `prefers-color-scheme` block to `body.theme-light`, which `applyTheme` sets, and gain the dark hover and soft border the old block forgot. The AMOLED themes (`data-oled`) also make menus and dialogs (`--float`, `--glass-solid`) `#000000`; the other themes' menus are their own background at 94%. The hue `#ffc069` was the window's second accent; the old orange `#f97316` takes that place, so a file changed in your copy and one changed upstream keep two colours. `--accent-soft` and `--select` are mixed from the chosen accent. `--accent-ink` (black or white by contrast, from `accentInk`) is the text on the one control filled with the accent, `.btn-accent`, whose hover is the family's lighter accent; `--text-on-accent` points at it. Text drawn in the accent colour uses `--accent-text`: the accent itself on dark themes and the accent mixed half with black on light ones, so a pale accent stays readable on a light page. The extension bridge reads its tokens from the body (where the light values live), reports light or dark from the theme, and sends them again when the theme or accent changes (`nm:ui-settings-changed`) instead of when the system setting changes. The choice is kept in localStorage under the family key with the family's appearance version; formskills saved no look before, so nobody has a choice to keep, and everyone starts in FORM-DARK, including people whose system is set to light (they pick Light, Paper or another light theme once). `applyTheme` runs right after `bootScale` while the body is still hidden by `booting`, so the first frame is already themed, and the main window's background before the page loads is FORM-DARK's black.
 
 ### desktop-entry.ts, index.html, main.ts, app.css · the applications menu notice and its switch
 - refers-to: frontend/src/desktop-entry.ts :: mountDesktopEntry · frontend/index.html :: #menu-notice, #menu-notice-remove, #menu-notice-close, #menu-row, #menu-switch · frontend/src/main.ts :: mountDesktopEntry call · frontend/src/styles/app.css :: .menu-notice, .menu-notice-text
 - kind: feature
-- logged: unreleased · 2026-12-11
+- logged: v0.15.0 · 2026-12-11
 
 When the shell reports that this start added FormSkills to the applications menu, one notice says "FormSkills was added to your applications menu. You can remove it now or turn this off at any time in Settings." with Remove (turns it off through `desktop_entry_set(false)`) and Close. The window had no notice of its own: the status line is rewritten by every load and would lose it. The notice is a fixed card at the bottom on the toast layer (`--z-toast`), so it moves nothing when it appears or goes. Settings gets a Linux row with the checkbox "Add to the applications menu (AppImage)", the same control as the Install page's boxes, shown only when the shell says it runs from an AppImage; it turns the entry off or writes it again at once and says so in the status line. Only the app asks (`tauriInvoke`); the browser preview and the dev bridge have no such command, so nothing shows there.
 
 ### index.html, main.ts · About names the version
 - refers-to: frontend/index.html :: #about .about-version, #about-version · frontend/src/main.ts :: about-version
 - kind: feature
-- logged: unreleased · 2026-12-11
+- logged: v0.15.0 · 2026-12-11
 
 About and licences now opens with "FormSkills version X by nodemode.ai", the version being the build's `__APP_VERSION__` (from `package.json`, the same value the header's `v0.x.y` shows), written once at start while the body is hidden. formskills has no home or start screen: it opens on its library, whose header already shows the app's mark and name and whose footer says by nodemode.ai, so the family's home side panel header does not apply.
 
