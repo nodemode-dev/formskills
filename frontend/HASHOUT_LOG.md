@@ -5,6 +5,15 @@ Living log for formskills' window. Source files stay comment-free; what they wou
 Current build version: v0.14.0
 Last updated: 2026-11-30 · v0.14.0 the Extensions and Help menus take a cap and the more-below hint; 2026-11-20 · v0.13.0 version bump only; Antigravity named where the window lists the agent programs; FormVis's token names and values, own names as aliases; 2026-11-19 · the footer names the list's repository with no commit and no version (the entries are in the core log); 2026-11-11 · v0.10.4 version bump only; 2026-11-10 · skill lists notice a changed name or description; the extension check command for your own skills; FORM_FAMILY_DIR without a trailing slash; the reader's front matter quotes and comments; the dev engine bridge refuses foreign pages; v0.10.2 version bump only; 2026-10-25 · the Install and Installed pages; Your skills, the Release row, Trust; search, topics, the format page and Check; editing your own copy; the reader and downloads; where each app's skills come from; chips, cards and the detail pane
 
+## Unreleased · the FormAI suite update {#unreleased-form-suite}
+
+### index.html, main.ts · Grok Build on the Install page and in the format page
+- refers-to: frontend/index.html :: #install fieldset input[value="grok"], #install-hint, #guide · frontend/src/main.ts :: AGENT_DIRS
+- kind: feature
+- logged: unreleased · 2026-12-11
+
+The Install page gets a fourth box, Grok Build, and the line that says where each skill goes names `~/.grok/skills` (or the project's) for it, from `AGENT_DIRS`. The hint says Grok Build reads its own folder and also finds Claude Code's skills (its docs say so), and keeps the Antigravity sentence. The format page names Grok Build among the programs that read the format.
+
 ## v0.14.0 · the header menus keep to the window {#v0-14-0}
 
 ### popmenu.ts, index.html, extensions.css, extensions.ts, demos.ts · Extensions and Help: floor, cap and the more-below hint

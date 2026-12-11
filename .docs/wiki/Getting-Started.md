@@ -61,7 +61,7 @@ Copies live in `edits/` in formskills' data folder (beside `released/`), one fol
 
 ## Installing into an agent
 
-In the window, open a skill and press Install, or press Install all on an app. Tick Claude Code, Codex or Cursor, choose Just me (the folders in your home) or One project folder, and press Install; the page shows where each skill goes before you press it. When you are editing a copy, Install puts your copy in, under the skill's own name. Installed, in the header, lists everything formskills put in an agent's folder, and updates or removes it. Agents read new skills the next time they start.
+In the window, open a skill and press Install, or press Install all on an app. Tick Claude Code, Codex, Cursor or Grok Build, choose Just me (the folders in your home) or One project folder, and press Install; the page shows where each skill goes before you press it. When you are editing a copy, Install puts your copy in, under the skill's own name. Installed, in the header, lists everything formskills put in an agent's folder, and updates or removes it. Agents read new skills the next time they start.
 
 ```bash
 ./formskills cli install formvis --to claude,codex                      # every formvis skill, for you

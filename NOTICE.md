@@ -47,4 +47,4 @@ The Linux AppImage also carries the build machine's WebKitGTK, GTK and GLib (LGP
 
 ## Trademarks
 
-The names of the Form apps belong to their owner. Claude Code, Codex and Cursor are named only as the agent tools the skills are written for; formskills is not affiliated with or endorsed by Anthropic, OpenAI or Anysphere.
+The names of the Form apps belong to their owner. Claude Code, Codex, Cursor and Grok Build are named only as the agent tools the skills are written for; formskills is not affiliated with or endorsed by Anthropic, OpenAI, Anysphere or xAI.

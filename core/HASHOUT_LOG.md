@@ -5,6 +5,15 @@ Living log for `formskills-core`, `formskills-cli` and `setup/apps.py`. Source f
 Current build version: v0.14.0
 Last updated: 2026-11-30 · v0.14.0 version bump only; 2026-11-20 · v0.13.0 version bump only; v0.12.0 version bump only; 2026-11-19 · the list of apps comes from the family spec, public apps only, and carries no registry version; the generator keeps the copy of the spec; 2026-11-11 · read and edit read fail on a file that is not text; setup/apps.py's bytecode cache is ignored; 2026-11-10 · edit read notes a non-text file; removing a project install whose folder is gone; formskills.bat forwards every argument; backslashes in a new skill's description; FormPortal's macOS folder for the kept catalogue; front matter comments, nested maps and lists, and quotes as YAML reads them; a changed install without SKILL.md or with extra entries needs force; plain multi-line front matter values, quotes off the joined value, formskills.bat cli and apps; 2026-11-02 · the catalogue from the public download store; 2026-10-26 · the test suite; installing into Claude Code, Codex and Cursor; pins, one-app update, your own skills, script counts; search, the format check, licences and topics; registered in formcompiler; personal edited copies; no partial download; reading one file and packing downloads; released skills fetched, checked and kept, and the dev mode; the generated list of apps that ship skills
 
+## Unreleased · the FormAI suite update {#unreleased-form-suite}
+
+### install.rs, cli/src/main.rs · Grok Build is an install target
+- refers-to: core/src/install.rs :: AGENTS, agent_label, agent_dir, Target::new · cli/src/main.rs :: USAGE, install, update, uninstall
+- kind: feature
+- logged: unreleased · 2026-12-11
+
+The family now names five agent programs: Claude Code, Codex, Cursor, Antigravity and Grok Build. Grok Build reads Agent Skills folders, so it is the fourth install target, under the agent name `grok` and the label Grok Build. Its folder comes from its own docs (docs.grok.com, Build, "Skills, plugins, and marketplaces", read 2026-12-11): skills are found in `./.grok/skills/` (walked up to the repository root) and `~/.grok/skills/`, so `.grok/skills` under the home folder for you or under a project folder, the same shape as the other three. Those docs also say Grok Build reads `~/.agents/skills/` and Claude Code's skills, so a skill installed for Claude Code or Codex may already show there; formskills still writes only the folder it was asked for. The records, refusals and force rules are the agent-neutral ones every target has. Antigravity still reads no skills and is not a target.
+
 ## Unreleased · third-party notices {#unreleased-third-party-notices}
 
 ### setup/notices.py, setup/notices_crates.py · THIRD-PARTY-NOTICES.txt is generated and checked

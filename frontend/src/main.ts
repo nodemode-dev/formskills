@@ -1159,7 +1159,7 @@ const installResult = document.getElementById("install-result") as HTMLUListElem
 const installedList = document.getElementById("installed-list") as HTMLUListElement;
 const installSkill = document.getElementById("install-skill") as HTMLButtonElement;
 const installApp = document.getElementById("install-app") as HTMLButtonElement;
-const AGENT_DIRS: Record<string, [string, string]> = { claude: ["Claude Code", ".claude/skills"], codex: ["Codex", ".agents/skills"], cursor: ["Cursor", ".cursor/skills"] };
+const AGENT_DIRS: Record<string, [string, string]> = { claude: ["Claude Code", ".claude/skills"], codex: ["Codex", ".agents/skills"], cursor: ["Cursor", ".cursor/skills"], grok: ["Grok Build", ".grok/skills"] };
 let installSpec: InstallSpec | null = null;
 let returnTo: ReturnTo | null = null;
 
