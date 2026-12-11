@@ -4,6 +4,9 @@ import { engineInvoke } from "./engine-bridge";
 import { initNotices } from "./about";
 import { emit, emitSoon, initExtensions, type Op } from "./extensions";
 import { ERR, HostError, type ExtensionRecord } from "./formext/host-bridge";
+import { bootScale } from "./ui-scale";
+
+bootScale();
 
 type App = (typeof list.apps)[number];
 

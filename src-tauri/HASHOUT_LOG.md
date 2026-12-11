@@ -21,6 +21,13 @@ The shell starts one outside program: the system's handler for the `formai://ext
 
 The Linux AppImage carries the build machine's libwayland copies; on a newer desktop the system's Mesa EGL driver needs the newer copy and WebKitGTK stops at start with "Could not create default EGL display: EGL_BAD_PARAMETER". `system_wayland.rs` is the family's file from FormVis 2.10.1 with the app's names put in: when the program runs from an AppImage that carries its own libwayland and the system has its own copies for this processor, it starts itself once more with the system's copies in `LD_PRELOAD`, which the web view's processes inherit. `FORMSKILLS_BUNDLED_WAYLAND=1` keeps the AppImage's copies. It is the first call in `main()`, before the shell's `run()` reads anything, so nothing runs twice; it does nothing outside an AppImage, so deb and rpm are not affected, and it is compiled only on Linux.
 
+### src/ui_scale.rs, src/lib.rs, capabilities/default.json, Cargo.toml · the interface size engine
+- refers-to: src-tauri/src/ui_scale.rs :: saved, apply, ui_scale_get, ui_scale_set · src-tauri/src/lib.rs :: run (on_page_load, invoke_handler) · src-tauri/capabilities/default.json :: permissions · src-tauri/Cargo.toml :: serde_json
+- kind: feature
+- logged: unreleased · 2026-12-11
+
+The family's `ui_scale.rs`, copied as it is. The scale, 50 to 200%, is kept in `ui-scale.json` in the app's config folder and applied with the web view's own page zoom, so text stays sharp and each monitor's scaling still applies. `on_page_load` applies the saved value to the main window as its page loads, before the body is shown (the window reveals itself only after `main.ts` has built every node), so no frame paints at the wrong size; the splash card is a fixed 360 by 200 picture and stays at 100%. `ui_scale_get` and `ui_scale_set` are registered beside the other commands (the app's own commands need no permission file here); `core:webview:allow-set-webview-zoom` is listed in the capability as the family does. `serde_json` becomes a direct dependency of the shell; it was already in the lock through the engine, so nothing new ships.
+
 ## Unreleased · third-party notices {#unreleased-third-party-notices}
 
 ### src/notices.rs, tauri.conf.json · the bundle carries THIRD-PARTY-NOTICES.txt and the window can read it

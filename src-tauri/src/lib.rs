@@ -1,6 +1,7 @@
 mod extensions;
 mod notices;
 mod reveal;
+mod ui_scale;
 
 use std::process::ExitCode;
 use std::sync::{Arc, Mutex};
@@ -202,6 +203,11 @@ pub fn run() -> ExitCode {
     let builder = tauri::Builder::default().register_asynchronous_uri_scheme_protocol(extensions::SCHEME, |_ctx, request, responder| {
         std::thread::spawn(move || responder.respond(extensions::serve(request)));
     });
+    let builder = builder.on_page_load(|webview, _| {
+        if webview.label() != "splash" {
+            ui_scale::apply(webview);
+        }
+    });
     match builder.manage(Shown::default()).setup(|app| {
         let handle = app.handle().clone();
         reveal::round_splash(&handle);
@@ -212,7 +218,7 @@ pub fn run() -> ExitCode {
             reveal::conceal(&main);
         }
         Ok(())
-    }).invoke_handler(tauri::generate_handler![reveal::app_ready, library, refresh, read_file, download, edits, edit_start, edit_read, edit_write, edit_seen, edit_discard, edit_download, search, check_skill, edit_check, refresh_app, pin, own_list, own_new, install_skills, installed, install_update, install_remove, extensions::extensions_list, extensions::extensions_stamp, extensions::extension_requests, extensions::extension_answer, extensions::extension_save, extensions::open_portal, notices::notices]).run(tauri::generate_context!()) {
+    }).invoke_handler(tauri::generate_handler![reveal::app_ready, library, refresh, read_file, download, edits, edit_start, edit_read, edit_write, edit_seen, edit_discard, edit_download, search, check_skill, edit_check, refresh_app, pin, own_list, own_new, install_skills, installed, install_update, install_remove, extensions::extensions_list, extensions::extensions_stamp, extensions::extension_requests, extensions::extension_answer, extensions::extension_save, extensions::open_portal, notices::notices, ui_scale::ui_scale_get, ui_scale::ui_scale_set]).run(tauri::generate_context!()) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("formskills: the window could not start: {e}");

@@ -14,6 +14,13 @@ Last updated: 2026-11-30 · v0.14.0 the Extensions and Help menus take a cap and
 
 The Install page gets a fourth box, Grok Build, and the line that says where each skill goes names `~/.grok/skills` (or the project's) for it, from `AGENT_DIRS`. The hint says Grok Build reads its own folder and also finds Claude Code's skills (its docs say so), and keeps the Antigravity sentence. The format page names Grok Build among the programs that read the format.
 
+### ui-scale.ts, main.ts · the interface size, applied before the first paint
+- refers-to: frontend/src/ui-scale.ts :: bootScale, setScale, syncScale, scaleChord, zoomIn, zoomOut, zoomReset · frontend/src/main.ts :: bootScale call
+- kind: feature
+- logged: unreleased · 2026-12-11
+
+The family's `ui-scale.ts`, copied as it is. `bootScale()` is the first thing `main.ts` runs: in the app it does nothing (the shell has already set the page zoom from the saved value), and in a browser preview it sets CSS `zoom` on the root from localStorage, while the body is still hidden by `booting`. The settings and keys that change it come in the next entry.
+
 ## v0.14.0 · the header menus keep to the window {#v0-14-0}
 
 ### popmenu.ts, index.html, extensions.css, extensions.ts, demos.ts · Extensions and Help: floor, cap and the more-below hint
