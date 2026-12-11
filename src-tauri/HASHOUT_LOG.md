@@ -35,6 +35,13 @@ The family's `ui_scale.rs`, copied as it is. The scale, 50 to 200%, is kept in `
 
 The family's `desktop_entry.rs`, copied as it is. On Linux, `setup` manages its state and runs `sync` before anything else: from an AppImage (the `APPIMAGE` variable names a real file) it writes `ai.nodemode.formskills.desktop` with the AppImage's icons under the user's applications folder, or rewrites it when the AppImage moved, unless the person turned it off (a `desktop-entry-off` file in the config folder). The Wayland restart has already happened in `main()` by then, so the entry is written once. `DESKTOP` names FormSkills with the catalogue's summary and the Development and Utility categories. `desktop_entry_status` and `desktop_entry_set` answer the window; on macOS and Windows they answer `{ "outcome": "none", "appimage": false, "enabled": false, "path": "" }`, and a deb or rpm install, which has its own entry, never sees `APPIMAGE`, so nothing is written there. `serde`, already in the lock, becomes a direct dependency for the status's derive.
 
+### src/extensions.rs · the opener started for FormPortal is waited for
+- refers-to: src-tauri/src/extensions.rs :: open_portal
+- kind: fix
+- logged: unreleased · 2026-12-11
+
+`open_portal` started `open`, `xdg-open` or `rundll32.exe` and dropped the child without waiting for it, so on macOS and Linux every press of Manage in FormPortal left one finished opener behind as a zombie process until formskills quit. A short thread now waits for the opener to end; the command still returns as soon as it has started, and a start that fails is still reported to the window.
+
 ## Unreleased · third-party notices {#unreleased-third-party-notices}
 
 ### src/notices.rs, tauri.conf.json · the bundle carries THIRD-PARTY-NOTICES.txt and the window can read it

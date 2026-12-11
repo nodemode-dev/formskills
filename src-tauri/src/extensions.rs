@@ -119,5 +119,9 @@ pub fn open_portal() -> Result<(), String> {
         c.arg(PORTAL);
         c
     };
-    command.spawn().map(|_| ()).map_err(|e| format!("FormPortal could not be opened: {e}"))
+    let mut child = command.spawn().map_err(|e| format!("FormPortal could not be opened: {e}"))?;
+    std::thread::spawn(move || {
+        let _ = child.wait();
+    });
+    Ok(())
 }
