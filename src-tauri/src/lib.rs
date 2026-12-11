@@ -1,3 +1,5 @@
+#[cfg(target_os = "linux")]
+mod desktop_entry;
 mod extensions;
 mod notices;
 mod reveal;
@@ -194,6 +196,40 @@ async fn edit_download(app: String, skill: String) -> Result<Saved, String> {
     tauri::async_runtime::spawn_blocking(move || edits::download(&app, &skill, None)).await.map_err(|e| e.to_string())?
 }
 
+#[cfg(target_os = "linux")]
+const DESKTOP: desktop_entry::Spec = desktop_entry::Spec {
+    id: "ai.nodemode.formskills",
+    name: "FormSkills",
+    comment: "The FormAI apps' released skills: read them, download them, keep your own edits",
+    categories: "Development;Utility;",
+};
+
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn desktop_entry_status(app: tauri::AppHandle, state: tauri::State<'_, desktop_entry::DesktopEntry>) -> serde_json::Value {
+    serde_json::json!(desktop_entry::status(&app, &state, &DESKTOP))
+}
+
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn desktop_entry_set(app: tauri::AppHandle, state: tauri::State<'_, desktop_entry::DesktopEntry>, on: bool) -> Result<serde_json::Value, String> {
+    desktop_entry::set_enabled(&app, &DESKTOP, on)?;
+    Ok(serde_json::json!(desktop_entry::status(&app, &state, &DESKTOP)))
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+fn desktop_entry_status() -> serde_json::Value {
+    serde_json::json!({ "outcome": "none", "appimage": false, "enabled": false, "path": "" })
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+fn desktop_entry_set(on: bool) -> serde_json::Value {
+    let _ = on;
+    desktop_entry_status()
+}
+
 pub fn run() -> ExitCode {
     reveal::mark_launch();
     if let Err(e) = Apps::bundled() {
@@ -210,6 +246,11 @@ pub fn run() -> ExitCode {
     });
     match builder.manage(Shown::default()).setup(|app| {
         let handle = app.handle().clone();
+        #[cfg(target_os = "linux")]
+        {
+            app.manage(desktop_entry::DesktopEntry::default());
+            desktop_entry::sync(&handle, &DESKTOP);
+        }
         reveal::round_splash(&handle);
         if let Some(main) = handle.get_webview_window("main") {
             if reveal::BUILD_VISIBLE {
@@ -218,7 +259,7 @@ pub fn run() -> ExitCode {
             reveal::conceal(&main);
         }
         Ok(())
-    }).invoke_handler(tauri::generate_handler![reveal::app_ready, library, refresh, read_file, download, edits, edit_start, edit_read, edit_write, edit_seen, edit_discard, edit_download, search, check_skill, edit_check, refresh_app, pin, own_list, own_new, install_skills, installed, install_update, install_remove, extensions::extensions_list, extensions::extensions_stamp, extensions::extension_requests, extensions::extension_answer, extensions::extension_save, extensions::open_portal, notices::notices, ui_scale::ui_scale_get, ui_scale::ui_scale_set]).run(tauri::generate_context!()) {
+    }).invoke_handler(tauri::generate_handler![reveal::app_ready, library, refresh, read_file, download, edits, edit_start, edit_read, edit_write, edit_seen, edit_discard, edit_download, search, check_skill, edit_check, refresh_app, pin, own_list, own_new, install_skills, installed, install_update, install_remove, extensions::extensions_list, extensions::extensions_stamp, extensions::extension_requests, extensions::extension_answer, extensions::extension_save, extensions::open_portal, notices::notices, ui_scale::ui_scale_get, ui_scale::ui_scale_set, desktop_entry_status, desktop_entry_set]).run(tauri::generate_context!()) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("formskills: the window could not start: {e}");

@@ -28,6 +28,13 @@ The Linux AppImage carries the build machine's libwayland copies; on a newer des
 
 The family's `ui_scale.rs`, copied as it is. The scale, 50 to 200%, is kept in `ui-scale.json` in the app's config folder and applied with the web view's own page zoom, so text stays sharp and each monitor's scaling still applies. `on_page_load` applies the saved value to the main window as its page loads, before the body is shown (the window reveals itself only after `main.ts` has built every node), so no frame paints at the wrong size; the splash card is a fixed 360 by 200 picture and stays at 100%. `ui_scale_get` and `ui_scale_set` are registered beside the other commands (the app's own commands need no permission file here); `core:webview:allow-set-webview-zoom` is listed in the capability as the family does. `serde_json` becomes a direct dependency of the shell; it was already in the lock through the engine, so nothing new ships.
 
+### src/desktop_entry.rs, src/lib.rs, Cargo.toml · the AppImage adds FormSkills to the applications menu
+- refers-to: src-tauri/src/desktop_entry.rs :: Spec, sync, status, set_enabled · src-tauri/src/lib.rs :: DESKTOP, desktop_entry_status, desktop_entry_set, run (setup, invoke_handler) · src-tauri/Cargo.toml :: serde
+- kind: feature
+- logged: unreleased · 2026-12-11
+
+The family's `desktop_entry.rs`, copied as it is. On Linux, `setup` manages its state and runs `sync` before anything else: from an AppImage (the `APPIMAGE` variable names a real file) it writes `ai.nodemode.formskills.desktop` with the AppImage's icons under the user's applications folder, or rewrites it when the AppImage moved, unless the person turned it off (a `desktop-entry-off` file in the config folder). The Wayland restart has already happened in `main()` by then, so the entry is written once. `DESKTOP` names FormSkills with the catalogue's summary and the Development and Utility categories. `desktop_entry_status` and `desktop_entry_set` answer the window; on macOS and Windows they answer `{ "outcome": "none", "appimage": false, "enabled": false, "path": "" }`, and a deb or rpm install, which has its own entry, never sees `APPIMAGE`, so nothing is written there. `serde`, already in the lock, becomes a direct dependency for the status's derive.
+
 ## Unreleased · third-party notices {#unreleased-third-party-notices}
 
 ### src/notices.rs, tauri.conf.json · the bundle carries THIRD-PARTY-NOTICES.txt and the window can read it

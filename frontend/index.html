@@ -297,6 +297,10 @@
               <label class="settings-custom"><input class="settings-number" id="scale-custom" type="number" min="50" max="200" step="1" aria-label="Custom interface size, 50 to 200 percent" /><span>%</span></label>
               <span class="hint">Any size from 50 to 200%. Ctrl + and Ctrl - (Cmd on macOS) change it anywhere in the window, Ctrl 0 goes back to 100%; the View menu has the same.</span>
             </fieldset>
+            <fieldset class="install-group settings-group" id="menu-row" hidden>
+              <legend>Linux</legend>
+              <label class="install-option" title="Keeps FormSkills in your applications menu, pointing at this AppImage"><input type="checkbox" id="menu-switch" disabled /> <span>Add to the applications menu (AppImage)</span></label>
+            </fieldset>
           </article>
           <article class="guide" id="about" hidden>
             <header class="pane-head">
@@ -382,6 +386,11 @@ license: GPL-3.0-only
         <span translate="no">by nodemode.ai</span>
         <span class="source" id="source"></span>
       </footer>
+    </div>
+    <div class="menu-notice" id="menu-notice" role="status" hidden>
+      <span class="menu-notice-text">FormSkills was added to your applications menu. You can remove it now or turn this off at any time in Settings.</span>
+      <button class="btn btn-small" id="menu-notice-remove" type="button">Remove</button>
+      <button class="btn btn-small btn-quiet" id="menu-notice-close" type="button">Close</button>
     </div>
     <div class="ext-hidden" id="ext-hidden" aria-hidden="true"></div>
     <div class="demo-stage" id="demo-stage" role="dialog" aria-modal="true" aria-labelledby="demo-stage-title" hidden>

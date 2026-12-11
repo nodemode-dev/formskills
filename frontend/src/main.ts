@@ -7,6 +7,7 @@ import { ERR, HostError, type ExtensionRecord } from "./formext/host-bridge";
 import { bootScale } from "./ui-scale";
 import { mountSettings } from "./settings";
 import { applyTheme } from "./family-themes";
+import { mountDesktopEntry } from "./desktop-entry";
 
 bootScale();
 applyTheme();
@@ -1344,6 +1345,7 @@ mountSettings({
   close: () => setOverlay(hits && searchBox.value.trim().length >= 2 ? "results" : ""),
   say: (text) => setText(status, text),
 });
+mountDesktopEntry(tauriInvoke, (text) => setText(status, text));
 
 function apply(next: string): void {
   filter = next;
