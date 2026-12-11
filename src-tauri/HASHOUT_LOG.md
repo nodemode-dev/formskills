@@ -2,8 +2,8 @@
 
 Living log for formskills' desktop shell. Source files stay comment-free; what they would have said lives here.
 
-Current build version: v0.15.0
-Last updated: 2026-12-11 · v0.15.0 FormPortal opens on Windows without cmd.exe; the AppImage's Wayland libraries; the interface size engine; the applications menu entry; the opener is waited for; 2026-11-30 · v0.14.0 version bump only; 2026-11-20 · v0.13.0 version bump only; v0.12.0 version bump only; 2026-11-19 · v0.11.0 version bump only; 2026-11-11 · the unused BACKGROUND colour removed; 2026-11-10 · install_remove for a project folder that is gone; 2026-11-03 · v0.7.5 the bundle names the publisher and the licence; 2026-10-25 · the install commands; one app at a time, pins, your own skills; search and the check commands; the edit commands; read_file and download; library and refresh; the shell
+Current build version: v0.15.1
+Last updated: 2026-12-11 · v0.15.1 version bump only; v0.15.0 FormPortal opens on Windows without cmd.exe; the AppImage's Wayland libraries; the interface size engine; the applications menu entry; the opener is waited for; 2026-11-30 · v0.14.0 version bump only; 2026-11-20 · v0.13.0 version bump only; v0.12.0 version bump only; 2026-11-19 · v0.11.0 version bump only; 2026-11-11 · the unused BACKGROUND colour removed; 2026-11-10 · install_remove for a project folder that is gone; 2026-11-03 · v0.7.5 the bundle names the publisher and the licence; 2026-10-25 · the install commands; one app at a time, pins, your own skills; search and the check commands; the edit commands; read_file and download; library and refresh; the shell
 
 ## v0.15.0 · the FormAI suite update {#v0-15-0}
 

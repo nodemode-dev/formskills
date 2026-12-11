@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.15.1 · 2026-12-11
+
+### Fixed
+
+- The three browser demos (Explore, Author and Install) show the window of 0.15.0: Grok Build is an install target there too, and the View menu, Settings and the 26 themes are in each page. Their bundles are rebuilt from every Form app's latest releases, so all 34 apps show their skills.
+
 ## v0.15.0 · 2026-12-11
 
 ### Added
