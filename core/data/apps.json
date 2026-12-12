@@ -51,6 +51,32 @@
       "released": true
     },
     {
+      "id": "formavatar",
+      "app": "formavatar",
+      "name": "FormAvatar",
+      "kind": "avatar",
+      "topic": "Family",
+      "licence": "Apache-2.0",
+      "summary": "2.5D character avatars made layer by layer in FormVis: rig, animate and give them a voice, on your own computer.",
+      "repository": "https://github.com/nodemode-dev/formavatar",
+      "skills": "skills",
+      "state": "live",
+      "released": true
+    },
+    {
+      "id": "formblocks",
+      "app": "formblocks",
+      "name": "FormBlocks",
+      "kind": "bricks",
+      "topic": "Family",
+      "licence": "Apache-2.0",
+      "summary": "Brick building on the open LDraw parts library: find parts, place and snap them in 3D, colour them and save LDraw files.",
+      "repository": "https://github.com/nodemode-dev/formblocks",
+      "skills": "skills",
+      "state": "live",
+      "released": true
+    },
+    {
       "id": "formcad",
       "app": "formCAD",
       "name": "FormCAD",
@@ -72,6 +98,19 @@
       "licence": "Apache-2.0",
       "summary": "Spreadsheets on your own machine, with Excel files in and out.",
       "repository": "https://github.com/nodemode-dev/formcel",
+      "skills": ".claude/skills",
+      "state": "live",
+      "released": true
+    },
+    {
+      "id": "formchem",
+      "app": "formchem",
+      "name": "FormChem",
+      "kind": "chemistry",
+      "topic": "Family",
+      "licence": "Apache-2.0",
+      "summary": "Structure drawing for molecules and reactions, with an MCP server so an agent draws in the same window you see.",
+      "repository": "https://github.com/nodemode-dev/formchem",
       "skills": ".claude/skills",
       "state": "live",
       "released": true
@@ -125,6 +164,19 @@
       "summary": "Presentations: build slides, present and export.",
       "repository": "https://github.com/nodemode-dev/formdeck",
       "skills": ".claude/skills",
+      "state": "live",
+      "released": true
+    },
+    {
+      "id": "formdepth",
+      "app": "formdepth",
+      "name": "FormDepth",
+      "kind": "depth",
+      "topic": "Family",
+      "licence": "Apache-2.0",
+      "summary": "Depth maps, masks and 3D from pictures and video, made on your own computer.",
+      "repository": "https://github.com/nodemode-dev/formdepth",
+      "skills": "skills",
       "state": "live",
       "released": true
     },
@@ -200,7 +252,7 @@
       "kind": "connect",
       "topic": "Family",
       "licence": "GPL-3.0-only",
-      "summary": "One MCP connection from Claude Code, Codex and Cursor to every FormAI app.",
+      "summary": "One MCP connection from Claude Code, Codex, Cursor, Antigravity and Grok Build to every FormAI app.",
       "repository": "https://github.com/nodemode-dev/formMCP",
       "skills": ".claude/skills",
       "state": "live",
@@ -337,6 +389,19 @@
       "released": true
     },
     {
+      "id": "formshot",
+      "app": "formshot",
+      "name": "FormShot",
+      "kind": "rendering",
+      "topic": "Family",
+      "licence": "Apache-2.0",
+      "summary": "3D product rendering: open a model, dress its parts in materials, light it and watch a physically based picture converge.",
+      "repository": "https://github.com/nodemode-dev/formshot",
+      "skills": ".claude/skills",
+      "state": "live",
+      "released": true
+    },
+    {
       "id": "formslot",
       "app": "formslot",
       "name": "FormSlot",
@@ -346,6 +411,19 @@
       "summary": "Codebase memory for coding agents: what is built, where it lives and the rules it follows.",
       "repository": "https://github.com/nodemode-dev/formslot",
       "skills": "plugin/formslot/skills",
+      "state": "live",
+      "released": true
+    },
+    {
+      "id": "formsocial",
+      "app": "formsocial",
+      "name": "FormSocial",
+      "kind": "social",
+      "topic": "Family",
+      "licence": "GPL-3.0-only",
+      "summary": "Social posts for your own accounts: write, review, voice and publish, from one self-hosted app.",
+      "repository": "https://github.com/nodemode-dev/formsocial",
+      "skills": ".claude/skills",
       "state": "live",
       "released": true
     },
