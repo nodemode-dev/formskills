@@ -2,8 +2,17 @@
 
 Living log for demo 3. Source files stay comment-free; what they would have said lives here.
 
-Current build version: v0.13.0
-Last updated: 2026-11-20 · Antigravity named where the page lists the agent programs; 2026-11-07 · the install demo
+Current build version: v0.15.1
+Last updated: 2026-12-11 · Grok Build a target, the window's 0.15.0 markup (View, Settings, themes); 2026-11-20 · Antigravity named where the page lists the agent programs; 2026-11-07 · the install demo
+
+## v0.15.1 · Grok Build and the window of 0.15.0 {#v0-15-1}
+
+### index.html, src/inspect.ts, src/install.ts · Grok Build, the View menu and Settings
+- refers-to: index.html :: .bar #view-menu, .sub, .demo-hero-sub, #install fieldset, #install-hint, #settings, #guide · src/inspect.ts :: AGENTS · src/install.ts :: NOTES
+- kind: decision
+- logged: v0.15.1 · 2026-12-11
+
+The page takes the regions the window's 0.15.0 markup added, by hand: the View menu, the Grok Build checkbox and hint sentence, Grok Build among the format page's readers, and the Settings pane after Installed. The header line, the opening text and the Install more note name the four targets. `AGENTS` in src/inspect.ts gets `grok: "Grok Build"`, so an install into Grok Build is named in the Look inside picker. The rebuilt bundle embeds FormPortal 0.80.0 and 0.79.1, so the pin step, the try list and README.md name Keep 0.79.1 (the seed still takes `versions[1]`, so the seeded installs follow on their own).
 
 ## v0.13.0 · Antigravity {#v0-13-0}
 

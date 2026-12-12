@@ -9,7 +9,7 @@ type Status = "changed" | "new" | "removed" | "same";
 type FileRow = { path: string; status: Status; installed: string; release: string; plus: number; minus: number; before: string | null; after: string | null };
 type Plan = { rec: InstRec; target: string; pending: boolean; rows: FileRow[] };
 
-const AGENTS: Record<string, string> = { claude: "Claude Code", codex: "Codex", cursor: "Cursor" };
+const AGENTS: Record<string, string> = { claude: "Claude Code", codex: "Codex", cursor: "Cursor", grok: "Grok Build" };
 const RANK: Record<Status, number> = { changed: 0, new: 1, removed: 2, same: 3 };
 const LINE_CAP = 360;
 

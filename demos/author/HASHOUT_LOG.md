@@ -2,8 +2,17 @@
 
 Living log for demo 2. Source files stay comment-free; what they would have said lives here.
 
-Current build version: v0.13.0
-Last updated: 2026-11-20 · Antigravity named where the page lists the agent programs; 2026-11-07 · the author demo
+Current build version: v0.15.1
+Last updated: 2026-12-11 · the window's 0.15.0 markup (Grok Build, View, Settings, themes); 2026-11-20 · Antigravity named where the page lists the agent programs; 2026-11-07 · the author demo
+
+## v0.15.1 · the window of 0.15.0 {#v0-15-1}
+
+### index.html · Grok Build, the View menu and Settings
+- refers-to: index.html :: .bar #view-menu, #install fieldset, #install-hint, #settings, #guide · ../../frontend/index.html
+- kind: decision
+- logged: v0.15.1 · 2026-12-11
+
+The page carries the window's markup by hand, so it takes the regions 0.15.0 added, one at a time: the View menu last in the header before the version, the Grok Build checkbox and its hint sentence, Grok Build among the format page's readers, and the Settings pane (Theme, accent, Interface size) after Installed. The Linux menu row, the menu notice and About stay out as in demo 1. `assets/` is rebuilt by the two commands of README.md against every family repository's tags, so the bundle carries the 0.15.0 window (themes, View, Settings) and all 34 apps' skills. The formpdf-harness copy still finds its rule line in formpdf 0.70.0.
 
 ## v0.13.0 · Antigravity {#v0-13-0}
 

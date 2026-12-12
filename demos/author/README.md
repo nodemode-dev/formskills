@@ -17,6 +17,7 @@ and open `/demos/author/`. No backend, no Tauri, no network and no CDN.
 - Draft: `release-notes` under Your skills opens in the editor with a sub-skill, a reference and a script. Check reports one error (the name does not match the folder) and two notes (links to files the skill does not hold). Fix them in the editor and watch the count fall, with the preview beside the text.
 - Copy against original: a copy of the released `formpdf-harness` skill, edited in two files. The files you changed are marked, and the Original tab shows the released text. Check reports a real finding on the released skill: its description is longer than the 1024 characters the format allows.
 - Package as a zip: Download skill saves the skill folder, with its sub-skill, reference and script, as a real zip.
+- View and Settings: the window's View menu (Zoom In, Zoom Out, Actual Size, Settings) and its Settings pane with the family's themes, the accent colour and the interface size, kept in this browser.
 - Start your own: Your skills takes a name and a description and writes SKILL.md from the template, or opens a folder, a SKILL.md or a zip (or a drop anywhere on the page).
 
 ## What is sample and what is real

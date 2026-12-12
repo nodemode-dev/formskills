@@ -8,7 +8,7 @@ const OWN = "yours";
 const OWN_BASE = "your own skill";
 const REASON = "This demo reads no network, so no signature or digest is checked.";
 const ABSENT = "this app's repository was not beside formskills when the demo was built";
-const AGENTS: Record<string, [string, string]> = { claude: ["Claude Code", ".claude/skills"], codex: ["Codex", ".agents/skills"], cursor: ["Cursor", ".cursor/skills"] };
+const AGENTS: Record<string, [string, string]> = { claude: ["Claude Code", ".claude/skills"], codex: ["Codex", ".agents/skills"], cursor: ["Cursor", ".cursor/skills"], grok: ["Grok Build", ".grok/skills"] };
 
 const state = load();
 const family = shipped();
@@ -114,7 +114,7 @@ function saved(stem: string, skills: [string, Files][]) {
 }
 
 function targetOf(agent: string, project: string | null): Target {
-  if (!AGENTS[agent]) throw new Error(`there is no agent ${JSON.stringify(agent)}; use claude, codex or cursor`);
+  if (!AGENTS[agent]) throw new Error(`there is no agent ${JSON.stringify(agent)}; use claude, codex, cursor or grok`);
   const p = (project ?? "").trim();
   return { agent, project: p && p !== "~" ? p : null };
 }

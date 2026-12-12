@@ -48,16 +48,39 @@ The skills the demo lists are not files in this folder. `frontend/vite.family-sk
 
 | App | Repository | Release tag shown | Earlier tag | Licence |
 | --- | --- | --- | --- | --- |
-| Form.md | form.md | v0.48.0 | none (v0.47.7 has the same skills) | Apache-2.0 |
-| formMCP | formMCP | v0.7.8 | none | GPL-3.0-only |
-| formcut | formcut | v2.12.1 | none | Apache-2.0 |
-| formdeck (FormSlide) | formdeck | v0.30.7 | none | Apache-2.0 |
-| formencoder | formencoder | v0.5.5 | none | Apache-2.0 |
-| formlit | formlit | v0.48.0 | none | Apache-2.0 |
-| formpdf | formpdf | v0.57.3 | none | Apache-2.0 |
-| formportal (FormPortal) | formportal | v0.60.0 | v0.54.3 | GPL-3.0-only |
-| formvfx | formvfx | v0.52.8 | none | Apache-2.0 |
-| formvis | formvis | v1.99.7 | none | Apache-2.0 |
-| formwav | formwav | v2.22.3 | none | Apache-2.0 |
+| form.ext | form.ext | v0.14.0 | v0.13.0 | GPL-3.0-only |
+| Form.md | form.md | v0.65.0 | v0.61.1 | Apache-2.0 |
+| FormAT | format | v0.34.0 | v0.33.1 | Apache-2.0 |
+| FormCAD | formCAD | v0.33.0 | v0.32.2 | Apache-2.0 |
+| FormCel | formcel | v0.50.0 | v0.49.0 | Apache-2.0 |
+| FormCite | formcite | v0.18.0 | v0.17.0 | GPL-3.0-only |
+| FormCraft | formcraft | v0.13.0 | v0.12.0 | Apache-2.0 |
+| FormCut | formcut | v2.35.0 | v2.34.1 | Apache-2.0 |
+| FormDeck | formdeck | v0.50.0 | v0.49.0 | Apache-2.0 |
+| FormDesign | formdesign | v0.95.0 | v0.94.0 | Apache-2.0 |
+| FormEncoder | formencoder | v0.14.0 | v0.13.1 | Apache-2.0 |
+| FormFabric | formfabric | v0.34.0 | v0.33.0 | Apache-2.0 |
+| FormLedger | formledger | v0.17.0 | v0.15.1 | Apache-2.0 |
+| FormLit | formlit | v0.58.0 | v0.57.1 | Apache-2.0 |
+| FormMCP | formMCP | v0.16.0 | v0.15.1 | GPL-3.0-only |
+| FormNET | formNET | v0.12.0 | v0.11.0 | Apache-2.0 |
+| FormPath | formpath | v0.71.0 | v0.69.0 | Apache-2.0 |
+| FormPDF | formpdf | v0.70.0 | v0.69.0 | Apache-2.0 |
+| FormPortal | formportal | v0.80.0 | v0.79.1 | GPL-3.0-only |
+| FormPromo | formpromo | v2.12.0 | v2.11.0 | GPL-3.0-only |
+| FormPublisher | formpublisher | v0.13.0 | v0.12.0 | GPL-3.0-only |
+| FormREC | formREC | v0.13.0 | v0.12.0 | Apache-2.0 |
+| FormRef | formref | v0.48.0 | v0.47.1 | Apache-2.0 |
+| FormRig | formrig | v0.16.1 | v0.15.2 | Apache-2.0 |
+| FormSculpt | formsculpt | v1.37.0 | v1.36.2 | Apache-2.0 |
+| FormSlot | formslot | v0.19.0 | v0.18.5 | GPL-3.0-only |
+| FormSubstrate | formsubstrate | v0.26.1 | v0.25.4 | GPL-3.0-only |
+| FormSurface | formsurface | v0.69.1 | v0.68.0 | Apache-2.0 |
+| FormTools | formtools | v0.16.1 | v0.15.1 | Apache-2.0 |
+| FormTxt | formtxt | v0.40.0 | v0.39.1 | Apache-2.0 |
+| FormVFX | formvfx | v0.65.0 | v0.63.0 | Apache-2.0 |
+| FormVis | formvis | v2.11.0 | v2.10.2 | Apache-2.0 |
+| FormWav | formwav | v2.43.0 | v2.34.0 | Apache-2.0 |
+| FormWeb | formweb | v0.43.0 | v0.42.1 | Apache-2.0 |
 
-Apps with no repository beside formskills at build time (Format, FormDesign, FormPath, FormPromo, FormRef, FormSculpt, FormSurface, FormWeb) show no skills.
+Every app in the list had its repository beside formskills at build time, so every app shows skills.

@@ -2,8 +2,31 @@
 
 Living log for the browser demo. Source files stay comment-free; what they would have said lives here.
 
-Current build version: v0.13.0
-Last updated: 2026-11-20 · v0.13.0 rebuilt for the version only; Antigravity named in the window's markup; rebuilt with the family token values; 2026-11-19 · v0.11.0 version bump only; 2026-11-11 · v0.10.4 version bump only; 2026-11-10 · front matter and the new-skill template follow core 0.10.3 (source only); 2026-11-07 · real skills, icons and screenshots; the demo
+Current build version: v0.15.1
+Last updated: 2026-12-11 · v0.15.1 the window's 0.15.0 markup (Grok Build, View, Settings, themes), rebuilt from every family app's release tags; 2026-11-20 · v0.13.0 rebuilt for the version only; Antigravity named in the window's markup; rebuilt with the family token values; 2026-11-19 · v0.11.0 version bump only; 2026-11-11 · v0.10.4 version bump only; 2026-11-10 · front matter and the new-skill template follow core 0.10.3 (source only); 2026-11-07 · real skills, icons and screenshots; the demo
+
+## v0.15.1 · the window of 0.15.0 {#v0-15-1}
+
+### index.html · Grok Build, the View menu and Settings
+- refers-to: index.html :: .bar #view-menu, #install fieldset, #install-hint, #settings, #guide · ../frontend/index.html
+- kind: decision
+- logged: v0.15.1 · 2026-12-11
+
+The demo's copy of the window markup takes the regions 0.15.0 added to `frontend/index.html`, landed by hand one region at a time: the View menu after Skill format (the demo has no Extensions or Help menu, so it sits last before the version), the Grok Build checkbox and its sentence in the install hint, Grok Build in the format page's list of readers, and the Settings pane (Theme, accent, Interface size) between Installed and Trust. The Linux applications menu row, the menu notice and About are left out: the demo has no AppImage and no Help menu, and `mountDesktopEntry` returns early without them. `main.ts` mounts View, Settings, the themes and the zoom keys itself, so no demo code was needed; outside Tauri the interface size is CSS zoom kept in `localStorage`.
+
+### src/shim.ts · AGENTS has grok
+- refers-to: src/shim.ts :: AGENTS, targetOf
+- kind: decision
+- logged: v0.15.1 · 2026-12-11
+
+The stand-in's install targets follow `core/src/install.rs`: `grok` is Grok Build in `.grok/skills`, and the refusal names the four agents as the engine's does.
+
+### assets · rebuilt from all 34 family repositories
+- refers-to: assets/demo.js, assets/demo.css · ../frontend/vite.family-skills.ts · CREDITS.md
+- kind: decision
+- logged: v0.15.1 · 2026-12-11
+
+The bundle was rebuilt with `npm run build:demo` against partial clones (blobs on demand) of every repository in `core/data/apps.json`, with their tags, named by `FORM_FAMILY_DIR`. All 34 apps now carry skills and two releases whose skills differ, so the bundle is about 17 MB (8.4 MB before, with 11 apps). CREDITS.md lists the tags shown.
 
 ## v0.12.0 · the four agent programs {#v0-12-0}
 
