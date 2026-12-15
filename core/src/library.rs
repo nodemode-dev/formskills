@@ -69,7 +69,17 @@ pub fn read_text(root: &Path, rel: &str) -> Result<FileText, String> {
 }
 
 pub fn checkout(app: &App) -> Option<PathBuf> {
-    dev_roots().into_iter().map(|root| root.join(&app.app).join(&app.skills)).find(|p| p.is_dir())
+    let repo = app.repository.trim_end_matches('/').rsplit('/').next().unwrap_or(&app.app);
+    let named = |name: &str| name.eq_ignore_ascii_case(&app.app) || name.eq_ignore_ascii_case(repo);
+    dev_roots().into_iter().find_map(|root| {
+        let exact = root.join(&app.app).join(&app.skills);
+        if exact.is_dir() {
+            return Some(exact);
+        }
+        let mut folders: Vec<String> = std::fs::read_dir(&root).ok()?.flatten().map(|e| e.file_name().to_string_lossy().to_string()).filter(|n| named(n)).collect();
+        folders.sort();
+        folders.into_iter().map(|n| root.join(n).join(&app.skills)).find(|p| p.is_dir())
+    })
 }
 
 fn from_release(app: &App, catalogue: &Catalogue, refresh: bool, pin: Option<&String>) -> (Source, Option<PathBuf>, Vec<String>) {
