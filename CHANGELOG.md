@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.16.0 · 2026-12-15
+
+### Added
+
+- FormSkills for Android (Android 14 or newer, arm64). It is the same window and engine. Android keeps every app's files private and agents on Android run in Termux, so FormSkills installs, updates and removes skills in Termux's home (`~/.claude/skills`, `~/.agents/skills`, `~/.grok/skills`, or a project inside Termux's home) through Termux's command service, with the same checks and refusals as on the desktop. Set up once: install Termux, allow FormSkills to run commands in Termux, and add `allow-external-apps=true` to `~/.termux/termux.properties`; Help, Termux Setup says what is missing. Wide windows with a mouse get the desktop layout, tablets a touch-sized one, phones one column. The Android app carries FormSlot as its own program, under GPL-3.0.
+- Thirteen more apps in the list: FormAnything, FormAvatar, FormBlocks, FormChem, FormDAM, FormDepth, FormLingo, FormMark, FormMorpheus, FormShot, FormSkills, FormSocial and FormTray. Apps whose release carries no skills yet say so.
+- A menu bar: File, Edit, View, Skills, Agents, Extensions, Window and Help, from one list of commands with their shortcuts. On Linux and Windows it sits in FormSkills' own titlebar, with minimise, maximise and close, dragging, double-click to maximise and resizing from every edge. On Linux, Settings has "Use the desktop's titlebar". On macOS the menus are in the macOS menu bar.
+- The Agents menu starts Claude Code, Codex, OpenCode, Grok Build, Cursor or Antigravity when they are installed, in the project folder chosen for installs or your home folder, and says how to install the ones it did not find. Ollama is found on your computer or at the address you set.
+- Language model providers in Settings: OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio, or your own OpenAI-compatible provider. Keys are kept in the system keychain.
+- An assistant, off until you turn it on in Settings: Window, Assistant opens a panel that runs FormSkills' own menu commands for you through the provider you chose, and lists each one it ran.
+- `formskills-cli app` shows where FormPortal installed an app, honouring FormPortal's chosen apps folder. New commands: `providers`, `assistant send`, `agents` and `window titlebar`.
+- FormSkills' own skill, `formskills-packs`: installing, updating and removing skill packs with FormSkills, Android included.
+
+### Fixed
+
+- Scripts in a skill stay runnable after FormSkills downloads and installs it.
+- Dev mode finds app checkouts whose folder name differs in letter case from the app, such as `formPDF`, `formREC` and `formVFX`.
+
+### Changed
+
+- The Extensions, View and Help buttons in the header became menus in the menu bar.
+
 ## v0.15.1 · 2026-12-11
 
 ### Fixed

@@ -1193,7 +1193,7 @@ dependencies = [
 
 [[package]]
 name = "formskills"
-version = "0.15.1"
+version = "0.16.0"
 dependencies = [
  "formskills-core",
  "objc2",
@@ -1206,7 +1206,7 @@ dependencies = [
 
 [[package]]
 name = "formskills-cli"
-version = "0.15.1"
+version = "0.16.0"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
@@ -1218,7 +1218,7 @@ dependencies = [
 
 [[package]]
 name = "formskills-core"
-version = "0.15.1"
+version = "0.16.0"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
