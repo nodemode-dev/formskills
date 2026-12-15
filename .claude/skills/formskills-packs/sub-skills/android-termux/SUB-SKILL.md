@@ -31,7 +31,7 @@ Installed lists what FormSkills wrote there and whether it was changed; Update a
 
 ## Starting an agent
 
-The Agents menu starts an agent installed in Termux in a new Termux session, in the project folder chosen in the install pane or in Termux's home. If the menu lists it under Not found, install it inside Termux first, then choose Find Agents Again.
+The Agents menu starts an agent installed in Termux in a new Termux session, in Termux's home; `cd` to the project there. If the menu lists it under Not found, install it inside Termux first, then choose Find Agents Again.
 
 ## Without the app
 

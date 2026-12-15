@@ -123,21 +123,20 @@ class Engine(private val context: Context) {
 
     private fun agents(): JSONArray {
         val known = obj(listOf("agents")).getJSONArray("agents")
-        val termux = app.termux
-        val steps = termux.steps()
-        val found = runCatching { termux.agents() }.getOrElse { emptyMap() }
+        val state = app.termux.probe()
+        val steps = if (state.ready()) "" else (listOf(state.note) + Termux.STEPS).filter { it.isNotBlank() }.joinToString(" ")
         val out = JSONArray()
         for (i in 0 until known.length()) {
             val a = known.getJSONObject(i)
             val id = a.getString("id")
-            val program = TermuxSkills.PROGRAMS[id]
+            val agent = Termux.AGENTS.firstOrNull { it.id == id }
             when {
                 id == "ollama" -> out.put(a)
-                program != null -> {
-                    val path = found[program]
-                    out.put(JSONObject().put("id", id).put("label", a.getString("label")).put("found", path != null)
-                        .put("program", path ?: JSONObject.NULL).put("how", if (path != null) "termux" else "")
-                        .put("hint", steps.ifBlank { "Install ${a.getString("label")} inside Termux (its own install steps, run in Termux), then choose Find Agents Again." }))
+                agent != null -> {
+                    val found = state.found.any { it.id == id }
+                    out.put(JSONObject().put("id", id).put("label", agent.label).put("found", found)
+                        .put("program", if (found) agent.program else JSONObject.NULL).put("how", if (found) "termux" else "")
+                        .put("hint", steps.ifBlank { "Install ${agent.label} inside Termux (its own install steps, run in Termux), then choose Find Agents Again." }))
                 }
             }
         }
@@ -182,7 +181,7 @@ class Engine(private val context: Context) {
             "provider_models" -> obj(listOf("providers", "models", s("id")), extra = keyFor(s("id"))).get("models")
             "assistant_send" -> json(listOf("assistant", "send"), a.toString(), keyFor(s("provider")))
             "agents_detect" -> agents()
-            "agent_start" -> app.termux.start(s("id"), opt("folderPath"))
+            "agent_start" -> app.termux.start(s("id"))
             "termux_status" -> JSONObject().put("present", app.termux.present()).put("permitted", app.termux.permitted()).put("steps", app.termux.steps())
             "install_skills" -> {
                 val agentList = a.optJSONArray("agents") ?: JSONArray()

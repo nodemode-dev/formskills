@@ -4,7 +4,6 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.IBinder
 import android.util.Base64
@@ -44,7 +43,6 @@ class TermuxSkills(private val context: Context) {
         const val PACKAGE = "com.termux"
         const val SERVICE = "com.termux.app.RunCommandService"
         const val ACTION = "com.termux.RUN_COMMAND"
-        const val PERMISSION = "com.termux.permission.RUN_COMMAND"
         const val PREFIX = "/data/data/com.termux/files/usr"
         const val HOME = "/data/data/com.termux/files/home"
         const val RESULT_ID = "ai.nodemode.formskills.TERMUX_RUN"
@@ -52,7 +50,6 @@ class TermuxSkills(private val context: Context) {
         private const val WAIT_SECONDS = 90L
         val AGENT_DIRS = linkedMapOf("claude" to ".claude/skills", "codex" to ".agents/skills", "grok" to ".grok/skills")
         val AGENT_LABELS = mapOf("claude" to "Claude Code", "codex" to "Codex", "grok" to "Grok Build", "cursor" to "Cursor")
-        val PROGRAMS = linkedMapOf("claude-code" to "claude", "codex" to "codex", "opencode" to "opencode", "grok-build" to "grok")
         private val SCRIPT_ENDINGS = listOf(".py", ".sh", ".bash", ".zsh", ".js", ".mjs", ".ts", ".ps1", ".bat", ".cmd", ".rb", ".pl")
         private val ids = AtomicInteger((System.currentTimeMillis() % 100_000).toInt())
         private val waiting = ConcurrentHashMap<Int, Pair<CountDownLatch, Array<Ran?>>>()
@@ -66,13 +63,13 @@ class TermuxSkills(private val context: Context) {
 
     private val records = File(context.filesDir, "formskills/termux-installed.json")
 
-    fun present(): Boolean = runCatching { context.packageManager.getPackageInfo(PACKAGE, 0) }.isSuccess
+    fun present(): Boolean = Termux.installed(context)
 
-    fun permitted(): Boolean = context.checkSelfPermission(PERMISSION) == PackageManager.PERMISSION_GRANTED
+    fun permitted(): Boolean = Termux.permitted(context)
 
     fun steps(): String = when {
         !present() -> "Install Termux (from F-Droid or GitHub), then come back. Agents and skills on Android live in Termux."
-        !permitted() -> "Two steps, once: in Android's settings for FormSkills, Permissions, allow \"Run commands in Termux environment\"; and in Termux run: echo allow-external-apps=true >> ~/.termux/termux.properties, then restart Termux."
+        !permitted() -> Termux.STEPS.joinToString(" ")
         else -> ""
     }
 
@@ -108,25 +105,22 @@ class TermuxSkills(private val context: Context) {
         }
     }
 
-    fun start(id: String, folder: String?): String {
+    fun start(id: String): String {
         ready()
-        val program = PROGRAMS[id] ?: throw IllegalArgumentException("$id does not run in Termux")
-        val dir = inside(folder) ?: HOME
-        val found = run("command -v ${quote(program)} || true\n").stdout.trim()
-        if (found.isEmpty()) throw IllegalStateException("$program is not installed in Termux; install it there first, then try again.")
-        val intent = Intent(ACTION).setClassName(PACKAGE, SERVICE)
-            .putExtra("com.termux.RUN_COMMAND_PATH", found)
-            .putExtra("com.termux.RUN_COMMAND_WORKDIR", dir)
-            .putExtra("com.termux.RUN_COMMAND_BACKGROUND", false)
-            .putExtra("com.termux.RUN_COMMAND_SESSION_ACTION", "0")
-        context.startService(intent)
-        return "Started $program in Termux, in $dir."
+        val agent = Termux.AGENTS.firstOrNull { it.id == id } ?: throw IllegalArgumentException("$id does not run in Termux")
+        if (!Termux.start(context, id)) throw IllegalStateException("Termux did not take the command to start ${agent.label}.")
+        return "Started ${agent.label} in a Termux session, in Termux's home."
     }
 
-    fun agents(): Map<String, String> {
-        if (steps().isNotEmpty()) return emptyMap()
-        val script = PROGRAMS.values.joinToString("") { "printf '%s=%s\\n' ${quote(it)} \"$(command -v ${quote(it)} || true)\"\n" }
-        return run(script).stdout.lines().mapNotNull { line -> line.split('=', limit = 2).takeIf { it.size == 2 && it[1].isNotBlank() }?.let { it[0] to it[1] } }.toMap()
+    fun probe(): Termux.State {
+        val latch = CountDownLatch(1)
+        val box = arrayOfNulls<Termux.State>(1)
+        Termux.probe(context) { state ->
+            box[0] = state
+            latch.countDown()
+        }
+        latch.await(15, TimeUnit.SECONDS)
+        return box[0] ?: Termux.State(present(), permitted(), false, emptyList(), "Termux did not answer.")
     }
 
     private fun quote(text: String): String = "'" + text.replace("'", "'\\''") + "'"

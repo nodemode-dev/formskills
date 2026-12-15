@@ -14,7 +14,7 @@ So it can work, and only this way. FormSkills writes each skill as a shell scrip
 
 ## 2026-12-15 · TermuxSkills.kt and the shared Termux.kt (v0.16.0)
 
-Contract C5 now names one shared `Termux.kt`, the same in every app, written by formVFX's lead at `/home/claude/sprint/shared/Termux.kt`. It did not exist when this work was committed, so FormSkills' own Termux code lives in `TermuxSkills.kt` (installs, records, the state read back, agent detection and start) and no `Termux.kt` is in the tree yet. When the shared file exists it is copied in unchanged except its package line, and `TermuxSkills.kt` keeps only what installing skills needs on top of it. The Agents menu on Android lists only the agents Termux reports; with none, it offers the Termux setup steps instead.
+Contract C5 names one shared `Termux.kt`, the same in every app (`/home/claude/sprint/shared/Termux.kt`, by formVFX's lead). It is copied here unchanged except its package line, and it does what every app needs: whether Termux is installed and permitted, the two setup steps, which of `claude`, `codex`, `opencode` and `grok` Termux finds (`probe`), and starting one in a Termux session (`start`, in Termux's home). `TermuxSkills.kt` keeps only what installing skills needs on top of it: its own `RUN_COMMAND` runner with stdin and a result service (the shared probe passes a one-line script as arguments, which cannot carry a skill's files), the records, the writes and the state read back. The Agents menu on Android lists only the agents the probe reports; with none, it offers the setup steps instead. An agent starts in Termux's home, not the install pane's project folder, because the shared `start` takes no folder.
 
 ## 2026-12-15 · Engine per request (v0.16.0)
 
