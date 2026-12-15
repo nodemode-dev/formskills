@@ -12,6 +12,7 @@ pub mod own;
 pub mod pack;
 pub mod pins;
 pub mod places;
+pub mod providers;
 pub mod search;
 pub mod skills;
 

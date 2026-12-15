@@ -1,6 +1,6 @@
 use std::process::ExitCode;
 
-use formskills_core::{catalog, check, edits, extensions, formportal_paths, install, library, own, pack, pins, places, search, Apps, CORE_VERSION};
+use formskills_core::{catalog, check, edits, extensions, formportal_paths, install, library, own, pack, pins, places, providers, search, Apps, CORE_VERSION};
 use serde_json::json;
 
 const HELP: &str = "formskills-cli: formskills without the window
@@ -33,6 +33,12 @@ const HELP: &str = "formskills-cli: formskills without the window
   extensions [list]   the extensions FormPortal installed and form.ext runs for formskills: id, name, version, source, state, reason, commands (JSON)
   extensions command <id> <command> [args-json]   ask the open formskills window to run an extension's command, with its consent rules (JSON)
   extensions stamp    when FormPortal's lists for formskills last changed (JSON)
+  providers [list]   the language model providers (presets and your own), the active one, which have a key, and the assistant setting (JSON)
+  providers set [file|-]   replace the providers and assistant setting with {\"providers\": ..., \"assistant\": ...}
+  providers key <id> [--clear]   keep a provider's key from stdin in the system keychain, or remove it
+  providers models [id]   the models a provider lists, with the endpoint each one uses (JSON)
+  assistant send  one turn for the assistant panel: {provider, system, messages, tools} on stdin, the model's reply (JSON)
+  window titlebar [on|off]   on Linux, use the desktop's titlebar instead of formskills' own (JSON)
   catalog         whether the signed family catalogue can be used now, and why not
   where           the folder formskills keeps released skills in
   version         formskills' version
@@ -139,6 +145,50 @@ fn run_extensions(args: &[String]) -> ExitCode {
     }
 }
 
+fn run_providers(command: &str, args: &[String]) -> ExitCode {
+    let arg = |i: usize| args.get(i).map(String::as_str).unwrap_or("");
+    let result: Result<serde_json::Value, String> = match (command, arg(1)) {
+        ("providers", "") | ("providers", "list") => Ok(json!(providers::shown())),
+        ("providers", "set") => read_input(if arg(2).is_empty() { "-" } else { arg(2) })
+            .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).map_err(|e| format!("the settings are not JSON: {e}")))
+            .and_then(|v| {
+                let list = serde_json::from_value(v.get("providers").cloned().unwrap_or_default()).map_err(|e| format!("providers: {e}"))?;
+                let assistant = serde_json::from_value(v.get("assistant").cloned().unwrap_or(json!({}))).map_err(|e| format!("assistant: {e}"))?;
+                providers::save(list, assistant).map(|s| json!(s))
+            }),
+        ("providers", "key") => providers::find(arg(2)).and_then(|p| {
+            let secret = if arg(3) == "--clear" { Ok(String::new()) } else { read_input("-").map(|t| t.trim().to_string()) };
+            secret.and_then(|s| providers::key_set(&p.key_ref, &s)).map(|()| json!({ "provider": p.id, "key": providers::key_get(&p.key_ref).is_some() }))
+        }),
+        ("providers", "models") => providers::models(arg(2)).map(|m| json!({ "models": m })),
+        ("assistant", "send") => read_input("-")
+            .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).map_err(|e| format!("the request is not JSON: {e}")))
+            .and_then(|v| {
+                let messages: Vec<providers::Message> = serde_json::from_value(v.get("messages").cloned().unwrap_or(json!([]))).map_err(|e| format!("messages: {e}"))?;
+                let tools: Vec<providers::Tool> = serde_json::from_value(v.get("tools").cloned().unwrap_or(json!([]))).map_err(|e| format!("tools: {e}"))?;
+                let id = v.get("provider").and_then(|p| p.as_str()).unwrap_or("");
+                let system = v.get("system").and_then(|s| s.as_str()).unwrap_or("");
+                providers::send(id, system, &messages, &tools).map(|r| json!(r))
+            }),
+        ("window", "titlebar") => match arg(2) {
+            "" => Ok(json!({ "desktop_titlebar": providers::desktop_titlebar() })),
+            "on" | "off" => providers::set_desktop_titlebar(arg(2) == "on").map(|on| json!({ "desktop_titlebar": on })),
+            other => Err(format!("window titlebar takes on or off, not {other:?}")),
+        },
+        _ => Err(format!("unknown {command} action {:?}; see `formskills-cli help`", arg(1))),
+    };
+    match result {
+        Ok(v) => {
+            print(&v);
+            ExitCode::SUCCESS
+        }
+        Err(e) => {
+            eprintln!("formskills: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let command = args.first().map(String::as_str).unwrap_or("help");
@@ -149,6 +199,9 @@ fn main() -> ExitCode {
     if matches!(command, "version" | "-V" | "--version") {
         println!("formskills {CORE_VERSION}");
         return ExitCode::SUCCESS;
+    }
+    if matches!(command, "providers" | "assistant" | "window") {
+        return run_providers(command, &args);
     }
     if command == "where" {
         println!("{}", places::cache_dir().display());

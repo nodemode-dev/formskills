@@ -18,6 +18,7 @@ Its dependencies are MIT, Apache-2.0 or dual MIT and Apache-2.0, with some BSD-3
 | ed25519-dalek 2 (curve25519-dalek, subtle), base64 | checking the catalogue's signature (`core`); the dalek crates and subtle are BSD-3-Clause |
 | sha2 | checking each skills asset against the catalogue's digest (`core`) |
 | zip 2 (flate2, miniz_oxide, crc32fast, zopfli) | unpacking skills assets and writing downloads (`core`); zip is MIT, miniz_oxide MIT, Zlib or Apache-2.0, zopfli Apache-2.0 |
+| keyring 3 (apple-native, windows-native, or sync-secret-service with crypto-rust on Linux) | keeping language model provider keys in the system keychain (`core`); MIT or Apache-2.0. On Linux it talks to the desktop's Secret Service through the system's libdbus, linked dynamically and not shipped |
 | tauri 2, tauri-build | the desktop shell |
 | Vite, TypeScript, @tauri-apps/cli, @types/node (build only) | building the window and the app; not shipped |
 | Form Extension Contract kit, Apache-2.0, nodemode | the extension host: `frontend/src/formext/host-bridge.ts` copied unchanged, and `core/src/extensions.rs` ported from its `formext_host.py` |
