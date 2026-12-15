@@ -14,10 +14,7 @@ export function mountAgents(h: Hooks): void {
   ];
   register(fixed);
 
-  const android = (window as unknown as { FormSkillsAndroid?: { agents?: () => string; startAgent?: (id: string) => string } }).FormSkillsAndroid;
-
   async function list(): Promise<Agent[]> {
-    if (OS === "android" && android?.agents) return (JSON.parse(android.agents()) as { agents: Agent[] }).agents;
     if (!h.invoke) return [];
     return (await h.invoke("agents_detect")) as Agent[];
   }
@@ -28,8 +25,7 @@ export function mountAgents(h: Hooks): void {
       return;
     }
     try {
-      if (OS === "android" && android?.startAgent) h.say(android.startAgent(a.id));
-      else if (h.invoke) h.say(String(await h.invoke("agent_start", { id: a.id, folderPath: h.folder() || null })));
+      if (h.invoke) h.say(String(await h.invoke("agent_start", { id: a.id, folderPath: h.folder() || null })));
     } catch (e) {
       h.say(String(e));
     }

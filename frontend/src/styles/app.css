@@ -1659,6 +1659,29 @@ body > .shell {
   cursor: nesw-resize;
 }
 
+html[data-form="tablet"] .btn,
+html[data-form="tablet"] .menubar-button,
+html[data-form="tablet"] .ext-pop-item,
+html[data-form="phone"] .btn,
+html[data-form="phone"] .menubar-button,
+html[data-form="phone"] .ext-pop-item {
+  min-height: var(--ctl-xl);
+}
+
+html[data-form="phone"] .shell {
+  padding: var(--sp-3) var(--sp-3) 0;
+}
+
+html[data-form="phone"] .split {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 2fr) minmax(0, 3fr);
+}
+
+html[data-form="phone"] .sub,
+html[data-form="phone"] .bar .version {
+  display: none;
+}
+
 .provider-field {
   display: flex;
   flex: 1 1 14em;

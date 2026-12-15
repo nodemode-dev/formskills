@@ -1408,6 +1408,24 @@ mountAgents({
   providers: () => setOverlay("settings"),
   ollama: assistant.useOllama,
 });
+if (OS === "android") {
+  const form = (window as unknown as { __FORM_PLATFORM__?: { form?: string } }).__FORM_PLATFORM__?.form ?? "phone";
+  document.documentElement.dataset.form = form;
+  const cursor = document.querySelector<HTMLInputElement>('input[name="agent"][value="cursor"]')?.closest("label");
+  if (cursor) cursor.hidden = true;
+  const hint = document.getElementById("install-hint");
+  if (hint) setText(hint, "On Android, agents live in Termux: FormSkills writes skills into Termux's home through Termux's command service. A project folder is a folder inside Termux's home, such as ~/my-project.");
+  register([
+    { id: "termux-status", label: "Termux Setup", menu: "Help", group: "android", description: "say whether FormSkills can reach Termux, and the steps if not", run: async () => {
+      const s = (await invoke!("termux_status")) as { steps: string };
+      say(s.steps || "Termux is ready: FormSkills can install skills there and start agents.");
+    } },
+    { id: "formslot-status", label: "FormSlot", menu: "Help", group: "android", description: "check the bundled FormSlot over MCP", run: async () => {
+      const s = (await invoke!("formslot_status")) as { message: string };
+      say(s.message);
+    } },
+  ]);
+}
 
 function apply(next: string): void {
   filter = next;
