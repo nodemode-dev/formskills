@@ -40,7 +40,9 @@ export function mountAgents(h: Hooks): void {
     }
     if (OS === "android") found = found.filter((a) => !DESKTOP_ONLY.has(a.id) && (TERMUX.has(a.id) || a.id === "ollama"));
     const ready = found.filter((a) => a.found);
-    const missing = found.filter((a) => !a.found);
+    const missing = OS === "android" ? [] : found.filter((a) => !a.found);
+    const setup = OS === "android" && !ready.some((a) => TERMUX.has(a.id)) ? found.find((a) => TERMUX.has(a.id) && a.hint.includes("Termux")) : undefined;
+    replaceGroup("agents-setup", setup ? [{ id: "agents-termux-setup", label: "Set Up Termux for Agents", menu: "Agents", assistant: false, run: () => h.say(setup.hint) }] : []);
     replaceGroup("agents-found", ready.map((a) => ({ id: `agent-${a.id}`, label: a.id === "ollama" ? "Ollama" : `Start ${a.label}`, menu: "Agents", assistant: false, run: () => start(a) })));
     replaceGroup("agents-missing", missing.length ? [
       { id: "agents-missing-head", label: "Not found", menu: "Agents", heading: true, assistant: false, run: () => undefined },
