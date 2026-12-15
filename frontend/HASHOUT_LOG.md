@@ -5,6 +5,36 @@ Living log for formskills' window. Source files stay comment-free; what they wou
 Current build version: v0.15.1
 Last updated: 2026-12-11 · v0.15.1 version bump only (the demos' changes are in their own logs); v0.15.0 Grok Build on the Install page; the interface size, Settings and the View menu; 26 themes, FORM-DARK and the accent; the applications menu notice and switch; About names the version; 2026-11-30 · v0.14.0 the Extensions and Help menus take a cap and the more-below hint; 2026-11-20 · v0.13.0 version bump only; Antigravity named where the window lists the agent programs; FormVis's token names and values, own names as aliases; 2026-11-19 · the footer names the list's repository with no commit and no version (the entries are in the core log); 2026-11-11 · v0.10.4 version bump only; 2026-11-10 · skill lists notice a changed name or description; the extension check command for your own skills; FORM_FAMILY_DIR without a trailing slash; the reader's front matter quotes and comments; the dev engine bridge refuses foreign pages; v0.10.2 version bump only; 2026-10-25 · the Install and Installed pages; Your skills, the Release row, Trust; search, topics, the format page and Check; editing your own copy; the reader and downloads; where each app's skills come from; chips, cards and the detail pane
 
+## v0.16.0 · the Android suite update {#v0-16-0}
+
+### commands.ts, menubar.ts · one command list, the titlebar and the macOS menu (contract C4)
+- refers-to: frontend/src/commands.ts · frontend/src/menubar.ts · frontend/src/main.ts · frontend/src/settings.ts · frontend/src/demos.ts · frontend/src/extensions.ts · frontend/index.html
+- kind: feature
+- logged: v0.16.0 · 2026-12-15
+
+The header's Extensions, View and Help dropdowns were three hand-built menus. They became commands (id, label, menu, group, shortcut, enabled, run) in one list, and every menu is drawn from it: File, Edit, View, Skills, Agents, Extensions, Window, Help. Menu items that act on the window call the existing buttons, so a command is enabled exactly when its button can be pressed and no logic moved. On Linux and Windows the menu bar sits in FormSkills' own titlebar row (icon, menus, centred title, minimise, maximise or restore, close; `data-tauri-drag-region` gives dragging and double-click maximise; eight thin edges call `startResizeDragging`). With "Use the desktop's titlebar" on, or in a browser, the same menus are a plain row. On macOS nothing is drawn: the list is sent to the shell, which builds the global menu bar, and its clicks come back as `formskills:menu-command`. Shortcuts are handled by the page on Linux and Windows only, so a macOS accelerator never fires twice; the zoom and clipboard keys keep their existing handlers (`page: true`). The menus reuse the existing `.ext-pop` look and `popmenu.ts` caps; a menu's rows are rebuilt only when its list changes (the dynamic extension commands and agents), and enabled states are set on open. The three browser demos lose the stale View dropdown they carried.
+
+### agents.ts · the Agents menu is the dock (contract C3)
+- refers-to: frontend/src/agents.ts
+- kind: feature
+- logged: v0.16.0 · 2026-12-15
+
+formskills had no agent dock and no terminal or workspace items to keep, so the dock is the Agents menu: found agents start (in the install pane's project folder when "One project folder" is chosen), missing ones sit under a Not found heading and say how to install, Ollama makes the Ollama provider active and opens the assistant, and Language Model Providers opens Settings. On Android only the Termux agents and Ollama are listed.
+
+### assistant.ts · providers in Settings and the assistant panel (contract C2)
+- refers-to: frontend/src/assistant.ts · frontend/index.html :: providers-row, assistant · frontend/src/styles/app.css
+- kind: feature
+- logged: v0.16.0 · 2026-12-15
+
+Settings gains the provider row (pick, name and base URL for your own, model with List models, key kept or removed, add or remove your own) and the assistant switch, off by default. The key field is never filled back; only whether one is kept is shown. The panel appends one line per message and per command run; tools are the enabled commands not marked `assistant: false` (window controls, clipboard and the dynamic extension and agent entries are left out), at most eight rounds per question.
+
+### engine-bridge.ts · the Android bridge
+- refers-to: frontend/src/engine-bridge.ts
+- kind: feature
+- logged: v0.16.0 · 2026-12-15
+
+On Android the window has no Tauri; `FormSkillsAndroid.invoke(cmd, args, call)` answers through `window.__formskillsAnswer`. The dev bridge (`vite.engine.ts`) gained the provider, assistant and agent commands so the browser dev mode and Android map the same names. `html[data-form]` gives tablets touch-sized controls and phones one column.
+
 ## v0.15.0 · the FormAI suite update {#v0-15-0}
 
 ### index.html, main.ts · Grok Build on the Install page and in the format page

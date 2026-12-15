@@ -5,6 +5,50 @@ Living log for `formskills-core`, `formskills-cli` and `setup/apps.py`. Source f
 Current build version: v0.15.1
 Last updated: 2026-12-11 · v0.15.1 version bump only; v0.15.0 Grok Build is an install target; 2026-11-30 · v0.14.0 version bump only; 2026-11-20 · v0.13.0 version bump only; v0.12.0 version bump only; 2026-11-19 · the list of apps comes from the family spec, public apps only, and carries no registry version; the generator keeps the copy of the spec; 2026-11-11 · read and edit read fail on a file that is not text; setup/apps.py's bytecode cache is ignored; 2026-11-10 · edit read notes a non-text file; removing a project install whose folder is gone; formskills.bat forwards every argument; backslashes in a new skill's description; FormPortal's macOS folder for the kept catalogue; front matter comments, nested maps and lists, and quotes as YAML reads them; a changed install without SKILL.md or with extra entries needs force; plain multi-line front matter values, quotes off the joined value, formskills.bat cli and apps; 2026-11-02 · the catalogue from the public download store; 2026-10-26 · the test suite; installing into Claude Code, Codex and Cursor; pins, one-app update, your own skills, script counts; search, the format check, licences and topics; registered in formcompiler; personal edited copies; no partial download; reading one file and packing downloads; released skills fetched, checked and kept, and the dev mode; the generated list of apps that ship skills
 
+## v0.16.0 · the Android suite update {#v0-16-0}
+
+### setup/family.spec.json, core/data/apps.json · thirteen apps join the list
+- refers-to: setup/family.spec.json · core/data/apps.json · setup/apps.py
+- kind: data
+- logged: v0.16.0 · 2026-12-15
+
+The list lacked FormAnything, FormAvatar, FormBlocks, FormChem, FormDAM, FormDepth, FormLingo, FormMark, FormMorpheus, FormShot, FormSkills, FormSocial and FormTray. Nine were missing from the kept spec copy (formadaptor's last spec predates them) and four had an empty skills path. They were added to `setup/family.spec.json` in formadaptor's own shape and order, from formcompiler's `apps/<app>.json` (registry 0.34.8: name, kind, summary, licence, state, launcher, MCP), formadaptor's `spec/ids.json` (site; FormAnything, FormLingo and FormMark are not paired there yet, so site is the catalogue id, as for every other app) and each app's own repository (every one keeps its skills in `.claude/skills`; FormAnything, FormAvatar, FormBlocks, FormDepth, FormLingo and FormMark also keep a byte-identical `skills/` that formcompiler's registry names). `release` is null for the nine new entries because no fact source here records their releases; formadaptor's next spec fills it, and `released` only drives the "not released yet" note. FormBench stays out. `content_sha256` was recomputed the way formadaptor does (`spec.py` canonical); `registry_version` stays 0.26.0 because the other entries still come from that spec. Then `./formskills apps --family setup/family.spec.json` wrote the 47-app list. Many kinds still fall under Family (TOPICS was not changed in this sprint).
+
+### fetch.rs, pack.rs · runnable scripts stay runnable
+- refers-to: core/src/fetch.rs :: unpack · core/src/pack.rs :: zip_skills, runnable
+- kind: fix
+- logged: v0.16.0 · 2026-12-15
+
+formcompiler's skills zip stores a file with mode 755 when it is executable (its `agents.py write_zip`), and FormAnything, FormAvatar, FormBlocks, FormDepth, FormLingo and FormMark ship 23 executable scripts. Unpacking wrote every file with the default mode, so an installed copy lost the bit and a skill that says to run `scripts/x.py` directly failed. Unpacking now sets 755 on Unix when the zip entry has any execute bit; downloads write 755 for a file that is executable here and 644 otherwise. Checked by installing all 47 apps' skills from their checkouts into a scratch project for all four agents and comparing execute bits with the sources.
+
+### library.rs · a checkout found by its repository name
+- refers-to: core/src/library.rs :: checkout
+- kind: fix
+- logged: v0.16.0 · 2026-12-15
+
+Dev mode looked only for `[root]/[app]`, so FormPDF, FormREC and FormVFX (app ids `formpdf`, `formrec`, `formvfx`, cloned as `formPDF`, `formREC`, `formVFX`) were never found on a case-sensitive disk. It now tries the app id, then the repository's last path segment, then either in any letter case.
+
+### Skill folders shared between apps
+- refers-to: core/src/install.rs :: install
+- kind: finding
+- logged: v0.16.0 · 2026-12-15
+
+form.ext ships ten skills under the same folder names as the apps that own them (formcut-mcp, formdeck-harness, formencoder-harness, formlit-driving, formmcp-harness, formpdf-harness, formportal-harness, formvfx-harness, formvis-driving, formwav-harness), and its copies differ from the apps' own. Installing both into one agent refuses the second unless force is given, by design: the person decides which copy an agent reads. Reported to the orchestrator; nothing changed here.
+
+### formportal_paths.rs · FormPortal's apps folder (contract C1)
+- refers-to: core/src/formportal_paths.rs :: portal_root, apps_folder, apps_folder_in, install_path, is_portal_install_in, installs · core/src/places.rs · core/src/extensions.rs · cli/src/main.rs :: app
+- kind: feature
+- logged: v0.16.0 · 2026-12-15
+
+Two copies of `portal_root` (places.rs and extensions.rs) became one module with the contract's names. The apps folder for product P is `app_folders[P]`, else `apps_folder`, else `[root]/apps`, read from `preferences.json` with blanks ignored; an install's path is what `installed.json` records; "is this FormPortal's" compares against the folder plus `/P`. formskills reads FormPortal's records and does not move its old macOS folder (FormPortal does). `formskills-cli app [id]` shows the folder and the recorded installs.
+
+### providers.rs, agents.rs, cli · providers, the assistant turn and agent detection (contracts C2, C3)
+- refers-to: core/src/providers.rs · core/src/agents.rs · cli/src/main.rs :: run_providers
+- kind: feature
+- logged: v0.16.0 · 2026-12-15
+
+The `providers` and `assistant` keys live in a new `settings.json` in formskills' data folder (formskills had no settings store; the window's themes are per-window local storage, which the engine cannot read). Presets always come from the code, so a stored list only keeps each preset's model (and Ollama's address) and the custom entries. Keys go to the system keychain through keyring 3, service `ai.nodemode.formskills`, account `provider:[id]`, the same pattern as FormPortal; on Android, where keyring has no back end, the app passes the active key in `FORMSKILLS_PROVIDER_KEY` for one run. One assistant turn is a plain request: chat completions, Messages for Anthropic, and for OpenCode Zen Responses for `gpt-` models and Messages for a model whose list entry names Anthropic in any field. Tools take no arguments because the C4 commands take none. `agents.rs` looks programs up on PATH (PATHEXT on Windows) and asks the Ollama provider's address for `/api/tags` with an 800 ms limit. The install hints name each project's documented install command where one is well known, otherwise where to get it.
+
 ## v0.15.0 · the FormAI suite update {#v0-15-0}
 
 ### install.rs, cli/src/main.rs · Grok Build is an install target

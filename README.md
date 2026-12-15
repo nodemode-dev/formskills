@@ -96,7 +96,18 @@ Every action in the window is also a `formskills-cli` command that prints JSON, 
 
 ## Extensions
 
-formskills loads extensions under the Form Extension Contract, API 1: FormPortal installs them, form.ext runs one from a folder while you make it. The Extensions button in the header lists their commands, Extensions Panel shows each one with its version, source, permissions and state, and their panels open beside your skills. Each runs in a sandbox, asks before it first runs, and can only do what the window can: read the library and the open skill, and write your own copies and skills, one undoable step at a time. `./formskills cli extensions list` and `extensions command` reach them from an agent. The API is in [`docs/EXTENSIONS.md`](docs/EXTENSIONS.md).
+formskills loads extensions under the Form Extension Contract, API 1: FormPortal installs them, form.ext runs one from a folder while you make it. The Extensions menu lists their commands, Extensions Panel shows each one with its version, source, permissions and state, and their panels open beside your skills. Each runs in a sandbox, asks before it first runs, and can only do what the window can: read the library and the open skill, and write your own copies and skills, one undoable step at a time. `./formskills cli extensions list` and `extensions command` reach them from an agent. The API is in [`docs/EXTENSIONS.md`](docs/EXTENSIONS.md).
+
+## Menus, the titlebar and the agents
+
+- **One command list** feeds every menu, every shortcut and the assistant. On Linux and Windows FormSkills draws its own titlebar: its icon, the menu bar (File, Edit, View, Skills, Agents, Extensions, Window, Help), the title in the middle and minimise, maximise and close at the right; drag the empty bar to move the window, double-click it to maximise, drag any edge to resize. On Linux, Settings has "Use the desktop's titlebar"; the menu bar then sits in its own row under the desktop's titlebar. On macOS the menus are in the macOS menu bar only and no menu bar is drawn in the window.
+- **Agents menu:** starts Claude Code, Codex, OpenCode, Grok Build or Cursor, or opens Antigravity, when they are installed, in a terminal in the project folder chosen for installs or your home folder. Missing ones are listed under Not found with how to install them. Ollama is found on your PATH or by a server answering at the Ollama provider's address.
+- **Language model providers:** Settings keeps one active provider: OpenCode Zen, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio, or your own OpenAI-compatible one (name, base URL, key, model typed or picked from its model list). Keys go to the system keychain, never into a file. FormSkills picks the endpoint per model (OpenCode Zen's `gpt-` models use Responses, its Anthropic-compatible ones Messages).
+- **Assistant:** off by default. Turn it on in Settings and Window, Assistant opens a panel that runs FormSkills' own menu commands through the chosen provider's tool calls, listing each command it ran.
+
+## Android
+
+FormSkills has an Android build (Android 14 or newer, arm64): `setup/build_android` makes `release-dist/formskills-VERSION-android-arm64.apk`. It is the same window and the same engine. Android keeps each app's files private, so an app cannot write into another agent's skills folder by itself; coding agents on Android run in Termux, so FormSkills installs, updates and removes skills in Termux's home (`~/.claude/skills`, `~/.agents/skills`, `~/.grok/skills`, or a project inside Termux's home) through Termux's `RUN_COMMAND` service, with the desktop's checks and refusals. Set up once: install Termux, allow FormSkills "Run commands in Termux environment" in Android's settings, and add `allow-external-apps=true` to `~/.termux/termux.properties`. The Agents menu starts agents installed in Termux in a Termux session; Cursor and Antigravity have no Android build. On a wide window with a mouse the desktop layout and menu bar show; tablets get a touch-sized layout and phones one column with a Menu button. The APK also carries FormSlot as its own program, reached over MCP (GPL-3.0, see the notices). Details: [`android/README.md`](android/README.md).
 
 ## Under the hood
 
@@ -156,6 +167,8 @@ On Windows run `formskills_oc_install.bat`, then `formskills.bat`. Ports: 5630 (
 | `src-tauri/` | The Tauri shell that opens the window |
 | `frontend/` | The window: chips, cards, detail pane and reader |
 | `setup/apps.py` | Generates `core/data/apps.json` from the family spec |
+| `android/`, `setup/build_android` | The Android app: the window in a WebView, the engine, Termux installs and FormSlot |
+| `.claude/skills/formskills-packs` | FormSkills' own skill: installing, updating and removing skill packs, Android included |
 
 Docs: [`.docs/wiki`](.docs/wiki) · Agents: [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) · Contributing: [`.docs/BRANCHING.md`](.docs/BRANCHING.md)
 
