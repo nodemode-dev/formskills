@@ -1,8 +1,9 @@
 import { DEFAULT_ACCENT, DEFAULT_THEME, THEMES, readChoice, setAccent, setTheme } from "./family-themes";
-import { openPop, watchPop } from "./popmenu";
+import { OS, register } from "./commands";
+import type { Invoke } from "./engine-bridge";
 import { UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS, clampScale, readScale, scaleChord, setScale, syncScale, zoomIn, zoomOut, zoomReset } from "./ui-scale";
 
-type Hooks = { open: () => void; close: () => void; say: (text: string) => void };
+type Hooks = { open: () => void; close: () => void; say: (text: string) => void; invoke?: Invoke };
 
 function find<T extends HTMLElement>(id: string): T | null {
   return document.getElementById(id) as T | null;
@@ -46,44 +47,31 @@ function mountScale(say: (text: string) => void): void {
 }
 
 function mountView(hooks: Hooks): void {
-  const opener = find<HTMLButtonElement>("view-open");
-  const pop = find<HTMLElement>("view-pop");
-  if (!opener || !pop) return;
-  const mac = /Mac|iPhone|iPad/.test(navigator.platform);
-  for (const key of pop.querySelectorAll<HTMLElement>("[data-key]")) key.textContent = `${mac ? "Cmd" : "Ctrl"} ${key.dataset.key}`;
-  const items = (): HTMLButtonElement[] => [...pop.querySelectorAll<HTMLButtonElement>(".ext-pop-item")];
-  const setView = (open: boolean): void => {
-    if (open && pop.hidden) openPop(pop);
-    else if (!open) pop.hidden = true;
-    opener.setAttribute("aria-expanded", String(open));
-  };
-  const run = (step: () => Promise<number>): void => {
-    setView(false);
-    void step().catch((e) => hooks.say(`Could not change the interface size: ${String(e)}`));
-  };
-  watchPop(pop);
-  opener.addEventListener("click", () => setView(pop.hidden !== false));
-  document.addEventListener("click", (e) => {
-    if (!pop.hidden && !(e.target instanceof Element && e.target.closest("#view-menu"))) setView(false);
-  });
-  pop.addEventListener("keydown", (e) => {
-    const list = items();
-    const at = list.indexOf(document.activeElement as HTMLButtonElement);
-    if (e.key === "Escape") {
-      e.preventDefault();
-      setView(false);
-      opener.focus();
-    } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      e.preventDefault();
-      list[(at + (e.key === "ArrowDown" ? 1 : list.length - 1)) % list.length]?.focus();
-    }
-  });
-  find<HTMLButtonElement>("view-zoom-in")?.addEventListener("click", () => run(zoomIn));
-  find<HTMLButtonElement>("view-zoom-out")?.addEventListener("click", () => run(zoomOut));
-  find<HTMLButtonElement>("view-zoom-reset")?.addEventListener("click", () => run(zoomReset));
-  find<HTMLButtonElement>("view-settings")?.addEventListener("click", () => {
-    setView(false);
-    hooks.open();
+  const step = (fn: () => Promise<number>) => (): void => void fn().catch((e) => hooks.say(`Could not change the interface size: ${String(e)}`));
+  register([
+    { id: "zoom-in", label: "Zoom In", menu: "View", group: "zoom", shortcut: { key: "=", page: true }, run: step(zoomIn) },
+    { id: "zoom-out", label: "Zoom Out", menu: "View", group: "zoom", shortcut: { key: "-", page: true }, run: step(zoomOut) },
+    { id: "zoom-reset", label: "Actual Size", menu: "View", group: "zoom", shortcut: { key: "0", page: true }, run: step(zoomReset) },
+    { id: "settings-open", label: "Settings", menu: "View", group: "settings", shortcut: { key: "," }, run: hooks.open },
+  ]);
+}
+
+function mountTitlebar(hooks: Hooks): void {
+  const row = find<HTMLElement>("titlebar-row");
+  const toggle = find<HTMLInputElement>("titlebar-switch");
+  if (!row || !toggle || !hooks.invoke || OS !== "linux") return;
+  const invoke = hooks.invoke;
+  void (invoke("window_chrome") as Promise<{ desktop_titlebar: boolean }>).then((c) => {
+    toggle.checked = c.desktop_titlebar;
+    row.hidden = false;
+  }).catch(() => undefined);
+  toggle.addEventListener("change", () => {
+    void invoke("window_titlebar_set", { on: toggle.checked })
+      .then(() => hooks.say(toggle.checked ? "FormSkills will use the desktop's titlebar the next time it opens." : "FormSkills will draw its own titlebar the next time it opens."))
+      .catch((e) => {
+        toggle.checked = !toggle.checked;
+        hooks.say(`Could not change the titlebar: ${String(e)}`);
+      });
   });
 }
 
@@ -127,6 +115,7 @@ export function mountSettings(hooks: Hooks): void {
     if (scaleChord(event)) event.preventDefault();
   });
   mountView(hooks);
+  mountTitlebar(hooks);
   mountTheme(hooks.say);
   mountScale(hooks.say);
   find<HTMLButtonElement>("settings-close")?.addEventListener("click", hooks.close);

@@ -1,0 +1,284 @@
+import { MENUS, OS, accelerator, commands, inMenu, isEnabled, onChange, run, shortcutText, type Command, type MenuName } from "./commands";
+import { openPop, watchPop } from "./popmenu";
+
+type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
+type Chrome = { os: string; own_titlebar: boolean; desktop_titlebar: boolean; setting: boolean };
+type TauriWindow = { minimize(): Promise<void>; toggleMaximize(): Promise<void>; close(): Promise<void>; startResizeDragging(d: string): Promise<void>; isMaximized(): Promise<boolean>; onResized(fn: () => void): Promise<unknown> };
+type TauriGlobal = { window?: { getCurrentWindow?: () => TauriWindow }; event?: { listen?: (name: string, fn: (e: { payload: unknown }) => void) => Promise<unknown> } };
+
+const SVG = "http://www.w3.org/2000/svg";
+const MENU_EVENT = "formskills:menu-command";
+const EDGES = ["North", "South", "East", "West", "NorthEast", "NorthWest", "SouthEast", "SouthWest"];
+
+const tauri = (): TauriGlobal | undefined => (window as unknown as { __TAURI__?: TauriGlobal }).__TAURI__;
+export const currentWindow = (): TauriWindow | undefined => tauri()?.window?.getCurrentWindow?.();
+
+function icon(path: string): SVGSVGElement {
+  const svg = document.createElementNS(SVG, "svg");
+  svg.setAttribute("viewBox", "0 0 12 12");
+  svg.setAttribute("aria-hidden", "true");
+  const p = document.createElementNS(SVG, "path");
+  p.setAttribute("d", path);
+  p.setAttribute("fill", "none");
+  p.setAttribute("stroke", "currentColor");
+  p.setAttribute("stroke-width", "1.2");
+  p.setAttribute("stroke-linecap", "round");
+  svg.append(p);
+  return svg;
+}
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text = ""): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  node.className = cls;
+  if (text) node.textContent = text;
+  return node;
+}
+
+function signature(items: Command[]): string {
+  return items.map((c) => `${c.group ?? ""}|${c.id}|${c.label}|${c.heading ? 1 : 0}`).join("\n");
+}
+
+function fillList(listBox: HTMLElement, items: Command[], close: () => void): void {
+  const nodes: HTMLElement[] = [];
+  let group: string | undefined = items[0]?.group;
+  for (const c of items) {
+    if (c.group !== group) {
+      const sep = el("div", "ext-pop-sep");
+      sep.setAttribute("role", "separator");
+      nodes.push(sep);
+      group = c.group;
+    }
+    if (c.heading) {
+      nodes.push(el("p", "help-pop-label", c.label));
+      continue;
+    }
+    const item = el("button", "ext-pop-item view-item");
+    item.type = "button";
+    item.setAttribute("role", "menuitem");
+    item.dataset.command = c.id;
+    item.append(el("span", "", c.label));
+    const keys = shortcutText(c.shortcut);
+    if (keys) item.append(el("span", "view-key", keys));
+    item.addEventListener("click", () => {
+      close();
+      void run(c.id);
+    });
+    nodes.push(item);
+  }
+  listBox.replaceChildren(...nodes);
+}
+
+function syncEnabled(listBox: HTMLElement): void {
+  for (const item of listBox.querySelectorAll<HTMLButtonElement>("[data-command]")) {
+    const c = commands().find((x) => x.id === item.dataset.command);
+    const off = !c || !isEnabled(c);
+    if (item.disabled !== off) item.disabled = off;
+  }
+}
+
+type Built = { root: HTMLElement; button: HTMLButtonElement; pop: HTMLElement; list: HTMLElement; key: string; names: MenuName[] };
+
+function buildMenus(bar: HTMLElement, groups: { label: string; names: MenuName[] }[]): void {
+  const built: Built[] = [];
+  let open: Built | null = null;
+  const close = (): void => {
+    if (!open) return;
+    open.pop.hidden = true;
+    open.button.setAttribute("aria-expanded", "false");
+    open = null;
+  };
+  const items = (b: Built): Command[] => b.names.flatMap((n) => inMenu(n).map((c) => (b.names.length > 1 ? { ...c, group: `${n}:${c.group ?? ""}` } : c)));
+  const refresh = (b: Built): void => {
+    const all = items(b);
+    const key = signature(all);
+    if (key !== b.key) {
+      b.key = key;
+      fillList(b.list, all, close);
+    }
+    if (b.root.hidden === (all.length > 0)) b.root.hidden = all.length === 0;
+  };
+  const show = (b: Built, focus: boolean): void => {
+    if (open === b) return;
+    close();
+    refresh(b);
+    syncEnabled(b.list);
+    openPop(b.pop);
+    b.button.setAttribute("aria-expanded", "true");
+    open = b;
+    if (focus) b.list.querySelector<HTMLButtonElement>("[data-command]:not(:disabled)")?.focus();
+  };
+  for (const g of groups) {
+    const root = el("div", "menubar-menu");
+    const button = el("button", "menubar-button", g.label);
+    button.type = "button";
+    button.setAttribute("aria-haspopup", "menu");
+    button.setAttribute("aria-expanded", "false");
+    const pop = el("div", "ext-pop menubar-pop");
+    pop.setAttribute("role", "menu");
+    pop.setAttribute("aria-label", g.label);
+    pop.hidden = true;
+    const list = el("div", "ext-pop-list");
+    list.setAttribute("role", "none");
+    const more = el("div", "ext-pop-more");
+    more.setAttribute("aria-hidden", "true");
+    more.append(icon("M2 4 6 8l4-4"));
+    pop.append(list, more);
+    root.append(button, pop);
+    bar.append(root);
+    const b: Built = { root, button, pop, list, key: "", names: g.names };
+    built.push(b);
+    watchPop(pop);
+    refresh(b);
+    button.addEventListener("click", () => (open === b ? close() : show(b, false)));
+    button.addEventListener("pointerenter", () => {
+      if (open && open !== b) show(b, false);
+    });
+    root.addEventListener("keydown", (e) => {
+      if (open !== b) return;
+      const live = [...list.querySelectorAll<HTMLButtonElement>("[data-command]:not(:disabled)")];
+      const at = live.indexOf(document.activeElement as HTMLButtonElement);
+      const step = (d: number): void => {
+        const next = built[(built.indexOf(b) + d + built.length) % built.length];
+        show(next, true);
+        next.button.focus();
+        next.list.querySelector<HTMLButtonElement>("[data-command]:not(:disabled)")?.focus();
+      };
+      if (e.key === "Escape") {
+        e.preventDefault();
+        close();
+        button.focus();
+      } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        live[(at + (e.key === "ArrowDown" ? 1 : live.length - 1)) % Math.max(1, live.length)]?.focus();
+      } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        step(e.key === "ArrowRight" ? 1 : -1);
+      }
+    });
+  }
+  onChange(() => {
+    for (const b of built) refresh(b);
+    if (open) syncEnabled(open.list);
+  });
+  document.addEventListener("click", (e) => {
+    if (open && !(e.target instanceof Element && e.target.closest(".menubar-menu"))) close();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && open) close();
+  });
+}
+
+function controls(win: TauriWindow): HTMLElement {
+  const box = el("div", "titlebar-controls");
+  const make = (label: string, path: string, act: () => Promise<void>, cls = ""): HTMLButtonElement => {
+    const b = el("button", `titlebar-control ${cls}`.trim());
+    b.type = "button";
+    b.setAttribute("aria-label", label);
+    b.title = label;
+    b.append(icon(path));
+    b.addEventListener("click", () => void act());
+    return b;
+  };
+  const max = make("Maximise", "M2.5 2.5h7v7h-7z", () => win.toggleMaximize());
+  const sync = (): void => {
+    void win.isMaximized().then((on) => {
+      const label = on ? "Restore" : "Maximise";
+      if (max.title !== label) {
+        max.title = label;
+        max.setAttribute("aria-label", label);
+        max.replaceChildren(icon(on ? "M3.5 4.5h5v5h-5zM5 3h4.5v4.5" : "M2.5 2.5h7v7h-7z"));
+      }
+    }).catch(() => undefined);
+  };
+  void win.onResized(sync);
+  sync();
+  box.append(make("Minimise", "M2.5 6h7", () => win.minimize()), max, make("Close", "M3 3l6 6M9 3l-6 6", () => win.close(), "titlebar-close"));
+  return box;
+}
+
+function edges(win: TauriWindow): void {
+  for (const edge of EDGES) {
+    const handle = el("div", `resize-edge resize-${edge.toLowerCase()}`);
+    handle.setAttribute("aria-hidden", "true");
+    handle.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      void win.startResizeDragging(edge);
+    });
+    document.body.append(handle);
+  }
+}
+
+function nativeMenu(invoke: Invoke): void {
+  let queued = false;
+  const push = (): void => {
+    if (queued) return;
+    queued = true;
+    queueMicrotask(() => {
+      queued = false;
+      const items: Record<string, unknown>[] = [];
+      for (const menu of MENUS) {
+        let group: string | undefined;
+        let first = true;
+        for (const c of inMenu(menu)) {
+          if (!first && c.group !== group) items.push({ menu, separator: true });
+          first = false;
+          group = c.group;
+          items.push({ menu, id: c.id, label: c.label, accelerator: accelerator(c.shortcut), enabled: !c.heading && isEnabled(c), native: c.native ?? null });
+        }
+      }
+      void invoke("menu_set", { menus: MENUS.filter((m) => inMenu(m).length > 0), items }).catch(() => undefined);
+    });
+  };
+  onChange(push);
+  push();
+  void tauri()?.event?.listen?.(MENU_EVENT, (e) => void run(String(e.payload)));
+}
+
+export async function mountMenubar(invoke: Invoke | undefined, title: string): Promise<Chrome> {
+  let chrome: Chrome = { os: OS, own_titlebar: false, desktop_titlebar: false, setting: false };
+  if (invoke && (OS === "linux" || OS === "windows" || OS === "macos")) chrome = ((await invoke("window_chrome").catch(() => null)) as Chrome | null) ?? chrome;
+  document.documentElement.dataset.os = OS;
+  if (OS === "macos" && invoke) {
+    nativeMenu(invoke);
+    return chrome;
+  }
+  const bar = el("header", "titlebar");
+  const nav = el("nav", "menubar");
+  nav.setAttribute("aria-label", "Menu bar");
+  const win = currentWindow();
+  if (OS === "android") {
+    bar.classList.add("appbar");
+    const wide = window.matchMedia("(min-width: 1024px) and (pointer: fine)");
+    const overflow = el("nav", "menubar appbar-overflow");
+    overflow.setAttribute("aria-label", "Commands");
+    buildMenus(overflow, [{ label: "Menu", names: [...MENUS] }]);
+    buildMenus(nav, MENUS.map((m) => ({ label: m, names: [m] })));
+    const pick = (): void => {
+      nav.hidden = !wide.matches;
+      overflow.hidden = wide.matches;
+    };
+    wide.addEventListener("change", pick);
+    pick();
+    bar.append(el("span", "titlebar-title", title), nav, overflow);
+  } else {
+    buildMenus(nav, MENUS.map((m) => ({ label: m, names: [m] })));
+    if (chrome.own_titlebar && win) {
+      const mark = el("img", "titlebar-icon") as HTMLImageElement;
+      mark.src = "/formskills.png";
+      mark.alt = "";
+      mark.width = 16;
+      mark.height = 16;
+      const name = el("span", "titlebar-title", title);
+      name.setAttribute("data-tauri-drag-region", "");
+      bar.setAttribute("data-tauri-drag-region", "");
+      bar.append(mark, nav, name, controls(win));
+      edges(win);
+    } else {
+      bar.classList.add("menubar-row");
+      bar.append(nav);
+    }
+  }
+  document.body.prepend(bar);
+  return chrome;
+}

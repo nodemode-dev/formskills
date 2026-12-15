@@ -1450,3 +1450,278 @@ html.booting body {
     padding: var(--sp-3);
   }
 }
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+body > .shell {
+  flex: 1 1 auto;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+}
+
+.titlebar {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-2);
+  flex: none;
+  height: var(--ctl);
+  padding: 0 0 0 var(--sp-2);
+  border-bottom: 1px solid var(--edge);
+  background: var(--ground);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.titlebar.menubar-row {
+  grid-template-columns: auto;
+  padding: 0 var(--sp-2);
+}
+
+.titlebar.appbar {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  padding: 0 var(--sp-3);
+}
+
+.titlebar-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.titlebar-title {
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: var(--fs-s);
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.titlebar.appbar .titlebar-title {
+  text-align: left;
+}
+
+.menubar {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.menubar-menu {
+  position: relative;
+}
+
+.menubar-button {
+  height: calc(var(--ctl) - 6px);
+  padding: 0 var(--sp-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-12);
+  cursor: pointer;
+}
+
+.menubar-button:hover,
+.menubar-button:focus-visible,
+.menubar-button[aria-expanded="true"] {
+  background: var(--control-hover);
+  outline: none;
+}
+
+.menubar-pop {
+  right: auto;
+  left: 0;
+}
+
+.appbar-overflow .menubar-pop {
+  right: 0;
+  left: auto;
+}
+
+.menubar-pop .help-pop-label {
+  margin: var(--sp-1) var(--sp-3) 0;
+  color: var(--ink-faint);
+  font-size: var(--fs-s);
+}
+
+.menubar-pop .ext-pop-item:disabled {
+  color: var(--ink-faint);
+  background: transparent;
+  cursor: default;
+}
+
+.titlebar-controls {
+  display: flex;
+  align-self: stretch;
+}
+
+.titlebar-control {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.titlebar-control svg {
+  width: 12px;
+  height: 12px;
+}
+
+.titlebar-control:hover,
+.titlebar-control:focus-visible {
+  background: var(--control-hover);
+  color: var(--ink);
+  outline: none;
+}
+
+.titlebar-control.titlebar-close:hover,
+.titlebar-control.titlebar-close:focus-visible {
+  background: var(--danger);
+  color: var(--text-primary);
+}
+
+.resize-edge {
+  position: fixed;
+  z-index: var(--z-drag);
+}
+
+.resize-north,
+.resize-south {
+  left: 6px;
+  right: 6px;
+  height: 4px;
+  cursor: ns-resize;
+}
+
+.resize-north {
+  top: 0;
+}
+
+.resize-south {
+  bottom: 0;
+}
+
+.resize-east,
+.resize-west {
+  top: 6px;
+  bottom: 6px;
+  width: 4px;
+  cursor: ew-resize;
+}
+
+.resize-east {
+  right: 0;
+}
+
+.resize-west {
+  left: 0;
+}
+
+.resize-northeast,
+.resize-northwest,
+.resize-southeast,
+.resize-southwest {
+  width: 8px;
+  height: 8px;
+}
+
+.resize-northeast {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+}
+
+.resize-northwest {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+
+.resize-southeast {
+  right: 0;
+  bottom: 0;
+  cursor: nwse-resize;
+}
+
+.resize-southwest {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+}
+
+.provider-field {
+  display: flex;
+  flex: 1 1 14em;
+  flex-direction: column;
+  gap: var(--sp-1);
+  color: var(--ink-soft);
+  font-size: var(--fs-s);
+}
+
+.provider-field.provider-wide {
+  flex-basis: 100%;
+}
+
+.provider-field > .install-path,
+.provider-field > .settings-pick {
+  flex: none;
+  width: 100%;
+}
+
+.provider-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.assistant-log {
+  display: grid;
+  gap: var(--sp-2);
+  min-height: 8em;
+  margin: var(--sp-3) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.assistant-line {
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-s);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.assistant-user {
+  justify-self: end;
+  max-width: 85%;
+  background: var(--accent-soft);
+}
+
+.assistant-tool {
+  color: var(--ink-faint);
+  font-size: var(--fs-s);
+}
+
+.assistant-form {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-2);
+}
+
+.assistant-input {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 4.5em;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-s);
+}

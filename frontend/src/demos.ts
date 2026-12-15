@@ -1,4 +1,4 @@
-import { openPop, watchPop } from "./popmenu";
+import { register } from "./commands";
 
 export const DEMOS: Record<string, { title: string; page: string }> = {
   explore: { title: "Explore: read, search and check skills", page: "demo/index.html" },
@@ -10,21 +10,11 @@ const stage = document.getElementById("demo-stage") as HTMLElement | null;
 const frame = document.getElementById("demo-frame") as HTMLIFrameElement | null;
 const stageTitle = document.getElementById("demo-stage-title") as HTMLElement | null;
 const exitButton = document.getElementById("demo-exit") as HTMLButtonElement | null;
-const helpOpen = document.getElementById("help-open") as HTMLButtonElement | null;
-const helpPop = document.getElementById("help-pop") as HTMLElement | null;
 let returnFocus: HTMLElement | null = null;
-
-function setHelp(open: boolean): void {
-  if (!helpOpen || !helpPop) return;
-  if (open && helpPop.hidden) openPop(helpPop);
-  else if (!open) helpPop.hidden = true;
-  helpOpen.setAttribute("aria-expanded", String(open));
-}
 
 export function openDemo(id: string): boolean {
   const demo = DEMOS[id];
   if (!demo || !stage || !frame || !stageTitle) return false;
-  setHelp(false);
   returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   stageTitle.textContent = demo.title;
   stage.dataset.demo = id;
@@ -47,23 +37,17 @@ if (stage && frame) {
   document.addEventListener("click", (e) => {
     const target = e.target instanceof Element ? e.target : null;
     const item = target?.closest<HTMLElement>("[data-demo]");
-    if (item && !stage.contains(item)) {
-      openDemo(item.dataset.demo ?? "");
-      return;
-    }
-    if (helpPop && !helpPop.hidden && (!target?.closest("#help-menu") || target.closest("#about-open"))) setHelp(false);
+    if (item && !stage.contains(item)) openDemo(item.dataset.demo ?? "");
   });
-  if (helpPop) watchPop(helpPop);
-  helpOpen?.addEventListener("click", () => setHelp(helpPop ? helpPop.hidden !== false : false));
   exitButton?.addEventListener("click", closeDemo);
   document.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
-    if (!stage.hidden) closeDemo();
-    else if (helpPop && !helpPop.hidden) {
-      setHelp(false);
-      helpOpen?.focus();
-    }
+    if (e.key === "Escape" && !stage.hidden) closeDemo();
   });
+  register([
+    { id: "demo-explore", label: "Explore Demo", menu: "Help", group: "demos", run: () => void openDemo("explore") },
+    { id: "demo-author", label: "Author Demo", menu: "Help", group: "demos", run: () => void openDemo("author") },
+    { id: "demo-install", label: "Install Demo", menu: "Help", group: "demos", run: () => void openDemo("install") },
+  ]);
   document.addEventListener("formskills:demo-open", (e) => {
     openDemo(String((e as CustomEvent<string>).detail ?? ""));
   });
