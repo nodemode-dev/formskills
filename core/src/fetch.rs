@@ -68,6 +68,11 @@ fn unpack(bytes: &[u8], into: &Path) -> Result<usize, String> {
             return Err(format!("it unpacks to more than {UNPACKED_LIMIT} bytes"));
         }
         std::fs::write(&target, data).map_err(|e| format!("{}: {e}", target.display()))?;
+        #[cfg(unix)]
+        if entry.unix_mode().is_some_and(|m| m & 0o111 != 0) {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&target, std::fs::Permissions::from_mode(0o755)).map_err(|e| format!("{}: {e}", target.display()))?;
+        }
         files += 1;
     }
     Ok(files)
