@@ -55,6 +55,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        EngineProvider.clear()
         web?.let {
             root.removeView(it)
             it.destroy()

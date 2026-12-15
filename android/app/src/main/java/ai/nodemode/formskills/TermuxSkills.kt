@@ -1,41 +1,22 @@
 package ai.nodemode.formskills
 
 import android.app.PendingIntent
-import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.os.Bundle
-import android.os.IBinder
+import android.content.IntentFilter
 import android.util.Base64
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.security.MessageDigest
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.zip.ZipInputStream
 
-class TermuxResults : Service() {
-    override fun onBind(intent: Intent?): IBinder? = null
-
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val id = intent?.getIntExtra(TermuxSkills.RESULT_ID, -1) ?: -1
-        val bundle: Bundle? = intent?.getBundleExtra("result")
-        TermuxSkills.deliver(id, TermuxSkills.Ran(
-            bundle?.getString("stdout") ?: "",
-            bundle?.getString("stderr") ?: "",
-            bundle?.getInt("exitCode", -1) ?: -1,
-            bundle?.getInt("err", -1) ?: -1,
-            bundle?.getString("errmsg") ?: "",
-        ))
-        stopSelf(startId)
-        return START_NOT_STICKY
-    }
-}
-
-class TermuxSkills(private val context: Context) {
+class TermuxSkills(context: Context) {
+    private val context: Context = context.applicationContext
     data class Ran(val stdout: String, val stderr: String, val exit: Int, val err: Int, val errmsg: String)
     data class Shipped(val path: String, val bytes: ByteArray, val runnable: Boolean)
 
@@ -45,20 +26,12 @@ class TermuxSkills(private val context: Context) {
         const val ACTION = "com.termux.RUN_COMMAND"
         const val PREFIX = "/data/data/com.termux/files/usr"
         const val HOME = "/data/data/com.termux/files/home"
-        const val RESULT_ID = "ai.nodemode.formskills.TERMUX_RUN"
-        private const val CHUNK = 300_000
+        private const val CHUNK = 60_000
         private const val WAIT_SECONDS = 90L
         val AGENT_DIRS = linkedMapOf("claude" to ".claude/skills", "codex" to ".agents/skills", "grok" to ".grok/skills")
         val AGENT_LABELS = mapOf("claude" to "Claude Code", "codex" to "Codex", "grok" to "Grok Build", "cursor" to "Cursor")
         private val SCRIPT_ENDINGS = listOf(".py", ".sh", ".bash", ".zsh", ".js", ".mjs", ".ts", ".ps1", ".bat", ".cmd", ".rb", ".pl")
         private val ids = AtomicInteger((System.currentTimeMillis() % 100_000).toInt())
-        private val waiting = ConcurrentHashMap<Int, Pair<CountDownLatch, Array<Ran?>>>()
-
-        fun deliver(id: Int, ran: Ran) {
-            val slot = waiting[id] ?: return
-            slot.second[0] = ran
-            slot.first.countDown()
-        }
     }
 
     private val records = File(context.filesDir, "formskills/termux-installed.json")
@@ -83,10 +56,23 @@ class TermuxSkills(private val context: Context) {
         val id = ids.incrementAndGet()
         val latch = CountDownLatch(1)
         val box = arrayOfNulls<Ran>(1)
-        waiting[id] = latch to box
+        val action = "${context.packageName}.TERMUX_SKILLS.$id"
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(ctx: Context, intent: Intent) {
+                val bundle = intent.getBundleExtra("result")
+                box[0] = Ran(
+                    bundle?.getString("stdout") ?: "",
+                    bundle?.getString("stderr") ?: "",
+                    bundle?.getInt("exitCode", -1) ?: -1,
+                    bundle?.getInt("err", -1) ?: -1,
+                    bundle?.getString("errmsg") ?: "",
+                )
+                latch.countDown()
+            }
+        }
+        context.registerReceiver(receiver, IntentFilter(action), Context.RECEIVER_NOT_EXPORTED)
+        val pending = PendingIntent.getBroadcast(context, id, Intent(action).setPackage(context.packageName), PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_MUTABLE)
         try {
-            val back = Intent(context, TermuxResults::class.java).putExtra(RESULT_ID, id)
-            val pending = PendingIntent.getService(context, id, back, PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_MUTABLE)
             val intent = Intent(ACTION).setClassName(PACKAGE, SERVICE)
                 .putExtra("com.termux.RUN_COMMAND_PATH", "$PREFIX/bin/sh")
                 .putExtra("com.termux.RUN_COMMAND_STDIN", script)
@@ -101,7 +87,8 @@ class TermuxSkills(private val context: Context) {
             if (ran.err > 0 && ran.errmsg.isNotBlank()) throw IllegalStateException("Termux refused: ${ran.errmsg.take(400)}")
             return ran
         } finally {
-            waiting.remove(id)
+            runCatching { context.unregisterReceiver(receiver) }
+            pending.cancel()
         }
     }
 
