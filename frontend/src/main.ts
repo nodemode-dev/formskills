@@ -1400,9 +1400,9 @@ register([
   { id: "about", label: "About and Licences", menu: "Help", group: "about", run: () => setOverlay("about") },
 ]);
 watchShortcuts();
-const assistant = mountAssistant({ invoke: tauriInvoke, say, open: () => setOverlay("assistant"), close: paneBack, settings: () => setOverlay("settings") });
+const assistant = mountAssistant({ invoke, say, open: () => setOverlay("assistant"), close: paneBack, settings: () => setOverlay("settings") });
 mountAgents({
-  invoke: tauriInvoke,
+  invoke,
   say,
   folder: () => ((document.querySelector('input[name="scope"]:checked') as HTMLInputElement | null)?.value === "project" ? installPath.value.trim() : ""),
   providers: () => setOverlay("settings"),
