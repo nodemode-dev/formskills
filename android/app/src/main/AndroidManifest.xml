@@ -7,8 +7,17 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.hardware.type.pc" android:required="false" />
 
+    <permission
+        android:name="ai.nodemode.form.permission.ENGINE"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="ai.nodemode.form.permission.ENGINE" />
+
     <queries>
         <package android:name="com.termux" />
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
     </queries>
 
     <application
@@ -44,5 +53,12 @@
         <service
             android:name=".TermuxResults"
             android:exported="false" />
+
+        <provider
+            android:name=".EngineProvider"
+            android:authorities="${applicationId}.engine"
+            android:exported="true"
+            android:readPermission="ai.nodemode.form.permission.ENGINE" />
+
     </application>
 </manifest>
