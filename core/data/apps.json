@@ -38,6 +38,19 @@
       "released": true
     },
     {
+      "id": "formanything",
+      "app": "formanything",
+      "name": "FormAnything",
+      "kind": "appstudio",
+      "topic": "Family",
+      "licence": "GPL-3.0-only",
+      "summary": "App studio: start a Form app from a working template, specify it clean room, check it against the Form App Contract, build it and submit it.",
+      "repository": "https://github.com/nodemode-dev/formanything",
+      "skills": ".claude/skills",
+      "state": "live",
+      "released": false
+    },
+    {
       "id": "format",
       "app": "format",
       "name": "FormAT",
@@ -49,6 +62,32 @@
       "skills": ".claude/skills",
       "state": "live",
       "released": true
+    },
+    {
+      "id": "formavatar",
+      "app": "formavatar",
+      "name": "FormAvatar",
+      "kind": "avatar",
+      "topic": "Family",
+      "licence": "Apache-2.0",
+      "summary": "2.5D character avatars made layer by layer in FormVis: rig, animate and give them a voice, on your own computer.",
+      "repository": "https://github.com/nodemode-dev/formavatar",
+      "skills": ".claude/skills",
+      "state": "live",
+      "released": false
+    },
+    {
+      "id": "formblocks",
+      "app": "formblocks",
+      "name": "FormBlocks",
+      "kind": "bricks",
+      "topic": "Family",
+      "licence": "Apache-2.0",
+      "summary": "Brick building on the open LDraw parts library: find parts, place and snap them in 3D, colour them and save LDraw files.",
+      "repository": "https://github.com/nodemode-dev/formblocks",
+      "skills": ".claude/skills",
+      "state": "live",
+      "released": false
     },
     {
       "id": "formcad",
@@ -75,6 +114,19 @@
       "skills": ".claude/skills",
       "state": "live",
       "released": true
+    },
+    {
+      "id": "formchem",
+      "app": "formchem",
+      "name": "FormChem",
+      "kind": "chemistry",
+      "topic": "Family",
+      "licence": "Apache-2.0",
+      "summary": "Structure drawing for molecules and reactions, with an MCP server so an agent draws in the same window you see.",
+      "repository": "https://github.com/nodemode-dev/formchem",
+      "skills": ".claude/skills",
+      "state": "live",
+      "released": false
     },
     {
       "id": "formcite",
@@ -116,6 +168,19 @@
       "released": true
     },
     {
+      "id": "formdam",
+      "app": "formDAM",
+      "name": "FormDAM",
+      "kind": "library",
+      "topic": "Family",
+      "licence": "Apache-2.0",
+      "summary": "A library for every photo, video and asset you keep.",
+      "repository": "https://github.com/nodemode-dev/formDAM",
+      "skills": ".claude/skills",
+      "state": "live",
+      "released": true
+    },
+    {
       "id": "formslide",
       "app": "formdeck",
       "name": "FormDeck",
@@ -127,6 +192,19 @@
       "skills": ".claude/skills",
       "state": "live",
       "released": true
+    },
+    {
+      "id": "formdepth",
+      "app": "formdepth",
+      "name": "FormDepth",
+      "kind": "depth",
+      "topic": "Family",
+      "licence": "Apache-2.0",
+      "summary": "Depth maps, masks and 3D from pictures and video, made on your own computer.",
+      "repository": "https://github.com/nodemode-dev/formdepth",
+      "skills": ".claude/skills",
+      "state": "live",
+      "released": false
     },
     {
       "id": "formdesign",
@@ -181,6 +259,19 @@
       "released": true
     },
     {
+      "id": "formlingo",
+      "app": "formlingo",
+      "name": "FormLingo",
+      "kind": "language",
+      "topic": "Family",
+      "licence": "Apache-2.0",
+      "summary": "Local first language learning and translator: lessons, review, speaking and an offline translator, no account.",
+      "repository": "https://github.com/nodemode-dev/formlingo",
+      "skills": ".claude/skills",
+      "state": "live",
+      "released": false
+    },
+    {
       "id": "formlit",
       "app": "formlit",
       "name": "FormLit",
@@ -194,6 +285,19 @@
       "released": true
     },
     {
+      "id": "formmark",
+      "app": "formmark",
+      "name": "FormMark",
+      "kind": "studio",
+      "topic": "Family",
+      "licence": "Apache-2.0",
+      "summary": "The icon and font studio: draw icons and glyphs on one grid, keep a searchable library, build icon sets, icon fonts and OpenType fonts.",
+      "repository": "https://github.com/nodemode-dev/formmark",
+      "skills": ".claude/skills",
+      "state": "live",
+      "released": false
+    },
+    {
       "id": "formmcp",
       "app": "formMCP",
       "name": "FormMCP",
@@ -202,6 +306,19 @@
       "licence": "GPL-3.0-only",
       "summary": "One MCP connection from Claude Code, Codex and Cursor to every FormAI app.",
       "repository": "https://github.com/nodemode-dev/formMCP",
+      "skills": ".claude/skills",
+      "state": "live",
+      "released": true
+    },
+    {
+      "id": "formmorpheus",
+      "app": "formmorpheus",
+      "name": "FormMorpheus",
+      "kind": "animation",
+      "topic": "Family",
+      "licence": "Apache-2.0",
+      "summary": "Animation studio: draw frame by frame, keyframe or perform live on a timeline.",
+      "repository": "https://github.com/nodemode-dev/formmorpheus",
       "skills": ".claude/skills",
       "state": "live",
       "released": true
@@ -337,6 +454,32 @@
       "released": true
     },
     {
+      "id": "formshot",
+      "app": "formshot",
+      "name": "FormShot",
+      "kind": "rendering",
+      "topic": "Family",
+      "licence": "Apache-2.0",
+      "summary": "3D product rendering: open a model, dress its parts in materials, light it and watch a physically based picture converge.",
+      "repository": "https://github.com/nodemode-dev/formshot",
+      "skills": ".claude/skills",
+      "state": "live",
+      "released": false
+    },
+    {
+      "id": "formskills",
+      "app": "formskills",
+      "name": "FormSkills",
+      "kind": "skill",
+      "topic": "Family",
+      "licence": "GPL-3.0-only",
+      "summary": "The FormAI apps' released skills: read them, download them, keep your own edits.",
+      "repository": "https://github.com/nodemode-dev/formskills",
+      "skills": ".claude/skills",
+      "state": "live",
+      "released": true
+    },
+    {
       "id": "formslot",
       "app": "formslot",
       "name": "FormSlot",
@@ -348,6 +491,19 @@
       "skills": "plugin/formslot/skills",
       "state": "live",
       "released": true
+    },
+    {
+      "id": "formsocial",
+      "app": "formsocial",
+      "name": "FormSocial",
+      "kind": "social",
+      "topic": "Family",
+      "licence": "GPL-3.0-only",
+      "summary": "Social posts for your own accounts: write, review, voice and publish, from one self-hosted app.",
+      "repository": "https://github.com/nodemode-dev/formsocial",
+      "skills": ".claude/skills",
+      "state": "live",
+      "released": false
     },
     {
       "id": "formsubstrate",
@@ -384,6 +540,19 @@
       "licence": "Apache-2.0",
       "summary": "Viewers for almost any file, batch image tools, 3D viewing and desktop utilities in one window.",
       "repository": "https://github.com/nodemode-dev/formtools",
+      "skills": ".claude/skills",
+      "state": "live",
+      "released": true
+    },
+    {
+      "id": "formtray",
+      "app": "formtray",
+      "name": "FormTray",
+      "kind": "launcher",
+      "topic": "Family",
+      "licence": "Apache-2.0",
+      "summary": "One dock icon for every FormAI app: switch, launch and arrange the family.",
+      "repository": "https://github.com/nodemode-dev/formtray",
       "skills": ".claude/skills",
       "state": "live",
       "released": true
