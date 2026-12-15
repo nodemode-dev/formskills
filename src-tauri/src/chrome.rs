@@ -43,12 +43,11 @@ pub fn window_chrome() -> Value {
 }
 
 #[tauri::command]
-pub fn window_titlebar_set<R: Runtime>(app: AppHandle<R>, on: bool) -> Result<Value, String> {
+pub fn window_titlebar_set(on: bool) -> Result<Value, String> {
     if os() != "linux" {
         return Err("only Linux offers the desktop's titlebar".into());
     }
     providers::set_desktop_titlebar(on)?;
-    apply(&app);
     Ok(window_chrome())
 }
 
