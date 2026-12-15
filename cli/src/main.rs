@@ -1,6 +1,6 @@
 use std::process::ExitCode;
 
-use formskills_core::{catalog, check, edits, extensions, formportal_paths, install, library, own, pack, pins, places, providers, search, Apps, CORE_VERSION};
+use formskills_core::{agents, catalog, check, edits, extensions, formportal_paths, install, library, own, pack, pins, places, providers, search, Apps, CORE_VERSION};
 use serde_json::json;
 
 const HELP: &str = "formskills-cli: formskills without the window
@@ -38,6 +38,7 @@ const HELP: &str = "formskills-cli: formskills without the window
   providers key <id> [--clear]   keep a provider's key from stdin in the system keychain, or remove it
   providers models [id]   the models a provider lists, with the endpoint each one uses (JSON)
   assistant send  one turn for the assistant panel: {provider, system, messages, tools} on stdin, the model's reply (JSON)
+  agents          the coding agents found on this computer (Claude Code, Codex, OpenCode, Grok Build, Cursor, Antigravity, Ollama), with an install hint for each missing one (JSON)
   window titlebar [on|off]   on Linux, use the desktop's titlebar instead of formskills' own (JSON)
   catalog         whether the signed family catalogue can be used now, and why not
   where           the folder formskills keeps released skills in
@@ -170,6 +171,7 @@ fn run_providers(command: &str, args: &[String]) -> ExitCode {
                 let system = v.get("system").and_then(|s| s.as_str()).unwrap_or("");
                 providers::send(id, system, &messages, &tools).map(|r| json!(r))
             }),
+        ("agents", "") => Ok(json!({ "agents": agents::detect() })),
         ("window", "titlebar") => match arg(2) {
             "" => Ok(json!({ "desktop_titlebar": providers::desktop_titlebar() })),
             "on" | "off" => providers::set_desktop_titlebar(arg(2) == "on").map(|on| json!({ "desktop_titlebar": on })),
@@ -200,7 +202,7 @@ fn main() -> ExitCode {
         println!("formskills {CORE_VERSION}");
         return ExitCode::SUCCESS;
     }
-    if matches!(command, "providers" | "assistant" | "window") {
+    if matches!(command, "providers" | "assistant" | "window" | "agents") {
         return run_providers(command, &args);
     }
     if command == "where" {
