@@ -1,12 +1,12 @@
 use std::process::ExitCode;
 
-use formskills_core::{catalog, check, edits, extensions, install, library, own, pack, pins, places, search, Apps, CORE_VERSION};
+use formskills_core::{catalog, check, edits, extensions, formportal_paths, install, library, own, pack, pins, places, search, Apps, CORE_VERSION};
 use serde_json::json;
 
 const HELP: &str = "formskills-cli: formskills without the window
 
   apps            the Form apps that ship skills: id, name, kind, summary, where the skills live, state (JSON)
-  app <id>        one app (JSON)
+  app <id>        one app, with FormPortal's apps folder for it and where FormPortal installed it (JSON)
   skills [id]     each app's skills and where they came from: its latest release, a kept copy, or a checkout in dev mode (JSON)
   fetch [id]      download every app's latest released skills again, check each digest, and keep them (JSON)
   search <words>  every app's skills holding all the words, in the name, description or text, best first (JSON)
@@ -508,7 +508,9 @@ fn main() -> ExitCode {
         }
         "app" => match args.get(1).and_then(|name| apps.get(name)) {
             Some(app) => {
-                print(&json!(app));
+                let mut shown = json!(app);
+                shown["formportal"] = json!({ "apps_folder": formportal_paths::apps_folder(&app.id).display().to_string(), "installs": formportal_paths::installs(&app.id) });
+                print(&shown);
                 ExitCode::SUCCESS
             }
             None => {
