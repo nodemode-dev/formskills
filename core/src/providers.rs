@@ -13,7 +13,7 @@ const ANSWER_LIMIT: u64 = 8 * 1024 * 1024;
 const MAX_TOKENS: u64 = 4096;
 
 pub const PRESETS: [(&str, &str, &str); 9] = [
-    ("opencode-zen", "OpenCode Zen", "https://opencode.ai/zen/v1"),
+    ("opencode-zen", "OpenCode", "https://opencode.ai/inference/openai/v1"),
     ("opencode-go", "OpenCode Go", "https://opencode.ai/zen/go/v1"),
     ("anthropic", "Anthropic", "https://api.anthropic.com/v1"),
     ("openai", "OpenAI", "https://api.openai.com/v1"),
@@ -210,13 +210,23 @@ fn agent() -> ureq::Agent {
 }
 
 fn url(provider: &Provider, path: &str) -> String {
-    format!("{}{path}", provider.base_url.trim_end_matches('/'))
+    let base = provider.base_url.trim_end_matches('/');
+    if provider.id == "opencode-zen" {
+        if let Some(root) = base.strip_suffix("/openai/v1") {
+            match path {
+                "/models" => return format!("{root}/v1/models"),
+                "/messages" => return format!("{root}/anthropic/v1/messages"),
+                _ => {}
+            }
+        }
+    }
+    format!("{base}{path}")
 }
 
 fn request(provider: &Provider, method: &str, path: &str) -> ureq::Request {
     let mut req = agent().request(method, &url(provider, path));
     let key = key_get(&provider.key_ref);
-    if provider.id == "anthropic" {
+    if provider.id == "anthropic" || path == "/messages" {
         req = req.set("anthropic-version", "2023-06-01");
         if let Some(k) = &key {
             req = req.set("x-api-key", k);
