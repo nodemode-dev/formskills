@@ -3,5 +3,5 @@
   "identifier": "default",
   "description": "The formskills window: the list of Form apps that ship skills, and their released skills through the library, refresh, read_file and download commands, and the person's own edited copies through the edit commands.",
   "windows": ["splash", "main"],
-  "permissions": ["core:default", "core:webview:allow-set-webview-zoom"]
+  "permissions": ["core:default", "core:webview:allow-set-webview-zoom", "core:window:allow-minimize", "core:window:allow-toggle-maximize", "core:window:allow-close", "core:window:allow-start-dragging", "core:window:allow-start-resize-dragging", "core:window:allow-is-maximized"]
 }
