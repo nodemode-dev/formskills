@@ -6,3 +6,4 @@ src-tauri/gen/
 .env
 build_app.log
 __pycache__/
+release-dist/

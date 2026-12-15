@@ -1,0 +1,91 @@
+#!/bin/bash
+# Builds FormSkills for Android, from the repository root:
+#
+#   setup/build_android [VERSION]    ->  release-dist/formskills-VERSION-android-arm64.apk
+#
+# The APK is FormSkills' own window in an Android WebView and its own engine (formskills-cli, built for
+# aarch64-linux-android) started per request. Android keeps every app's files private, so skills are
+# installed into Termux's home through Termux's RUN_COMMAND service (see android/README.md). FormSlot is
+# built from nodemode-dev/formslot and shipped beside it as its own program (GPL-3.0, reached over MCP on
+# stdio). VERSION defaults to the one in src-tauri/tauri.conf.json.
+#
+# The caller provides: Java 17, the Android SDK (ANDROID_SDK_ROOT or ANDROID_HOME), Node 22 with npm, Rust
+# with the aarch64-linux-android target, and git. The NDK is installed here unless NDK_HOME names one.
+# FORMSLOT_SRC may name a FormSlot checkout; otherwise FORMSLOT_REF (default v0.19.1) is cloned.
+#
+# The APK is signed with the release key when FORMAI_ANDROID_KEYSTORE, FORMAI_ANDROID_KEYSTORE_PASSWORD,
+# FORMAI_ANDROID_KEY_ALIAS and FORMAI_ANDROID_KEY_PASSWORD are set (FORMPDF_ANDROID_* also work), and with
+# Android's debug key otherwise.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+VERSION="${1:-$(python3 -c 'import json; print(json.load(open("src-tauri/tauri.conf.json"))["version"])')}"
+NDK_VERSION="28.2.13676358"
+API=34
+TRIPLE=aarch64-linux-android
+FORMSLOT_REF="${FORMSLOT_REF:-v0.19.1}"
+STAGE="$ROOT/android/staged"
+SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+
+say() { printf '== %s\n' "$*"; }
+fail() { printf 'STOP: %s\n' "$*" >&2; exit 1; }
+
+[ -n "$SDK" ] && [ -d "$SDK" ] || fail "set ANDROID_SDK_ROOT (or ANDROID_HOME) to the Android SDK"
+command -v npm >/dev/null || fail "npm is not on PATH"
+command -v cargo >/dev/null || fail "cargo is not on PATH"
+command -v git >/dev/null || fail "git is not on PATH"
+rustup target list --installed 2>/dev/null | grep -qx "$TRIPLE" || rustup target add "$TRIPLE"
+
+if [ -z "${NDK_HOME:-}" ]; then
+  manager="$(command -v sdkmanager || echo "$SDK/cmdline-tools/latest/bin/sdkmanager")"
+  [ -x "$manager" ] || fail "no sdkmanager to install the NDK with; set NDK_HOME to an NDK instead"
+  if [ ! -d "$SDK/ndk/$NDK_VERSION" ]; then
+    (yes || true) | "$manager" --sdk_root="$SDK" --install "ndk;$NDK_VERSION" | grep -v '^\[' || true
+  fi
+  NDK_HOME="$SDK/ndk/$NDK_VERSION"
+fi
+BIN="$(echo "$NDK_HOME"/toolchains/llvm/prebuilt/*/bin)"
+[ -x "$BIN/${TRIPLE}${API}-clang" ] || fail "NDK $NDK_VERSION has no ${TRIPLE}${API}-clang in $BIN"
+export CC_aarch64_linux_android="$BIN/${TRIPLE}${API}-clang"
+export AR_aarch64_linux_android="$BIN/llvm-ar"
+export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$BIN/${TRIPLE}${API}-clang"
+
+say "1 of 5: the window (frontend)"
+( cd frontend && { [ -d node_modules ] || npm ci --no-audit --no-fund; } && npm run build )
+
+say "2 of 5: the engine for $TRIPLE"
+cargo build --release --locked -p formskills-cli --target "$TRIPLE"
+
+say "3 of 5: FormSlot for $TRIPLE ($FORMSLOT_REF)"
+slot="${FORMSLOT_SRC:-$STAGE/formslot-src}"
+if [ -z "${FORMSLOT_SRC:-}" ]; then
+  rm -rf "$slot"
+  git clone -q --depth 1 --branch "$FORMSLOT_REF" https://github.com/nodemode-dev/formslot "$slot"
+fi
+( cd "$slot" && cargo build --release --locked -p formslot-cli --target "$TRIPLE" )
+
+say "4 of 5: staging the window, the engine, FormSlot and the notices"
+rm -rf "$STAGE/assets" "$STAGE/jniLibs"
+mkdir -p "$STAGE/assets/notices" "$STAGE/jniLibs/arm64-v8a"
+tar -C frontend/dist --exclude='*.map' -cf - . | tar -C "$STAGE/assets" -xf -
+"$BIN/llvm-strip" --strip-debug -o "$STAGE/jniLibs/arm64-v8a/libformskills_cli.so" "target/$TRIPLE/release/formskills-cli"
+"$BIN/llvm-strip" --strip-debug -o "$STAGE/jniLibs/arm64-v8a/libformslot.so" "$slot/target/$TRIPLE/release/formslot-cli"
+{
+  cat THIRD-PARTY-NOTICES.txt
+  printf '\n\n================================================================\n'
+  printf 'FormSlot\n\nThe FormSlot code in Android builds of this app is licensed under GPL-3.0. Source: https://github.com/nodemode-dev/formslot\n'
+  printf 'It ships as its own program (lib/arm64-v8a/libformslot.so), started by FormSkills over MCP on stdio and never linked into FormSkills.\n\n'
+  cat "$slot/LICENSE"
+  [ -f "$slot/THIRD-PARTY-NOTICES.txt" ] && { printf '\n\nFormSlot third-party notices\n\n'; cat "$slot/THIRD-PARTY-NOTICES.txt"; }
+} > "$STAGE/assets/notices/THIRD-PARTY-NOTICES.txt"
+cp LICENSE NOTICE.md "$STAGE/assets/notices/"
+
+say "5 of 5: the APK"
+export ANDROID_SDK_ROOT="$SDK" ANDROID_HOME="$SDK"
+( cd android && ./gradlew --no-daemon -q -PformskillsVersion="$VERSION" assembleRelease )
+apk="android/app/build/outputs/apk/release/app-release.apk"
+[ -f "$apk" ] || fail "no APK was built"
+mkdir -p release-dist
+cp "$apk" "release-dist/formskills-$VERSION-android-arm64.apk"
+say "release-dist/formskills-$VERSION-android-arm64.apk ($(du -h "$apk" | cut -f1))"
