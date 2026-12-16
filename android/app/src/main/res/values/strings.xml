@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FormSkills</string>
+    <string name="engine_failed">FormSkills could not start its engine: %1$s</string>
+    <string name="webview_old">FormSkills needs a newer Android System WebView. Update it from the Play Store, then open FormSkills again.</string>
+</resources>

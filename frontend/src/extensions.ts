@@ -1,6 +1,6 @@
 import { ERR, ExtensionHost, HostError, PERMISSION_WORDS, type ExtensionRecord, type Frame, type Permission, type Theme } from "./formext/host-bridge";
 import type { Invoke } from "./engine-bridge";
-import { openPop, syncPop, watchPop } from "./popmenu";
+import { register, replaceGroup, type Command } from "./commands";
 
 export type Op = { command: string; args?: unknown };
 
@@ -83,12 +83,9 @@ function base64(file: File): Promise<string> {
 }
 
 export function initExtensions(ctx: HostContext): Promise<void> | null {
-  const opener = document.getElementById("ext-open") as HTMLButtonElement | null;
-  if (!opener) return null;
-  const pop = document.getElementById("ext-pop") as HTMLElement;
-  const popCommands = document.getElementById("ext-pop-commands") as HTMLElement;
-  const popSep = document.getElementById("ext-pop-sep") as HTMLElement;
-  const rows = document.getElementById("ext-rows") as HTMLUListElement;
+  const rowsFound = document.getElementById("ext-rows") as HTMLUListElement | null;
+  if (!rowsFound) return null;
+  const rows = rowsFound;
   const emptyBox = document.getElementById("ext-empty") as HTMLElement;
   const rootNote = document.getElementById("ext-root") as HTMLElement;
   const panels = document.getElementById("ext-panels") as HTMLElement;
@@ -294,28 +291,14 @@ export function initExtensions(ctx: HostContext): Promise<void> | null {
   }
 
   function renderMenu(): void {
-    const items: HTMLElement[] = [];
+    const items: Command[] = [];
     for (const ext of records.values()) {
       if (ext.state !== "ready") continue;
       for (const c of ext.commands) {
-        const item = button("ext-pop-item", `${ext.name}: ${c.title}`);
-        item.setAttribute("role", "menuitem");
-        item.translate = false;
-        item.addEventListener("click", () => {
-          closeMenu();
-          void runCommand(ext.id, c.id, {}).catch((e) => ctx.status(String((e as Error).message ?? e)));
-        });
-        items.push(item);
+        items.push({ id: `ext:${ext.id}:${c.id}`, label: `${ext.name}: ${c.title}`, menu: "Extensions", assistant: false, run: () => void runCommand(ext.id, c.id, {}).catch((e) => ctx.status(String((e as Error).message ?? e))) });
       }
     }
-    const key = items.map((i) => i.textContent).join("\n");
-    if (popCommands.dataset.key !== key) {
-      popCommands.dataset.key = key;
-      popCommands.replaceChildren(...items);
-    }
-    if (popSep.hidden === items.length > 0) popSep.hidden = items.length === 0;
-    if (popCommands.hidden === items.length > 0) popCommands.hidden = items.length === 0;
-    syncPop(pop);
+    replaceGroup("extension-commands", items);
   }
 
   function apply(listing: Listing): void {
@@ -524,55 +507,16 @@ export function initExtensions(ctx: HostContext): Promise<void> | null {
     }
   }
 
-  const menuItems = (): HTMLButtonElement[] => [...pop.querySelectorAll<HTMLButtonElement>(".ext-pop-item")].filter((b) => !b.closest("[hidden]"));
-
-  function openMenu(): void {
-    renderMenu();
-    openPop(pop);
-    opener!.setAttribute("aria-expanded", "true");
-    menuItems()[0]?.focus();
-  }
-
-  function closeMenu(): void {
-    if (pop.hidden) return;
-    pop.hidden = true;
-    opener!.setAttribute("aria-expanded", "false");
-  }
-
   function managePortal(): void {
     if (ctx.tauri && ctx.invoke) void ctx.invoke("open_portal").catch((e) => ctx.status(String(e)));
     else window.location.href = PORTAL;
   }
 
-  watchPop(pop);
-  opener.addEventListener("click", () => (pop.hidden ? openMenu() : closeMenu()));
-  document.addEventListener("click", (e) => {
-    if (!pop.hidden && !(e.target as Element).closest("#ext-menu")) closeMenu();
-  });
-  pop.addEventListener("keydown", (e) => {
-    const items = menuItems();
-    const at = items.indexOf(document.activeElement as HTMLButtonElement);
-    if (e.key === "Escape") {
-      e.preventDefault();
-      closeMenu();
-      opener.focus();
-    } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      e.preventDefault();
-      items[(at + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length]?.focus();
-    }
-  });
-  (document.getElementById("ext-pop-panel") as HTMLButtonElement).addEventListener("click", () => {
-    closeMenu();
-    ctx.showPane("extensions");
-  });
-  (document.getElementById("ext-pop-reload") as HTMLButtonElement).addEventListener("click", () => {
-    closeMenu();
-    void reload(true);
-  });
-  (document.getElementById("ext-pop-manage") as HTMLButtonElement).addEventListener("click", () => {
-    closeMenu();
-    managePortal();
-  });
+  register([
+    { id: "extensions-panel", label: "Extensions Panel", menu: "Extensions", group: "manage", run: () => ctx.showPane("extensions") },
+    { id: "extensions-reload", label: "Reload Extensions", menu: "Extensions", group: "manage", run: () => void reload(true) },
+    { id: "extensions-manage", label: "Manage in FormPortal", menu: "Extensions", group: "manage", run: managePortal },
+  ]);
   (document.getElementById("ext-manage") as HTMLButtonElement).addEventListener("click", managePortal);
   (document.getElementById("ext-reload") as HTMLButtonElement).addEventListener("click", () => void reload(true));
   (document.getElementById("extensions-close") as HTMLButtonElement).addEventListener("click", () => ctx.showPane(""));

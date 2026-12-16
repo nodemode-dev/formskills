@@ -2,8 +2,17 @@
 
 Living log for formskills' desktop shell. Source files stay comment-free; what they would have said lives here.
 
-Current build version: v0.15.1
-Last updated: 2026-12-11 · v0.15.1 version bump only; v0.15.0 FormPortal opens on Windows without cmd.exe; the AppImage's Wayland libraries; the interface size engine; the applications menu entry; the opener is waited for; 2026-11-30 · v0.14.0 version bump only; 2026-11-20 · v0.13.0 version bump only; v0.12.0 version bump only; 2026-11-19 · v0.11.0 version bump only; 2026-11-11 · the unused BACKGROUND colour removed; 2026-11-10 · install_remove for a project folder that is gone; 2026-11-03 · v0.7.5 the bundle names the publisher and the licence; 2026-10-25 · the install commands; one app at a time, pins, your own skills; search and the check commands; the edit commands; read_file and download; library and refresh; the shell
+Current build version: v0.16.0
+Last updated: 2026-12-15 · v0.16.0 the titlebar, the macOS menu bar, agent start and the provider commands; 2026-12-11 · v0.15.1 version bump only; v0.15.0 FormPortal opens on Windows without cmd.exe; the AppImage's Wayland libraries; the interface size engine; the applications menu entry; the opener is waited for; 2026-11-30 · v0.14.0 version bump only; 2026-11-20 · v0.13.0 version bump only; v0.12.0 version bump only; 2026-11-19 · v0.11.0 version bump only; 2026-11-11 · the unused BACKGROUND colour removed; 2026-11-10 · install_remove for a project folder that is gone; 2026-11-03 · v0.7.5 the bundle names the publisher and the licence; 2026-10-25 · the install commands; one app at a time, pins, your own skills; search and the check commands; the edit commands; read_file and download; library and refresh; the shell
+
+## v0.16.0 · the Android suite update {#v0-16-0}
+
+### chrome.rs · titlebar, menu bar, agents and providers
+- refers-to: src-tauri/src/chrome.rs · src-tauri/src/lib.rs :: run · src-tauri/capabilities/default.json
+- kind: feature
+- logged: v0.16.0 · 2026-12-15
+
+`apply` turns the main window's decorations off at start on Windows, and on Linux unless `window.desktop_titlebar` is set in `settings.json`; macOS keeps its decorations and traffic lights. The setting is read at start only, so changing it says "the next time FormSkills opens" instead of rebuilding the titlebar under the person. `menu_set` builds the macOS menu bar from the window's command list, with the app menu (About, Services, Hide, Quit) first and the platform's own Undo, Cut, Copy, Paste, Select All, Minimise and Zoom items where the list asks for them; on other systems it does nothing. `agent_start` opens a terminal in the chosen folder: Terminal through a `.command` script on macOS, `cmd /c start` on Windows, the first of eight terminals found on Linux; Cursor and Antigravity are editors and get the folder as their argument. The provider commands are thin calls into `formskills_core::providers`. Capabilities add the window calls the titlebar needs (minimise, toggle maximise, close, start dragging and resize dragging, is maximised).
 
 ## v0.15.0 · the FormAI suite update {#v0-15-0}
 

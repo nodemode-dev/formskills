@@ -50,6 +50,17 @@ pub fn archive(app: &AppSkills, app_name: &str, skill: Option<&str>, into: Optio
     zip_skills(root, &chosen, &stem, into)
 }
 
+#[cfg(unix)]
+fn runnable(path: &Path) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::metadata(path).is_ok_and(|m| m.permissions().mode() & 0o111 != 0)
+}
+
+#[cfg(not(unix))]
+fn runnable(_path: &Path) -> bool {
+    false
+}
+
 pub fn zip_skills(root: &Path, chosen: &[&Skill], stem: &str, into: Option<&Path>) -> Result<Saved, String> {
     let mut buffer = std::io::Cursor::new(Vec::new());
     let mut zip = ZipWriter::new(&mut buffer);
@@ -59,8 +70,10 @@ pub fn zip_skills(root: &Path, chosen: &[&Skill], stem: &str, into: Option<&Path
     for s in chosen {
         for f in &s.files {
             let name = format!("{}/{}", s.folder, f.path);
-            let data = std::fs::read(root.join(&s.folder).join(&f.path)).map_err(|e| format!("{name}: {e}"))?;
-            zip.start_file(name, options).map_err(|e| e.to_string())?;
+            let path = root.join(&s.folder).join(&f.path);
+            let data = std::fs::read(&path).map_err(|e| format!("{name}: {e}"))?;
+            let mode = if runnable(&path) { 0o755 } else { 0o644 };
+            zip.start_file(name, options.unix_permissions(mode)).map_err(|e| e.to_string())?;
             zip.write_all(&data).map_err(|e| e.to_string())?;
             files += 1;
         }

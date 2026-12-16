@@ -26,20 +26,7 @@ pub fn cache_dir() -> PathBuf {
     data_dir().join("released")
 }
 
-pub fn portal_root() -> PathBuf {
-    if let Some(root) = std::env::var_os("FORMPORTAL_ROOT") {
-        return PathBuf::from(root);
-    }
-    let home = home();
-    if cfg!(target_os = "macos") {
-        let (new, old) = (home.join("Library/Application Support/studio.formai.portal"), home.join("Library/Application Support/dev.formai.portal"));
-        if old.is_dir() && !new.exists() { old } else { new }
-    } else if cfg!(target_os = "windows") {
-        std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(|| home.join("AppData/Local")).join("FormPortal")
-    } else {
-        std::env::var_os("XDG_DATA_HOME").map(PathBuf::from).unwrap_or_else(|| home.join(".local/share")).join("formportal")
-    }
-}
+pub use crate::formportal_paths::portal_root;
 
 pub fn downloads_dir() -> PathBuf {
     if let Some(dir) = std::env::var_os("FORMSKILLS_DOWNLOADS") {

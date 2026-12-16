@@ -8,6 +8,10 @@ import { bootScale } from "./ui-scale";
 import { mountSettings } from "./settings";
 import { applyTheme } from "./family-themes";
 import { mountDesktopEntry } from "./desktop-entry";
+import { OS, click, clickable, register, watchShortcuts } from "./commands";
+import { currentWindow, mountMenubar } from "./menubar";
+import { mountAssistant } from "./assistant";
+import { mountAgents } from "./agents";
 
 bootScale();
 applyTheme();
@@ -1009,7 +1013,8 @@ const trust = document.getElementById("trust") as HTMLElement;
 const trustOpen = document.getElementById("trust-open") as HTMLButtonElement;
 const about = document.getElementById("about") as HTMLElement | null;
 const settingsPane = document.getElementById("settings") as HTMLElement | null;
-type Overlay = "" | "results" | "guide" | "trust" | "about" | "settings" | "install" | "installed" | "extensions" | "panel";
+type Overlay = "" | "results" | "guide" | "trust" | "about" | "settings" | "install" | "installed" | "extensions" | "panel" | "assistant";
+const assistantPane = document.getElementById("assistant") as HTMLElement | null;
 const extensionsPane = document.getElementById("extensions") as HTMLElement | null;
 const extensionPanels = document.getElementById("ext-panels") as HTMLElement | null;
 let overlay: Overlay = "";
@@ -1037,6 +1042,7 @@ function setOverlay(next: Overlay): void {
   show(trust, next === "trust");
   if (about) show(about, next === "about");
   if (settingsPane) show(settingsPane, next === "settings");
+  if (assistantPane) show(assistantPane, next === "assistant");
   show(installPane, next === "install");
   show(installedPane, next === "installed");
   if (extensionsPane) show(extensionsPane, next === "extensions");
@@ -1341,12 +1347,85 @@ installedOpen.addEventListener("click", () => {
 document.getElementById("about-open")?.addEventListener("click", () => setOverlay("about"));
 document.getElementById("about-close")?.addEventListener("click", () => setOverlay(hits && searchBox.value.trim().length >= 2 ? "results" : ""));
 initNotices(invoke);
-mountSettings({
-  open: () => setOverlay("settings"),
-  close: () => setOverlay(hits && searchBox.value.trim().length >= 2 ? "results" : ""),
-  say: (text) => setText(status, text),
-});
+const paneBack = (): void => setOverlay(hits && searchBox.value.trim().length >= 2 ? "results" : "");
+const say = (text: string): void => {
+  setText(status, text);
+  status.title = text;
+};
+mountSettings({ open: () => setOverlay("settings"), close: paneBack, say, invoke: tauriInvoke });
 mountDesktopEntry(tauriInvoke, (text) => setText(status, text));
+const chromeReady = mountMenubar(tauriInvoke, "FormSkills");
+const editing_ = (kind: "cut" | "copy" | "paste" | "selectAll") => async (): Promise<void> => {
+  if (kind === "paste") {
+    const target = document.activeElement;
+    const text = await navigator.clipboard.readText().catch(() => null);
+    if (text === null || !(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) {
+      say("Paste with the keyboard here: this window cannot read the clipboard for the menu.");
+      return;
+    }
+    target.setRangeText(text, target.selectionStart ?? target.value.length, target.selectionEnd ?? target.value.length, "end");
+    target.dispatchEvent(new Event("input", { bubbles: true }));
+    return;
+  }
+  document.execCommand(kind);
+};
+const win = currentWindow();
+register([
+  { id: "refresh", label: "Refresh Every App", menu: "File", group: "library", shortcut: { key: "r" }, description: "read every app's latest released skills again", enabled: () => clickable("refresh"), run: () => click("refresh") },
+  { id: "own-new", label: "New Skill of Your Own", menu: "File", group: "library", shortcut: { key: "n" }, description: "open Your skills to write one from the template", run: () => click("own-card") },
+  { id: "download-skill", label: "Download Skill", menu: "File", group: "save", shortcut: { key: "d" }, description: "save the open skill as a zip", enabled: () => clickable("download-skill"), run: () => click("download-skill") },
+  { id: "download-app", label: "Download All of This App", menu: "File", group: "save", description: "save every skill of the chosen app as one zip", enabled: () => clickable("download-app"), run: () => click("download-app") },
+  ...(win && OS !== "macos" ? [{ id: "quit", label: "Quit", menu: "File" as const, group: "quit", shortcut: { key: "q" }, assistant: false, run: () => void win.close() }] : []),
+  { id: "undo-extension", label: "Undo Extension Step", menu: "Edit", group: "undo", assistant: false, enabled: () => clickable("ext-undo"), run: () => click("ext-undo") },
+  { id: "cut", label: "Cut", menu: "Edit", group: "clip", native: "cut", assistant: false, shortcut: { key: "x", page: true }, run: editing_("cut") },
+  { id: "copy", label: "Copy", menu: "Edit", group: "clip", native: "copy", assistant: false, shortcut: { key: "c", page: true }, run: editing_("copy") },
+  { id: "paste", label: "Paste", menu: "Edit", group: "clip", native: "paste", assistant: false, shortcut: { key: "v", page: true }, run: editing_("paste") },
+  { id: "select-all", label: "Select All", menu: "Edit", group: "clip", native: "select-all", assistant: false, shortcut: { key: "a", page: true }, run: editing_("selectAll") },
+  { id: "find", label: "Search Skills", menu: "Edit", group: "find", shortcut: { key: "f" }, description: "put the cursor in the search box", run: () => searchBox.focus() },
+  { id: "installed", label: "Installed", menu: "Skills", group: "installs", description: "list what FormSkills installed into each agent", run: () => click("installed-open") },
+  { id: "install-skill", label: "Install This Skill...", menu: "Skills", group: "installs", description: "open the install choices for the open skill", enabled: () => clickable("install-skill"), run: () => click("install-skill") },
+  { id: "install-app", label: "Install All of This App...", menu: "Skills", group: "installs", description: "open the install choices for every skill of the chosen app", enabled: () => clickable("install-app"), run: () => click("install-app") },
+  { id: "check-skill", label: "Check This Skill", menu: "Skills", group: "skill", description: "check the open skill against the SKILL.md format", enabled: () => clickable("check-skill"), run: () => click("check-skill") },
+  { id: "edit-copy", label: "Edit a Copy", menu: "Skills", group: "skill", description: "start or open your own copy of the open skill", enabled: () => clickable("edit-toggle"), run: () => click("edit-toggle") },
+  { id: "trust", label: "Trust", menu: "Skills", group: "about", description: "how far to rely on skills", run: () => click("trust-open") },
+  { id: "skill-format", label: "The Skill Format", menu: "Skills", group: "about", description: "the SKILL.md format and what Check reports", run: () => click("guide-open") },
+  ...(OS === "macos" ? [
+    { id: "minimize", label: "Minimise", menu: "Window" as const, group: "window", native: "minimize" as const, assistant: false, run: () => undefined },
+    { id: "zoom-window", label: "Zoom", menu: "Window" as const, group: "window", native: "zoom" as const, assistant: false, run: () => undefined },
+  ] : win ? [
+    { id: "minimize", label: "Minimise", menu: "Window" as const, group: "window", assistant: false, run: () => void win.minimize() },
+    { id: "zoom-window", label: "Maximise or Restore", menu: "Window" as const, group: "window", assistant: false, run: () => void win.toggleMaximize() },
+    { id: "close-window", label: "Close Window", menu: "Window" as const, group: "window", shortcut: { key: "w" }, assistant: false, run: () => void win.close() },
+  ] : []),
+  { id: "about", label: "About and Licences", menu: "Help", group: "about", run: () => setOverlay("about") },
+]);
+watchShortcuts();
+const assistant = mountAssistant({ invoke, say, open: () => setOverlay("assistant"), close: paneBack, settings: () => setOverlay("settings") });
+mountAgents({
+  invoke,
+  say,
+  folder: () => ((document.querySelector('input[name="scope"]:checked') as HTMLInputElement | null)?.value === "project" ? installPath.value.trim() : ""),
+  providers: () => setOverlay("settings"),
+  ollama: assistant.useOllama,
+});
+if (OS === "android") {
+  const form = (window as unknown as { __FORM_PLATFORM__?: { form?: string } }).__FORM_PLATFORM__?.form ?? "phone";
+  document.documentElement.dataset.form = form;
+  const cursor = document.querySelector<HTMLInputElement>('input[name="agent"][value="cursor"]')?.closest("label");
+  if (cursor) cursor.hidden = true;
+  const hint = document.getElementById("install-hint");
+  if (hint) setText(hint, "On Android, agents live in Termux: FormSkills writes skills into Termux's home through Termux's command service. A project folder is a folder inside Termux's home, such as ~/my-project.");
+  register([
+    { id: "termux-status", label: "Termux Setup", menu: "Help", group: "android", description: "say whether FormSkills can reach Termux, and the steps if not", run: async () => {
+      const s = (await invoke!("termux_status")) as { steps: string };
+      say(s.steps || "Termux is ready: FormSkills can install skills there and start agents.");
+    } },
+    { id: "formslot-status", label: "FormSlot", menu: "Help", group: "android", description: "check the bundled FormSlot over MCP", run: async () => {
+      const s = (await invoke!("formslot_status")) as { message: string };
+      say(s.message);
+    } },
+  ]);
+}
 
 function apply(next: string): void {
   filter = next;
@@ -1731,5 +1810,6 @@ function reveal(): void {
   }
 }
 
-if (extensionsListed) void Promise.race([extensionsListed, new Promise((done) => window.setTimeout(done, EXTENSIONS_WAIT_MS))]).then(reveal);
-else reveal();
+const chromeShown = chromeReady.catch(() => undefined);
+if (extensionsListed) void Promise.all([chromeShown, Promise.race([extensionsListed, new Promise((done) => window.setTimeout(done, EXTENSIONS_WAIT_MS))])]).then(reveal);
+else void chromeShown.then(reveal);

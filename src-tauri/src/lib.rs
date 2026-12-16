@@ -1,3 +1,4 @@
+mod chrome;
 #[cfg(target_os = "linux")]
 mod desktop_entry;
 mod extensions;
@@ -252,6 +253,7 @@ pub fn run() -> ExitCode {
             desktop_entry::sync(&handle, &DESKTOP);
         }
         reveal::round_splash(&handle);
+        chrome::apply(&handle);
         if let Some(main) = handle.get_webview_window("main") {
             if reveal::BUILD_VISIBLE {
                 let _ = main.show();
@@ -259,7 +261,7 @@ pub fn run() -> ExitCode {
             reveal::conceal(&main);
         }
         Ok(())
-    }).invoke_handler(tauri::generate_handler![reveal::app_ready, library, refresh, read_file, download, edits, edit_start, edit_read, edit_write, edit_seen, edit_discard, edit_download, search, check_skill, edit_check, refresh_app, pin, own_list, own_new, install_skills, installed, install_update, install_remove, extensions::extensions_list, extensions::extensions_stamp, extensions::extension_requests, extensions::extension_answer, extensions::extension_save, extensions::open_portal, notices::notices, ui_scale::ui_scale_get, ui_scale::ui_scale_set, desktop_entry_status, desktop_entry_set]).run(tauri::generate_context!()) {
+    }).on_menu_event(|app, event| chrome::forward_menu(app, event.id().as_ref())).invoke_handler(tauri::generate_handler![chrome::window_chrome, chrome::window_titlebar_set, chrome::menu_set, chrome::agents_detect, chrome::agent_start, chrome::providers_get, chrome::providers_set, chrome::provider_key_set, chrome::provider_models, chrome::assistant_send, reveal::app_ready, library, refresh, read_file, download, edits, edit_start, edit_read, edit_write, edit_seen, edit_discard, edit_download, search, check_skill, edit_check, refresh_app, pin, own_list, own_new, install_skills, installed, install_update, install_remove, extensions::extensions_list, extensions::extensions_stamp, extensions::extension_requests, extensions::extension_answer, extensions::extension_save, extensions::open_portal, notices::notices, ui_scale::ui_scale_get, ui_scale::ui_scale_set, desktop_entry_status, desktop_entry_set]).run(tauri::generate_context!()) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("formskills: the window could not start: {e}");

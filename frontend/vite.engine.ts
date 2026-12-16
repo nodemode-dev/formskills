@@ -65,6 +65,15 @@ const HANDLERS: Record<string, (a: Args) => Promise<unknown>> = {
   extensions_stamp: async () => (await json(["extensions", "stamp"])).stamp,
   extension_requests: async () => json(["extensions", "requests"]),
   extension_answer: async (a) => json(["extensions", "answer", s(a.key), "-"], JSON.stringify({ result: a.result ?? null, ...(a.error ? { error: s(a.error) } : {}) })),
+  providers_get: async () => json(["providers"]),
+  providers_set: async (a) => json(["providers", "set", "-"], JSON.stringify({ providers: a.providersValue, assistant: a.assistant })),
+  provider_key_set: async (a) => {
+    await json(["providers", "key", s(a.id), ...(s(a.key).trim() ? [] : ["--clear"])], s(a.key));
+    return json(["providers"]);
+  },
+  provider_models: async (a) => (await json(["providers", "models", s(a.id)])).models,
+  assistant_send: async (a) => json(["assistant", "send"], JSON.stringify(a)),
+  agents_detect: async () => (await json(["agents"])).agents,
   notices: async () => readFile(fileURLToPath(new URL("../THIRD-PARTY-NOTICES.txt", import.meta.url)), "utf-8"),
 };
 
