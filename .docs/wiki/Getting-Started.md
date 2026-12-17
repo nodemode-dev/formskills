@@ -1,5 +1,12 @@
 # Getting Started
 
+This page is for running FormSkills from its source folder and getting the app. The person's side is in the [[User-Manual]].
+
+## Download
+
+- **Desktop app.** Released builds come from formcompiler and are linked from https://formskills.formai.tools/ and https://formai.tools/download/: macOS, Windows and Linux (AppImage, deb, rpm).
+- **Android.** The release carries formskills-X.Y.Z-android-arm64.apk from formcompiler's experimental Android extra, for Android 14 or later on arm64. It is new in v0.16.0 and has no recorded device check in this repository; see [[Android]].
+
 ## Requirements
 
 - Rust (stable) for the engine, the command line and the shell.
@@ -57,7 +64,7 @@ In the window, open a skill and press Edit a copy. Your copy is saved as you typ
 ./formskills cli edit discard formvis formvis-harness
 ```
 
-Copies live in `edits/` in formskills' data folder (beside `released/`), one folder per skill with a small record next to it. Only files the skill already has can be edited.
+Copies live in the edits folder of formskills' data folder (beside the released folder), one folder per skill with a small record next to it. Only files the skill already has can be edited.
 
 ## Installing into an agent
 
@@ -73,7 +80,7 @@ In the window, open a skill and press Install, or press Install all on an app. T
 ./formskills cli uninstall formvis-harness --from claude                # add --force to lose changes made there
 ```
 
-formskills writes only folders it made. It refuses a folder of the same name that it did not install, and keeps any change made inside an installed skill: installing again or removing it then needs `--force` (Install anyway, or Remove, losing changes, in the window). Cursor also reads `.claude/skills` and `.agents/skills`, so a skill installed for Claude Code or Codex already shows there.
+formskills writes only folders it made. It refuses a folder of the same name that it did not install, and keeps any change made inside an installed skill: installing again or removing it then needs `--force` (Install anyway, or Remove, losing changes, in the window). Cursor also reads the `.claude/skills` and .agents/skills folders, so a skill installed for Claude Code or Codex already shows there. On Android, installs go into Termux's home instead ([[Android]]).
 
 ## Dev mode
 
@@ -99,7 +106,7 @@ A checkout counts when `<folder>/<app repository name>/<skills folder>` exists (
 
 ## Refreshing the list
 
-The list is generated from the family spec, `family.json` on formadaptor's `spec` branch (public apps only; an app is listed when its `agents.skills` names a folder, and apps without one are left out):
+The list is generated from the family spec, family.json on formadaptor's `spec` branch (public apps only; an app is listed when its `agents.skills` names a folder, and apps without one are left out):
 
 ```bash
 ./formskills apps --family PATH          # writes core/data/apps.json, and setup/family.spec.json when the list changed
@@ -113,6 +120,8 @@ The list names the registry's repository and no version: the registry version mo
 ## Building the app
 
 `./build_app` builds the desktop app and its installers on macOS and Linux (`--no-install`, `--install`, `--open`, `--clean`, `--bundles deb,rpm,appimage`; the log is `build_app.log`); `build_app.bat` on Windows. formcompiler runs the same scripts for releases.
+
+`setup/build_android [VERSION]` builds the Android APK on a Linux or macOS host, as release-dist/formskills-VERSION-android-arm64.apk; it needs Java 17, the Android SDK and Rust with the `aarch64-linux-android` target ([[Android]]). These are heavy builds; run one at a time on a shared machine.
 
 ## Ports
 

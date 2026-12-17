@@ -4,11 +4,23 @@
 formskills/
 ├── core/            formskills-core: the list (core/data/apps.json, compiled in), catalogue, fetch, index, library
 ├── cli/             formskills-cli: apps, app, skills, fetch, search, check, read, download, edits, edit, catalog, where, version
-├── src-tauri/       the shell: the window
-├── frontend/        the window: tokens, layers, chips, cards, the detail pane
-├── setup/apps.py    core/data/apps.json from the family spec
+├── src-tauri/       the desktop shell: the window, its title bar, extensions, notices
+├── frontend/        the window: tokens, layers, chips, cards, the detail pane, the menu bar, settings, the assistant
+├── android/         the Android shell: WebView, the CLI as the engine, Termux installs, FormSlot
+├── setup/           apps.py (core/data/apps.json from the family spec), build_android, the notices generators
+├── demo/, demos/    the browser demos (Explore, Author, Install)
+├── docs/            docs/EXTENSIONS.md and pictures
 └── assets/          the owner's icon
 ```
+
+There is no Python engine and no MCP server: the engine is Rust, and every surface (the desktop shell, the command line, the Android app) calls `formskills-core`. The Form apps' MCP tools are formMCP's job ([[Agents-and-MCP]]).
+
+## How an action flows
+
+1. The person chooses Install This Skill... in the window (or runs `./formskills cli install ...`).
+2. The window calls the shell's `install_skills` command with ids, agent names and an optional project path only (`frontend/src/engine-bridge.ts`); on Android the same call goes to the CLI through the app's bridge.
+3. `core/src/install.rs` checks the source (the kept, signed release, an edited copy or your own skill), copies it into a hidden sibling and renames it into place, and records it.
+4. The window shows the outcome per skill and agent.
 
 ## One engine, thin surfaces
 
@@ -31,7 +43,7 @@ The shell's `library` and `refresh` commands return that, off the main thread.
 
 ## Your copies (v0.4.0)
 
-`edits.rs` keeps each copy in `edits/<app>/<skill>/` with `<skill>.edit.json` beside it: the base it was copied from and a SHA-256 of each original file. From those it reports which files you changed and which files the original changed since (the "original updated" flag); Mark as seen records the original's current digests. Writes replace one existing file of the copy, beside and renamed. Nothing writes to `released/` or to a checkout. The shell's `edit_*` commands pass app ids, skill folders and paths only.
+`edits.rs` keeps each copy in `edits/<app>/<skill>/` with `<skill>.edit.json` beside it: the base it was copied from and a SHA-256 of each original file. From those it reports which files you changed and which files the original changed since (the "original updated" flag); Mark as seen records the original's current digests. Writes replace one existing file of the copy, beside and renamed. Nothing writes to the released cache or to a checkout. The shell's `edit_*` commands pass app ids, skill folders and paths only.
 
 ## Search and the format check (v0.5.0)
 
@@ -39,13 +51,13 @@ The shell's `library` and `refresh` commands return that, off the main thread.
 
 ## Releases, pins and your own skills (v0.6.0)
 
-formcompiler's catalogue gives each app's stable release a `history` of up to five earlier releases, each with its own skills asset. `catalog.rs` keeps them, and the library lists every release that carries skills. `pins.rs` keeps `pins.json` beside the release cache; a pinned app's asset is fetched and checked exactly like the latest (same signature, digest and unpacking), and the source says it is pinned and which release is newest. A pin the catalogue no longer lists falls back to the kept copy with the reason. `fetch <id>` and the window's Update this app re-read one app.
+formcompiler's catalogue gives each app's stable release a `history` of up to five earlier releases, each with its own skills asset. `catalog.rs` keeps them, and the library lists every release that carries skills. `pins.rs` keeps pins.json beside the release cache; a pinned app's asset is fetched and checked exactly like the latest (same signature, digest and unpacking), and the source says it is pinned and which release is newest. A pin the catalogue no longer lists falls back to the kept copy with the reason. `fetch <id>` and the window's Update this app re-read one app.
 
 Your own skills live in `edits/yours/<name>/`, made by `own.rs` from a template and registered with the same record as an edited copy (base "your own skill", no original), so editing, the format check, download (as `<name>.zip`) and discard are the copy code. Names are refused unless they meet the format.
 
 ## Installing into agents (v0.7.0)
 
-`install.rs` knows four agents and their skill folders, from each agent's docs: Claude Code `.claude/skills`, Codex `.agents/skills`, Cursor `.cursor/skills`, Grok Build `.grok/skills`, under the home folder for the user or under a project folder (canonicalised; the home folder itself counts as the user). A source is a released skill (the kept, checked release), an edited copy, or your own skill. Each install copies the folder into a hidden temporary sibling, then renames it into place, and records the target, folder, origin and a SHA-256 of every file in `installed.json`. A folder of the same name with no record, or a symlink, is refused; a recorded folder whose files no longer match is "modified" and is only replaced or removed with force. `list` compares each record with the disk and with the library, and reports a newer release; `update` installs the current source again; `install_many` installs one skill or a whole app into several agents and returns one outcome per skill and agent, so one refusal leaves the rest done. The shell's `install_skills`, `installed`, `install_update` and `install_remove` pass ids, agent names and an optional project path only.
+`install.rs` knows four agents and their skill folders, from each agent's docs: Claude Code .claude/skills, Codex .agents/skills, Cursor .cursor/skills, Grok Build .grok/skills, under the home folder for the user or under a project folder (canonicalised; the home folder itself counts as the user). A source is a released skill (the kept, checked release), an edited copy, or your own skill. Each install copies the folder into a hidden temporary sibling, then renames it into place, and records the target, folder, origin and a SHA-256 of every file in installed.json in the data folder. On Android, `android/app/src/main/java/ai/nodemode/formskills/TermuxSkills.kt` does the same checks and writes into Termux's home through Termux's command service ([[Android]]). A folder of the same name with no record, or a symlink, is refused; a recorded folder whose files no longer match is "modified" and is only replaced or removed with force. `list` compares each record with the disk and with the library, and reports a newer release; `update` installs the current source again; `install_many` installs one skill or a whole app into several agents and returns one outcome per skill and agent, so one refusal leaves the rest done. The shell's `install_skills`, `installed`, `install_update` and `install_remove` pass ids, agent names and an optional project path only.
 
 ## Reading and downloading (v0.3.0)
 
@@ -54,3 +66,7 @@ The shell keeps the last library, with each app's skills folder, and never sends
 ## The window
 
 The page is built once from the list. The body stays hidden (`html.booting`) until `main.ts` has created every chip and card and filled the count, then the class is removed: the first frame is the final layout, on the theme's ground colour, with no flash. Chips toggle `hidden` on existing cards; choosing a card fills fixed slots in the detail pane, whose size is set by the layout, so nothing outside it moves. The chip row scrolls sideways at a fixed height rather than wrapping. Every `z-index` comes from `layers.css` and every colour, space and radius from `tokens.css` (the Form family tokens, with the orange and violet accents of the icon).
+
+## The menu bar, settings and the assistant (v0.15.0 and v0.16.0)
+
+`frontend/src/commands.ts` holds one list of commands, each with its menu (File, Edit, View, Skills, Agents, Extensions, Window, Help) and shortcut; `frontend/src/menubar.ts` draws them. On Linux and Windows the menu bar sits in FormSkills' own title bar (`src-tauri/src/chrome.rs`); on macOS the menus are in the system menu bar. `frontend/src/settings.ts` holds the 26 family themes, the accent, the interface size (`frontend/src/ui-scale.ts`, `src-tauri/src/ui_scale.rs`) and, on Linux, the title bar and applications-menu choices (`src-tauri/src/desktop_entry.rs`). `core/src/providers.rs` keeps the language model providers, with keys in the system keychain; `frontend/src/assistant.ts` is the assistant panel, off until turned on, which runs FormSkills' own menu commands through the chosen provider and lists each one it ran. `frontend/src/agents.ts` fills the Agents menu from `core/src/agents.rs`: it starts the agent programs it finds and says how to install the rest.
