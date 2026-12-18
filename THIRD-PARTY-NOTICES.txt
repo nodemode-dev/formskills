@@ -14,9 +14,9 @@ it with `python3 setup/notices.py --check`. Licence texts that are identical
 across components are printed once, at the end, and referred to by number.
 
 ==============================================================================
-npm: vite 8.3.5
+npm: vite 8.3.8
 Licence: MIT
-Source: https://registry.npmjs.org/vite/-/vite-8.3.5.tgz
+Source: https://registry.npmjs.org/vite/-/vite-8.3.8.tgz
 Note: A build tool, not a production dependency. Its module preload helper is compiled into the built window, so its own licence is given here; the text about code bundled only into the tool itself is left out.
 [[ begin file LICENSE.md ]]
 # Vite core license
