@@ -138,18 +138,30 @@ function buildMenus(bar: HTMLElement, groups: { label: string; names: MenuName[]
       const live = [...list.querySelectorAll<HTMLButtonElement>("[data-command]:not(:disabled)")];
       const at = live.indexOf(document.activeElement as HTMLButtonElement);
       const step = (d: number): void => {
-        const next = built[(built.indexOf(b) + d + built.length) % built.length];
+        const bars = built.filter((x) => !x.root.hidden);
+        const next = bars[(bars.indexOf(b) + d + bars.length) % bars.length];
         show(next, true);
         next.button.focus();
         next.list.querySelector<HTMLButtonElement>("[data-command]:not(:disabled)")?.focus();
       };
-      if (e.key === "Escape") {
+      const go = (to: number): void => {
         e.preventDefault();
+        live[to]?.focus();
+      };
+      if (e.key === "Escape" || e.key === "Tab") {
+        e.preventDefault();
+        e.stopPropagation();
         close();
         button.focus();
+      } else if (e.key === "Home") {
+        go(0);
+      } else if (e.key === "End") {
+        go(live.length - 1);
+      } else if (e.key.length === 1 && /\S/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const order = live.map((_, i) => (at + 1 + i) % live.length);
+        go(order.find((i) => (live[i].textContent ?? "").trim().toLowerCase().startsWith(e.key.toLowerCase())) ?? at);
       } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-        e.preventDefault();
-        live[(at + (e.key === "ArrowDown" ? 1 : live.length - 1)) % Math.max(1, live.length)]?.focus();
+        go(e.key === "ArrowDown" ? (at + 1) % Math.max(1, live.length) : at > 0 ? at - 1 : live.length - 1);
       } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
         e.preventDefault();
         step(e.key === "ArrowRight" ? 1 : -1);
@@ -163,8 +175,61 @@ function buildMenus(bar: HTMLElement, groups: { label: string; names: MenuName[]
   document.addEventListener("click", (e) => {
     if (open && !(e.target instanceof Element && e.target.closest(".menubar-menu"))) close();
   });
+  const root = document.documentElement;
+  let lone = false;
+  let back: HTMLElement | null = null;
+  const live = (): Built[] => built.filter((b) => !b.root.hidden && b.root.offsetParent !== null);
+  const reach = (b: Built | undefined): void => {
+    if (!b) return;
+    const from = document.activeElement;
+    if (from instanceof HTMLElement && from !== document.body && !from.closest(".menubar-menu")) back = from;
+    show(b, true);
+  };
+  const letterOf = (b: Built): string => (b.button.textContent ?? "").charAt(0).toLowerCase();
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && open) close();
+    if (e.key === "Alt") {
+      lone = !e.repeat && !open && !e.ctrlKey && !e.metaKey && !e.shiftKey && !document.querySelector("dialog[open]");
+      root.classList.toggle("is-menu-mnemonics", lone);
+      return;
+    }
+    lone = false;
+    if (open) {
+      if (e.key === "Escape") close();
+      return;
+    }
+    if (document.querySelector("dialog[open]") || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const bars = live();
+    const at = bars.findIndex((b) => b.button === document.activeElement);
+    if (e.key === "F10" && !e.altKey) reach(bars[0]);
+    else if (e.altKey && /^Key[A-Z]$/.test(e.code)) {
+      const hit = bars.find((b) => letterOf(b) === e.code.slice(3).toLowerCase());
+      if (!hit) return;
+      reach(hit);
+    } else if (at >= 0 && !e.altKey && (e.key === "ArrowRight" || e.key === "ArrowLeft")) bars[(at + (e.key === "ArrowRight" ? 1 : bars.length - 1)) % bars.length].button.focus();
+    else if (at >= 0 && !e.altKey && ["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) reach(bars[at]);
+    else if (at >= 0 && e.key === "Escape") {
+      if (back?.isConnected) back.focus();
+      else bars[at].button.blur();
+    } else return;
+    e.preventDefault();
+  });
+  document.addEventListener("keyup", (e) => {
+    if (e.key !== "Alt") return;
+    root.classList.remove("is-menu-mnemonics");
+    if (!lone || open) return;
+    lone = false;
+    e.preventDefault();
+    const from = document.activeElement;
+    back = from instanceof HTMLElement && from !== document.body ? from : null;
+    live()[0]?.button.focus();
+  });
+  document.addEventListener("pointerdown", () => {
+    lone = false;
+  }, true);
+  window.addEventListener("blur", () => {
+    lone = false;
+    root.classList.remove("is-menu-mnemonics");
+    close();
   });
 }
 

@@ -1,6 +1,6 @@
 # Menus
 
-Every menu and command FormSkills shows, from its one list of commands (`frontend/src/commands.ts` and the modules that register into it). Keys are for Windows and Linux; use `Cmd` on macOS. Part of the [[User-Manual]].
+Every menu and command FormSkills shows, from its one list of commands (`frontend/src/commands.ts` and the modules that register into it). Keys are for Windows and Linux; use `Cmd` on macOS. On Windows and Linux, Alt or F10 reaches the menus and Alt with a menu's first letter opens it. Part of the [[User-Manual]].
 
 ## File
 
@@ -18,7 +18,7 @@ Undo Extension Step (the last change an extension made, while its result is unch
 
 ## View
 
-Settings (`Ctrl+,`), Zoom In (`Ctrl+=`), Zoom Out (`Ctrl+-`), Actual Size (`Ctrl+0`).
+Preferences (`Ctrl+,`), Zoom In (`Ctrl+=`), Zoom Out (`Ctrl+-`), Actual Size (`Ctrl+0`).
 
 ## Skills
 

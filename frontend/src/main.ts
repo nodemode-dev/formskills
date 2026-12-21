@@ -5,6 +5,8 @@ import { initNotices } from "./about";
 import { emit, emitSoon, initExtensions, type Op } from "./extensions";
 import { ERR, HostError, type ExtensionRecord } from "./formext/host-bridge";
 import { bootScale } from "./ui-scale";
+import { mountPrefsWindow } from "./prefs-window";
+import { mountSelectMenus } from "./select-menu";
 import { mountSettings } from "./settings";
 import { applyTheme } from "./family-themes";
 import { mountDesktopEntry } from "./desktop-entry";
@@ -1012,8 +1014,7 @@ const guideOpen = document.getElementById("guide-open") as HTMLButtonElement;
 const trust = document.getElementById("trust") as HTMLElement;
 const trustOpen = document.getElementById("trust-open") as HTMLButtonElement;
 const about = document.getElementById("about") as HTMLElement | null;
-const settingsPane = document.getElementById("settings") as HTMLElement | null;
-type Overlay = "" | "results" | "guide" | "trust" | "about" | "settings" | "install" | "installed" | "extensions" | "panel" | "assistant";
+type Overlay = "" | "results" | "guide" | "trust" | "about" | "install" | "installed" | "extensions" | "panel" | "assistant";
 const assistantPane = document.getElementById("assistant") as HTMLElement | null;
 const extensionsPane = document.getElementById("extensions") as HTMLElement | null;
 const extensionPanels = document.getElementById("ext-panels") as HTMLElement | null;
@@ -1041,7 +1042,6 @@ function setOverlay(next: Overlay): void {
   show(guide, next === "guide");
   show(trust, next === "trust");
   if (about) show(about, next === "about");
-  if (settingsPane) show(settingsPane, next === "settings");
   if (assistantPane) show(assistantPane, next === "assistant");
   show(installPane, next === "install");
   show(installedPane, next === "installed");
@@ -1351,8 +1351,11 @@ const paneBack = (): void => setOverlay(hits && searchBox.value.trim().length >=
 const say = (text: string): void => {
   setText(status, text);
   status.title = text;
+  prefs?.say(text);
 };
-mountSettings({ open: () => setOverlay("settings"), close: paneBack, say, invoke: tauriInvoke });
+const prefs = mountPrefsWindow();
+mountSelectMenus();
+mountSettings({ toggle: () => prefs?.toggle(), say, invoke: tauriInvoke });
 mountDesktopEntry(tauriInvoke, (text) => setText(status, text));
 const chromeReady = mountMenubar(tauriInvoke, "FormSkills");
 const editing_ = (kind: "cut" | "copy" | "paste" | "selectAll") => async (): Promise<void> => {
@@ -1400,12 +1403,12 @@ register([
   { id: "about", label: "About and Licences", menu: "Help", group: "about", run: () => setOverlay("about") },
 ]);
 watchShortcuts();
-const assistant = mountAssistant({ invoke, say, open: () => setOverlay("assistant"), close: paneBack, settings: () => setOverlay("settings") });
+const assistant = mountAssistant({ invoke, say, open: () => setOverlay("assistant"), close: paneBack, settings: () => prefs?.open("providers") });
 mountAgents({
   invoke,
   say,
   folder: () => ((document.querySelector('input[name="scope"]:checked') as HTMLInputElement | null)?.value === "project" ? installPath.value.trim() : ""),
-  providers: () => setOverlay("settings"),
+  providers: () => prefs?.open("providers"),
   ollama: assistant.useOllama,
 });
 if (OS === "android") {

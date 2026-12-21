@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="/src/styles/layers.css" />
     <link rel="stylesheet" href="/src/styles/app.css" />
     <link rel="stylesheet" href="/src/styles/extensions.css" />
+    <link rel="stylesheet" href="/src/styles/prefs.css" />
     <link rel="stylesheet" href="/src/styles/demos.css" />
     <script type="module" src="/src/main.ts"></script>
     <script type="module" src="/src/demos.ts"></script>
@@ -25,6 +26,7 @@
         <button class="btn btn-quiet" id="installed-open" type="button" aria-pressed="false">Installed</button>
         <button class="btn btn-quiet" id="trust-open" type="button" aria-pressed="false">Trust</button>
         <button class="btn btn-quiet" id="guide-open" type="button" aria-pressed="false">Skill format</button>
+        <button class="icon-btn" id="prefs-open" type="button" data-prefs-open title="Preferences" aria-label="Preferences" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
         <span class="version" id="version" translate="no"></span>
       </header>
       <div class="status-row">
@@ -231,10 +233,8 @@
           <div class="ext-panels" id="ext-panels" hidden></div>
           <article class="guide" id="settings" hidden>
             <header class="pane-head">
-              <h2 class="pane-title">Settings</h2>
-              <button class="btn btn-quiet" id="settings-close" type="button">Close</button>
+              <h2 class="pane-title">Preferences</h2>
             </header>
-            <p class="pane-note">How this window looks on this computer. Your skills, copies and installs are not affected.</p>
             <fieldset class="install-group settings-group">
               <legend>Theme</legend>
               <select class="settings-pick" id="theme-pick" aria-label="Theme"></select>
@@ -271,7 +271,7 @@
               <label class="provider-field provider-wide"><span>Base URL</span><input class="install-path" id="provider-url" type="url" spellcheck="false" /></label>
               <label class="provider-field provider-wide"><span>Model</span><input class="install-path" id="provider-model" type="text" list="provider-models" spellcheck="false" placeholder="Type a model, or List models" /></label>
               <datalist id="provider-models"></datalist>
-              <label class="provider-field provider-wide"><span>Key</span><input class="install-path" id="provider-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste a key to keep it in the system keychain" /></label>
+              <label class="provider-field provider-wide"><span>Key</span><input class="install-path" id="provider-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste a key" /></label>
               <span class="provider-actions">
                 <button class="btn btn-small" id="provider-list-models" type="button">List models</button>
                 <button class="btn btn-small" id="provider-key-save" type="button">Keep key</button>
@@ -386,7 +386,7 @@ license: GPL-3.0-only
       </footer>
     </div>
     <div class="menu-notice" id="menu-notice" role="status" hidden>
-      <span class="menu-notice-text">FormSkills was added to your applications menu. You can remove it now or turn this off at any time in Settings.</span>
+      <span class="menu-notice-text">FormSkills was added to your applications menu. You can remove it now or turn this off at any time in Preferences.</span>
       <button class="btn btn-small" id="menu-notice-remove" type="button">Remove</button>
       <button class="btn btn-small btn-quiet" id="menu-notice-close" type="button">Close</button>
     </div>

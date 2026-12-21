@@ -21,9 +21,9 @@ Installing FormSkills and finding your way around its window. Part of the [[User
 | Detail pane | the app or skill you chose: its skills, Download all, Install all, Update this app, and for a skill its files, the formatted SKILL.md, Edit a copy, Download skill, Install |
 | Status line | what just happened, such as where a download was saved |
 
-## Settings
+## Preferences
 
-View > Settings (`Ctrl+,`):
+The gear in the header, or View > Preferences (`Ctrl+,`). The tabs at the left jump to each group; the arrow under them folds them to icons.
 
 | Group | What it sets |
 | --- | --- |
