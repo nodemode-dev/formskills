@@ -38,22 +38,28 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - name: Linux packages
+        timeout-minutes: 15
+        uses: nodemode-dev/formcompiler/actions/linux-packages@main
+        with:
+          packages: libdbus-1-dev pkg-config
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: swatinem/rust-cache@v2
-      - name: libdbus for keyring's Secret Service on Linux
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libdbus-1-dev pkg-config
       - run: cargo check --locked -p formskills-core -p formskills-cli
 
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - name: Linux packages
+        timeout-minutes: 15
+        uses: nodemode-dev/formcompiler/actions/linux-packages@main
+        with:
+          packages: libdbus-1-dev pkg-config
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: swatinem/rust-cache@v2
-      - name: libdbus for keyring's Secret Service on Linux
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libdbus-1-dev pkg-config
       - name: Released skills, digest and unpacking checks, format gates, reading, family layers
         run: cargo test --locked -p formskills-core -p formskills-cli
       - name: Third-party notices cover what ships
