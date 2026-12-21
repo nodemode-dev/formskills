@@ -24,7 +24,7 @@ export function mountDesktopEntry(invoke: Invoke | undefined, say: (text: string
     try {
       const s = (await invoke("desktop_entry_set", { on })) as EntryStatus;
       show(s);
-      say(on ? (s.outcome === "failed" ? "FormSkills could not be added to the applications menu." : "FormSkills is in your applications menu.") : "FormSkills was taken out of the applications menu; it stays out until you turn this on again in Settings.");
+      say(on ? (s.outcome === "failed" ? "FormSkills could not be added to the applications menu." : "FormSkills is in your applications menu.") : "FormSkills was taken out of the applications menu; it stays out until you turn this on again in Preferences.");
       return true;
     } catch (e) {
       toggle.checked = !on;

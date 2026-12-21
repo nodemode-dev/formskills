@@ -2,8 +2,26 @@
 
 Living log for `formskills-core`, `formskills-cli` and `setup/apps.py`. Source files stay comment-free; what they would have said lives here.
 
-Current build version: v0.16.0
-Last updated: 2026-12-15 · v0.16.0 thirteen apps join the list; runnable scripts stay runnable; dev checkouts by repository name; FormPortal's apps folder; providers, the assistant turn and agent detection; 2026-12-11 · v0.15.1 version bump only; v0.15.0 Grok Build is an install target; 2026-11-30 · v0.14.0 version bump only; 2026-11-20 · v0.13.0 version bump only; v0.12.0 version bump only; 2026-11-19 · the list of apps comes from the family spec, public apps only, and carries no registry version; the generator keeps the copy of the spec; 2026-11-11 · read and edit read fail on a file that is not text; setup/apps.py's bytecode cache is ignored; 2026-11-10 · edit read notes a non-text file; removing a project install whose folder is gone; formskills.bat forwards every argument; backslashes in a new skill's description; FormPortal's macOS folder for the kept catalogue; front matter comments, nested maps and lists, and quotes as YAML reads them; a changed install without SKILL.md or with extra entries needs force; plain multi-line front matter values, quotes off the joined value, formskills.bat cli and apps; 2026-11-02 · the catalogue from the public download store; 2026-10-26 · the test suite; installing into Claude Code, Codex and Cursor; pins, one-app update, your own skills, script counts; search, the format check, licences and topics; registered in formcompiler; personal edited copies; no partial download; reading one file and packing downloads; released skills fetched, checked and kept, and the dev mode; the generated list of apps that ship skills
+Current build version: v0.17.0
+Last updated: 2026-12-21 · v0.17.0 keys in the keychain or a sealed file, and the list of saved keys; 2026-12-15 · v0.16.0 thirteen apps join the list; runnable scripts stay runnable; dev checkouts by repository name; FormPortal's apps folder; providers, the assistant turn and agent detection; 2026-12-11 · v0.15.1 version bump only; v0.15.0 Grok Build is an install target; 2026-11-30 · v0.14.0 version bump only; 2026-11-20 · v0.13.0 version bump only; v0.12.0 version bump only; 2026-11-19 · the list of apps comes from the family spec, public apps only, and carries no registry version; the generator keeps the copy of the spec; 2026-11-11 · read and edit read fail on a file that is not text; setup/apps.py's bytecode cache is ignored; 2026-11-10 · edit read notes a non-text file; removing a project install whose folder is gone; formskills.bat forwards every argument; backslashes in a new skill's description; FormPortal's macOS folder for the kept catalogue; front matter comments, nested maps and lists, and quotes as YAML reads them; a changed install without SKILL.md or with extra entries needs force; plain multi-line front matter values, quotes off the joined value, formskills.bat cli and apps; 2026-11-02 · the catalogue from the public download store; 2026-10-26 · the test suite; installing into Claude Code, Codex and Cursor; pins, one-app update, your own skills, script counts; search, the format check, licences and topics; registered in formcompiler; personal edited copies; no partial download; reading one file and packing downloads; released skills fetched, checked and kept, and the dev mode; the generated list of apps that ship skills
+
+## v0.17.0 · the family's key store {#v0-17-0}
+
+### keys.rs, providers.rs · a fallback for a computer with no keychain, and no keychain question at start
+- refers-to: core/src/keys.rs · core/src/providers.rs :: Shown · core/Cargo.toml :: ring, getrandom
+- kind: decision
+- logged: v0.17.0 · 2026-12-21
+
+The keychain stays first, under the same service and accounts, so keys saved earlier are found. When it does not take a key (a Linux desktop with no Secret Service), the key goes into `secrets.sealed` in the data folder: `FSS1`, a 12-byte nonce, then AES-256-GCM over the JSON map, the family's `form_secrets` format. Its sealing key is `secrets.key` in the user's config folder, never beside it; if the two folders are the same, or the sealing key is missing while the sealed file exists, the call fails and changes nothing. `ring` and `getrandom` were already in the lock file through ureq and ed25519-dalek.
+
+`keys.json` holds names and last four characters, never a value, so opening Preferences reads no key. The first call after the update reads each provider's name from the store once, so a key saved earlier never looks missing. A key read or set stays in memory until the program ends.
+
+### ci.yml · the family's Linux package step
+- refers-to: .github/workflows/ci.yml :: rust, test
+- kind: decision
+- logged: v0.17.0 · 2026-12-21
+
+The two jobs that need libdbus use formcompiler's `linux-packages` action, which picks a fast mirror and keeps the packages between runs, instead of a plain `apt-get` against one slow mirror.
 
 ## v0.16.0 · the Android suite update {#v0-16-0}
 
