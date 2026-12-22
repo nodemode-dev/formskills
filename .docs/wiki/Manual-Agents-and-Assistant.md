@@ -8,11 +8,11 @@ The Agents menu starts Claude Code, Codex, OpenCode, Grok Build, Cursor or Antig
 
 ## Language model providers
 
-Agents > Language Model Providers... (also in Settings) chooses a provider for the assistant: OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio, or **Add your own provider** (any OpenAI-compatible service) with a Base URL, Key and Model. **List models** shows what the provider offers. Keys are kept in the system keychain; **Keep key** and **Remove key** manage it.
+Agents > Language Model Providers... (also in Preferences) chooses a provider for the assistant: OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio, or **Add your own provider** (any OpenAI-compatible service) with a Base URL, Key and Model. **List models** shows what the provider offers. Keys are kept in the system keychain, or in an encrypted file only you can read when the computer has no keychain; **Keep key** and **Remove key** manage it. A kept key shows its last four characters.
 
 ## The assistant
 
-The assistant is off until you turn it on in Settings. Then Window > Assistant opens a panel: type what you want and press **Send**. It runs FormSkills' own menu commands for you through the provider you chose, and lists each one it ran.
+The assistant is off until you turn it on in Preferences. Then Window > Assistant opens a panel: type what you want and press **Send**. It runs FormSkills' own menu commands for you through the provider you chose, and lists each one it ran.
 
 ## Extensions
 

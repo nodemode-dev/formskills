@@ -2,7 +2,7 @@ import { commands, isEnabled, register, run } from "./commands";
 
 type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 type Provider = { id: string; kind: "preset" | "custom"; name: string; base_url: string; model: string; key_ref: string };
-type Shown = { providers: { active: string; list: Provider[] }; assistant: { enabled: boolean }; keys: Record<string, boolean> };
+type Shown = { providers: { active: string; list: Provider[] }; assistant: { enabled: boolean }; keys: Record<string, boolean>; ends?: Record<string, string>; store?: "system" | "file" };
 type Model = { id: string; endpoint: string };
 type Call = { id: string; name: string; arguments: string };
 type Message = { role: "user" | "assistant" | "tool"; content: string; tool_calls?: Call[]; tool_call_id?: string };
@@ -46,6 +46,8 @@ export function mountAssistant(h: Hooks): { useOllama: () => void } {
 
   const current = (): Provider | undefined => state?.providers.list.find((p) => p.id === pick.value);
 
+  const where = (): string => (state?.store === "file" ? "an encrypted file only you can read, because this computer has no keychain FormSkills can reach" : "the system keychain");
+
   function fill(s: Shown): void {
     state = s;
     const row = document.getElementById("providers-row");
@@ -79,7 +81,8 @@ export function mountAssistant(h: Hooks): { useOllama: () => void } {
     if (document.activeElement !== model && model.value !== p.model) model.value = p.model;
     remove.hidden = !custom;
     const has = !!state?.keys[p.id];
-    setText(keyNote, has ? "A key is kept in the system keychain." : "No key kept. Local servers such as Ollama and LM Studio need none.");
+    const end = state?.ends?.[p.id];
+    setText(keyNote, has ? `A key is kept in ${where()}${end ? `, ends ${end}` : ""}.` :"No key kept. Local servers such as Ollama and LM Studio need none.");
     keyClear.disabled = !has;
   }
 
@@ -131,7 +134,7 @@ export function mountAssistant(h: Hooks): { useOllama: () => void } {
     try {
       fill((await h.invoke("provider_key_set", { id: pick.value, key: key.value })) as Shown);
       key.value = "";
-      h.say("The key is kept in the system keychain.");
+      h.say(`The key is kept in ${where()}.`);
     } catch (e) {
       h.say(String(e));
     }
@@ -140,7 +143,7 @@ export function mountAssistant(h: Hooks): { useOllama: () => void } {
     if (!h.invoke) return;
     try {
       fill((await h.invoke("provider_key_set", { id: pick.value, key: "" })) as Shown);
-      h.say("The key was removed from the system keychain.");
+      h.say("The key was removed.");
     } catch (e) {
       h.say(String(e));
     }
@@ -239,7 +242,7 @@ export function mountAssistant(h: Hooks): { useOllama: () => void } {
           input.focus();
         } else {
           h.settings();
-          h.say("Ollama is the active provider. Turn the assistant on in Settings to talk to it.");
+          h.say("Ollama is the active provider. Turn the assistant on in Preferences to talk to it.");
         }
       });
     },

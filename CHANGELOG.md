@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.17.0 · 2026-12-21
+
+### Added
+
+- FormSkills opens on a start page: browse the skills, write your own or search, with the skills you opened last, what is installed and the three demos. A side panel beside every page leads to all skills, your skills, what is installed, each group of apps, Trust and the skill format, with how many skills each holds. Drag its edge to resize it or hide it with the arrow; FormSkills remembers both.
+- Preferences is now a window with a rail of tabs beside its sections, joined by a wire, like the other Form apps. Open it from the gear in the header, from View, or with `Ctrl+,`.
+- Provider keys can be kept on a computer that has no system keychain: FormSkills puts them in an encrypted file only you can read.
+- Menus work from the keyboard on Windows and Linux: Alt or F10 reaches them, Alt with a first letter opens one, and Home, End and first letters move in it.
+
+### Changed
+
+- Opening Preferences no longer reads your keys from the system keychain, except once after this update, so it stops asking for them. It shows a key's last four characters.
+- Drop-down lists follow the theme, and long ones can be searched.
+- The status line is at the foot of the window, on every page.
+
+### Fixed
+
+- A menu near the right edge no longer runs out of the window.
+
 ## v0.16.0 · 2026-12-15
 
 ### Added

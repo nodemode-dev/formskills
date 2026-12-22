@@ -16,6 +16,10 @@ function showMore(pop: HTMLElement, list: HTMLElement, instant = false): void {
 }
 
 function fit(pop: HTMLElement): void {
+  pop.style.translate = "";
+  const box = pop.getBoundingClientRect();
+  const over = box.right - (window.innerWidth - MENU_PAD);
+  if (over > 0) pop.style.translate = `${-Math.ceil(Math.min(over, Math.max(0, box.left - MENU_PAD)))}px 0`;
   pop.style.maxHeight = `${menuCap(Math.max(MENU_PAD, pop.getBoundingClientRect().top))}px`;
 }
 

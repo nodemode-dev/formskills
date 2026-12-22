@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.16.0" src="https://img.shields.io/badge/version-0.16.0-eef0f4?style=flat-square">
+  <img alt="version 0.17.0" src="https://img.shields.io/badge/version-0.17.0-eef0f4?style=flat-square">
   <img alt="Rust" src="https://img.shields.io/badge/Rust-stable-B7410E?style=flat-square&logo=rust&logoColor=white">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square">
   <img alt="License: GPL-3.0-only" src="https://img.shields.io/badge/license-GPL--3.0--only-3a3a3a?style=flat-square">
-  <img alt="Status: Live - v0.15.0" src="https://img.shields.io/badge/status-Live%20--%20v0.15.0-2ea043?style=flat-square">
+  <img alt="Status: Live - v0.17.0" src="https://img.shields.io/badge/status-Live%20--%20v0.17.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -100,10 +100,11 @@ formskills loads extensions under the Form Extension Contract, API 1: FormPortal
 
 ## Menus, the titlebar and the agents
 
-- **One command list** feeds every menu, every shortcut and the assistant. On Linux and Windows FormSkills draws its own titlebar: its icon, the menu bar (File, Edit, View, Skills, Agents, Extensions, Window, Help), the title in the middle and minimise, maximise and close at the right; drag the empty bar to move the window, double-click it to maximise, drag any edge to resize. On Linux, Settings has "Use the desktop's titlebar"; the menu bar then sits in its own row under the desktop's titlebar. On macOS the menus are in the macOS menu bar only and no menu bar is drawn in the window.
+- **Start page and side panel:** FormSkills opens on a start page with your recent skills, what is installed and the demos. The side panel leads to every page, resizes from its edge and hides with its arrow.
+- **One command list** feeds every menu, every shortcut and the assistant. On Linux and Windows FormSkills draws its own titlebar: its icon, the menu bar (File, Edit, View, Skills, Agents, Extensions, Window, Help), the title in the middle and minimise, maximise and close at the right; drag the empty bar to move the window, double-click it to maximise, drag any edge to resize. Alt or F10 reaches the menus from the keyboard. On Linux, Preferences has "Use the desktop's titlebar"; the menu bar then sits in its own row under the desktop's titlebar. On macOS the menus are in the macOS menu bar only and no menu bar is drawn in the window.
 - **Agents menu:** starts Claude Code, Codex, OpenCode, Grok Build or Cursor, or opens Antigravity, when they are installed, in a terminal in the project folder chosen for installs or your home folder. Missing ones are listed under Not found with how to install them. Ollama is found on your PATH or by a server answering at the Ollama provider's address.
-- **Language model providers:** Settings keeps one active provider: OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio, or your own OpenAI-compatible one (name, base URL, key, model typed or picked from its model list). Keys go to the system keychain, never into a file. FormSkills picks the endpoint per model (OpenCode's `gpt-` models use Responses, its Anthropic-compatible ones Messages).
-- **Assistant:** off by default. Turn it on in Settings and Window, Assistant opens a panel that runs FormSkills' own menu commands through the chosen provider's tool calls, listing each command it ran.
+- **Language model providers:** Preferences keeps one active provider: OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama, LM Studio, or your own OpenAI-compatible one (name, base URL, key, model typed or picked from its model list). Keys go to the system keychain, or, on a computer without one, into an encrypted file whose own key is kept in another folder. FormSkills picks the endpoint per model (OpenCode's `gpt-` models use Responses, its Anthropic-compatible ones Messages).
+- **Assistant:** off by default. Turn it on in Preferences and Window, Assistant opens a panel that runs FormSkills' own menu commands through the chosen provider's tool calls, listing each command it ran.
 
 ## Android
 

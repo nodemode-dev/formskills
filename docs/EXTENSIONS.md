@@ -35,7 +35,7 @@ A real `view` snapshot, read by a test extension's dock panel in the window (bef
 
 Opening the Extensions panel or an extension's dock panel keeps the open skill: `reading` stays set while `pane` is `extensions` or `panel`.
 
-`pane` is one of `apps`, `app`, `reader`, `own`, `results`, `install`, `installed`, `trust`, `guide`, `extensions`, `panel`.
+`pane` is one of `start` (the start page, since v0.17.0), `apps`, `app`, `reader`, `own`, `results`, `install`, `installed`, `trust`, `guide`, `extensions`, `panel`.
 
 A `library` answer (one app shown, trimmed):
 

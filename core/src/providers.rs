@@ -5,9 +5,9 @@ use std::time::Duration;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 
+use crate::keys;
 use crate::places::data_dir;
 
-pub const SERVICE: &str = "ai.nodemode.formskills";
 const FILE: &str = "settings.json";
 const ANSWER_LIMIT: u64 = 8 * 1024 * 1024;
 const MAX_TOKENS: u64 = 4096;
@@ -52,6 +52,8 @@ pub struct Shown {
     pub providers: Providers,
     pub assistant: Assistant,
     pub keys: Map<String, Value>,
+    pub ends: Map<String, Value>,
+    pub store: &'static str,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -122,8 +124,11 @@ pub fn load() -> (Providers, Assistant) {
 
 pub fn shown() -> Shown {
     let (providers, assistant) = load();
-    let keys = providers.list.iter().map(|p| (p.id.clone(), Value::Bool(key_get(&p.key_ref).is_some()))).collect();
-    Shown { providers, assistant, keys }
+    let refs: Vec<String> = providers.list.iter().map(|p| p.key_ref.clone()).collect();
+    let known = keys::known(&refs);
+    let saved = providers.list.iter().map(|p| (p.id.clone(), Value::Bool(known.contains_key(&p.key_ref) || passed(&p.key_ref).is_some()))).collect();
+    let ends = providers.list.iter().filter_map(|p| Some((p.id.clone(), known.get(&p.key_ref)?.last4.clone()))).filter(|(_, end)| !end.is_empty()).map(|(id, end)| (id, Value::String(end))).collect();
+    Shown { providers, assistant, keys: saved, ends, store: if keys::in_file() { "file" } else { "system" } }
 }
 
 pub fn save(providers: Providers, assistant: Assistant) -> Result<Shown, String> {
@@ -158,45 +163,18 @@ pub fn set_desktop_titlebar(on: bool) -> Result<bool, String> {
     Ok(on)
 }
 
-#[cfg(not(target_os = "android"))]
-fn entry(key_ref: &str) -> Option<keyring::Entry> {
-    keyring::Entry::new(SERVICE, key_ref).ok()
+fn passed(key_ref: &str) -> Option<String> {
+    let given = std::env::var("FORMSKILLS_PROVIDER_KEY").ok().filter(|k| !k.is_empty())?;
+    let wanted = std::env::var("FORMSKILLS_PROVIDER_KEY_REF").unwrap_or_default();
+    (wanted.is_empty() || wanted == key_ref).then_some(given)
 }
 
 pub fn key_get(key_ref: &str) -> Option<String> {
-    if let Ok(passed) = std::env::var("FORMSKILLS_PROVIDER_KEY") {
-        let wanted = std::env::var("FORMSKILLS_PROVIDER_KEY_REF").unwrap_or_default();
-        if !passed.is_empty() && (wanted.is_empty() || wanted == key_ref) {
-            return Some(passed);
-        }
-    }
-    #[cfg(not(target_os = "android"))]
-    {
-        entry(key_ref)?.get_password().ok().filter(|k| !k.is_empty())
-    }
-    #[cfg(target_os = "android")]
-    {
-        None
-    }
+    passed(key_ref).or_else(|| keys::get(key_ref))
 }
 
 pub fn key_set(key_ref: &str, secret: &str) -> Result<(), String> {
-    #[cfg(not(target_os = "android"))]
-    {
-        let found = entry(key_ref).ok_or("the system keychain could not be opened")?;
-        if secret.is_empty() {
-            return match found.delete_credential() {
-                Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
-                Err(e) => Err(format!("the system keychain refused: {e}")),
-            };
-        }
-        found.set_password(secret).map_err(|e| format!("the system keychain refused: {e}"))
-    }
-    #[cfg(target_os = "android")]
-    {
-        let _ = (key_ref, secret);
-        Err("on Android the app keeps provider keys in its own encrypted store".into())
-    }
+    keys::set(key_ref, secret)
 }
 
 pub fn find(id: &str) -> Result<Provider, String> {
@@ -430,7 +408,7 @@ pub fn send(id: &str, system: &str, messages: &[Message], tools: &[Tool]) -> Res
     let provider = find(id)?;
     let model = provider.model.trim().to_string();
     if model.is_empty() {
-        return Err(format!("choose a model for {} in Settings first", provider.name));
+        return Err(format!("choose a model for {} in Preferences first", provider.name));
     }
     let anthropic = provider.id == "opencode-zen" && models(&provider.id).ok().is_some_and(|all| all.iter().any(|m| m.id == model && m.endpoint == "messages"));
     let endpoint = endpoint_for(&provider, &model, anthropic);

@@ -19,7 +19,7 @@ pub const KNOWN: [Known; 7] = [
     Known { id: "grok-build", label: "Grok Build", programs: &["grok"], hint: "Install xAI's Grok Build so its grok command is on your PATH, then reopen this menu." },
     Known { id: "cursor", label: "Cursor", programs: &["cursor", "cursor-agent"], hint: "Install Cursor from cursor.com and its cursor or cursor-agent command, then reopen this menu." },
     Known { id: "antigravity", label: "Antigravity", programs: &["antigravity"], hint: "Install Google Antigravity so its antigravity command is on your PATH, then reopen this menu." },
-    Known { id: "ollama", label: "Ollama", programs: &["ollama"], hint: "Install Ollama from ollama.com, or set the Ollama provider's address in Settings to a server that runs it." },
+    Known { id: "ollama", label: "Ollama", programs: &["ollama"], hint: "Install Ollama from ollama.com, or set the Ollama provider's address in Preferences to a server that runs it." },
 ];
 
 #[derive(Debug, Clone, Serialize)]

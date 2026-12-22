@@ -5,6 +5,9 @@ import { initNotices } from "./about";
 import { emit, emitSoon, initExtensions, type Op } from "./extensions";
 import { ERR, HostError, type ExtensionRecord } from "./formext/host-bridge";
 import { bootScale } from "./ui-scale";
+import { mountHome } from "./home";
+import { mountPrefsWindow } from "./prefs-window";
+import { mountSelectMenus } from "./select-menu";
 import { mountSettings } from "./settings";
 import { applyTheme } from "./family-themes";
 import { mountDesktopEntry } from "./desktop-entry";
@@ -146,6 +149,10 @@ setText(document.getElementById("about-version"), `version ${__APP_VERSION__}`);
 
 let filter = "all";
 let chosen = "";
+let fromStart = false;
+let libraryRead: Promise<void> = Promise.resolve();
+const home = mountHome({ topics: list.topics.filter((t) => list.apps.some((a) => a.topic === t)), act: (to) => goHome(to), openRecent: (r) => void openRecent(r.app, r.folder, r.name) });
+const onStart = (): boolean => home?.page() === "start";
 
 function field(name: string): Element | null {
   return detail.querySelector(`[data-f="${name}"]`);
@@ -570,6 +577,7 @@ discardButton.addEventListener("click", async () => {
     if (app === OWN) {
       editing = false;
       closeReader();
+      home?.forget(OWN, folder);
       setText(status, `Your skill ${folder} was deleted.`);
       await loadOwn();
       choose(OWN);
@@ -696,6 +704,7 @@ function openSkill(app: string, folder: string): void {
   if (!skill || !found) return;
   setText(readerName, skill.name);
   setText(readerFrom, app === OWN ? "Your own skill · kept in formskills' folder" : `${list.apps.find((a) => a.id === app)?.name ?? app} · ${shortText(found)}${skill.scripts ? ` · holds ${plural(skill.scripts, "script")}` : ""}`);
+  home?.opened({ app, folder, name: skill.name, from: appName(app), text: skill.description.slice(0, 200) });
   showFiles(skill);
   if (!detail.hidden) detail.hidden = true;
   if (reader.hidden) reader.hidden = false;
@@ -771,19 +780,24 @@ function showLibrary(lib: Library): void {
   setText(status, `${mode} · ${plural(total, "skill")} from ${withSkills} of ${lib.apps.length} apps · ${lib.catalogue}`);
   status.title = status.textContent ?? "";
   lastLibrary = lib;
+  home?.counts({ browse: total, ...Object.fromEntries(list.topics.map((t) => [`topic:${t}`, list.apps.filter((a) => a.topic === t).reduce((n, a) => n + (library.get(a.id)?.skills.length ?? 0), 0)])) });
+  if (home) void readInstalled();
   emit("document.changed", { reason: "library" });
 }
 
 async function load(cmd: "library" | "refresh"): Promise<void> {
   if (!invoke) return;
   refreshButton.disabled = true;
+  home?.busy(true);
   setText(status, cmd === "refresh" ? "Checking every app's latest release again." : "Reading the family catalogue and each app's latest released skills.");
   try {
     showLibrary((await invoke(cmd)) as Library);
   } catch (e) {
     setText(status, `Could not read the skills: ${String(e)}`);
+    if (home) void readInstalled();
   } finally {
     refreshButton.disabled = false;
+    home?.busy(false);
   }
 }
 
@@ -796,6 +810,7 @@ function choose(id: string): void {
     hit.setAttribute("aria-pressed", String(a.id === id));
   }
   ownCard.setAttribute("aria-pressed", String(id === OWN));
+  markHome();
   if (reading && reading.app !== id) closeReader();
   if (id === OWN) {
     if (reading) return;
@@ -881,6 +896,7 @@ async function loadOwn(): Promise<void> {
     ownSkills = (await invoke("own_list")) as Skill[];
     library.set(OWN, { id: OWN, source: { kind: "missing", reason: "your own skills" }, skills: ownSkills, releases: [], pin: null });
     setText(ownCount, ownSkills.length ? `${plural(ownSkills.length, "skill")} of yours` : "None yet");
+    home?.counts({ yours: ownSkills.length });
     if (chosen === OWN && !reading) showOwn();
     emitSoon("document.changed", () => ({ reason: "own" }));
   } catch {
@@ -918,6 +934,8 @@ async function openOwn(folder: string, staged = false): Promise<void> {
   await loadOwn();
   if (!editsMap.has(editKey(OWN, folder))) await loadEdits();
   if (!reading || reading.app !== OWN || reading.folder !== folder) return;
+  const own = ownSkills.find((s) => s.folder === folder);
+  if (own) home?.opened({ app: OWN, folder, name: own.name, from: appName(OWN), text: own.description.slice(0, 200) });
   await enterEdit();
 }
 
@@ -998,6 +1016,7 @@ updateApp.addEventListener("click", async () => {
 });
 ownCard.addEventListener("click", () => {
   if (overlay) setOverlay("");
+  toBrowse();
   choose(OWN);
   void loadOwn();
 });
@@ -1012,8 +1031,7 @@ const guideOpen = document.getElementById("guide-open") as HTMLButtonElement;
 const trust = document.getElementById("trust") as HTMLElement;
 const trustOpen = document.getElementById("trust-open") as HTMLButtonElement;
 const about = document.getElementById("about") as HTMLElement | null;
-const settingsPane = document.getElementById("settings") as HTMLElement | null;
-type Overlay = "" | "results" | "guide" | "trust" | "about" | "settings" | "install" | "installed" | "extensions" | "panel" | "assistant";
+type Overlay = "" | "results" | "guide" | "trust" | "about" | "install" | "installed" | "extensions" | "panel" | "assistant";
 const assistantPane = document.getElementById("assistant") as HTMLElement | null;
 const extensionsPane = document.getElementById("extensions") as HTMLElement | null;
 const extensionPanels = document.getElementById("ext-panels") as HTMLElement | null;
@@ -1029,7 +1047,65 @@ function inFilter(appId: string): boolean {
   return appId === filter;
 }
 
+const ROWS: Partial<Record<Overlay, string>> = { installed: "installed", trust: "trust", guide: "guide" };
+
+function markHome(): void {
+  home?.mark(onStart() ? "start" : (ROWS[overlay] ?? (!overlay && chosen === OWN ? OWN : filter.startsWith("topic:") ? filter : "browse")));
+}
+
+function toBrowse(): void {
+  fromStart = false;
+  home?.go("browse");
+  markHome();
+}
+
+function goHome(to: string): void {
+  if (to === "refresh") return click("refresh");
+  if (to === "prefs") return prefs?.toggle();
+  if (to === "local") return say(`Your copies, your own skills and your settings stay on this ${OS === "android" ? "device" : "computer"}. FormSkills goes online to read the apps' releases, and to reach the assistant's provider when you use one.`);
+  if (to === "installed" || to === "trust" || to === "guide") {
+    if (overlay !== to || onStart()) setOverlay(to);
+    if (to === "installed") void showInstalled();
+    return;
+  }
+  if (to === "start") {
+    home?.go("start");
+    return markHome();
+  }
+  if (to === OWN || to === "write") {
+    click("own-card");
+    if (to === "write" && !detailOwn.hidden) ownName.focus();
+    return;
+  }
+  toBrowse();
+  if (to === "search") return searchBox.focus();
+  if (overlay) setOverlay("");
+  if (chosen === OWN) choose("");
+  apply(to === "browse" ? "all" : to);
+}
+
+async function openRecent(app: string, folder: string, name: string): Promise<void> {
+  await libraryRead;
+  if (app === OWN ? !ownSkills.some((s) => s.folder === folder) : !library.get(app)?.skills.some((s) => s.folder === folder)) {
+    say(`${name} is not among the skills FormSkills could read just now. Refresh, or look for it under All skills.`);
+    return;
+  }
+  if (overlay) setOverlay("");
+  toBrowse();
+  if (app === OWN) return openOwn(folder);
+  choose(app);
+  cards.find((c) => c.app.id === app)?.node.scrollIntoView({ block: "nearest" });
+  openSkill(app, folder);
+}
+
 function setOverlay(next: Overlay): void {
+  if (next) {
+    fromStart = onStart();
+    home?.go("browse");
+  } else if (fromStart) {
+    fromStart = false;
+    home?.go("start");
+  }
   if (next && reading && next !== "extensions" && next !== "panel") closeReader();
   overlay = next;
   if (reading) {
@@ -1041,7 +1117,6 @@ function setOverlay(next: Overlay): void {
   show(guide, next === "guide");
   show(trust, next === "trust");
   if (about) show(about, next === "about");
-  if (settingsPane) show(settingsPane, next === "settings");
   if (assistantPane) show(assistantPane, next === "assistant");
   show(installPane, next === "install");
   show(installedPane, next === "installed");
@@ -1058,6 +1133,7 @@ function setOverlay(next: Overlay): void {
   } else if (!reading) {
     choose(chosen);
   }
+  markHome();
 }
 
 function renderHits(): void {
@@ -1154,9 +1230,9 @@ searchBox.addEventListener("keydown", (e) => {
   clearSearch();
   searchBox.focus();
 });
-guideOpen.addEventListener("click", () => setOverlay(overlay === "guide" ? (hits ? "results" : "") : "guide"));
+guideOpen.addEventListener("click", () => setOverlay(overlay === "guide" && !onStart() ? (hits ? "results" : "") : "guide"));
 (document.getElementById("guide-close") as HTMLButtonElement).addEventListener("click", () => setOverlay(hits && searchBox.value.trim().length >= 2 ? "results" : ""));
-trustOpen.addEventListener("click", () => setOverlay(overlay === "trust" ? (hits ? "results" : "") : "trust"));
+trustOpen.addEventListener("click", () => setOverlay(overlay === "trust" && !onStart() ? (hits ? "results" : "") : "trust"));
 
 type Outcome = { folder: string; where: string; path: string | null; error: string | null };
 type Origin = { kind: string; app: string; version: string };
@@ -1231,6 +1307,7 @@ async function runInstall(force: boolean): Promise<void> {
     installResult.replaceChildren(...items);
     const ok = rows.filter((r) => !r.error).length;
     setText(status, `${ok ? `${ok} of ${rows.length} installed` : "Nothing was installed"}${rows.length > ok ? `; ${rows.length - ok} left as they were` : ""}. Agents read new skills the next time they start.`);
+    if (home) void readInstalled();
   } catch (e) {
     installResult.replaceChildren(el("li", "install-row is-fault", `Could not install: ${String(e)}`));
   } finally {
@@ -1245,6 +1322,31 @@ function originText(o: Origin): string {
   return `${o.app} checkout`;
 }
 
+function installedState(r: Installed): string {
+  return r.state === "missing" ? "No longer in the folder" : r.state === "modified" ? `Changed there: ${r.changed.join(", ")}` : r.update ? `Newer release ${r.update}` : "As installed";
+}
+
+function tellInstalled(rows: Installed[]): void {
+  if (!home) return;
+  home.counts({ installed: rows.length });
+  const byFolder = new Map<string, Installed[]>();
+  for (const r of rows) byFolder.set(r.folder, [...(byFolder.get(r.folder) ?? []), r]);
+  const cards = [...byFolder].map(([folder, all]) => {
+    const odd = all.find((r) => r.state !== "ok" || r.update);
+    return { folder, at: Math.max(...all.map((r) => r.installed)), where: [...new Set(all.map((r) => r.where))].join(", "), state: installedState(odd ?? all[0]), note: !!odd };
+  });
+  home.installed(cards.sort((a, b) => b.at - a.at));
+}
+
+async function readInstalled(): Promise<void> {
+  if (!invoke) return;
+  try {
+    tellInstalled((await invoke("installed")) as Installed[]);
+  } catch (e) {
+    home?.installed([], String(e));
+  }
+}
+
 async function showInstalled(): Promise<void> {
   if (!invoke) {
     installedList.replaceChildren(el("li", "own-empty", "Open the formskills app to see what it installed."));
@@ -1252,6 +1354,7 @@ async function showInstalled(): Promise<void> {
   }
   try {
     const rows = (await invoke("installed")) as Installed[];
+    tellInstalled(rows);
     const items = rows.map((r) => {
       const li = el("li", "installed-row");
       const head = el("span", "installed-head");
@@ -1260,7 +1363,7 @@ async function showInstalled(): Promise<void> {
       const where = el("span", "installed-where", `${r.where} · ${originText(r.origin)}`);
       where.title = r.path;
       head.append(name, where);
-      const state = r.state === "missing" ? "No longer in the folder" : r.state === "modified" ? `Changed there: ${r.changed.join(", ")}` : r.update ? `Newer release ${r.update}` : "As installed";
+      const state = installedState(r);
       const info = el("span", "installed-info", state);
       info.title = state;
       info.classList.toggle("is-note", r.state !== "ok" || !!r.update);
@@ -1336,7 +1439,7 @@ installApp.addEventListener("click", () => {
   } else choose(back.app);
 });
 installedOpen.addEventListener("click", () => {
-  if (overlay === "installed") setOverlay(hits ? "results" : "");
+  if (overlay === "installed" && !onStart()) setOverlay(hits ? "results" : "");
   else {
     setOverlay("installed");
     void showInstalled();
@@ -1351,8 +1454,11 @@ const paneBack = (): void => setOverlay(hits && searchBox.value.trim().length >=
 const say = (text: string): void => {
   setText(status, text);
   status.title = text;
+  prefs?.say(text);
 };
-mountSettings({ open: () => setOverlay("settings"), close: paneBack, say, invoke: tauriInvoke });
+const prefs = mountPrefsWindow();
+mountSelectMenus();
+mountSettings({ toggle: () => prefs?.toggle(), say, invoke: tauriInvoke });
 mountDesktopEntry(tauriInvoke, (text) => setText(status, text));
 const chromeReady = mountMenubar(tauriInvoke, "FormSkills");
 const editing_ = (kind: "cut" | "copy" | "paste" | "selectAll") => async (): Promise<void> => {
@@ -1371,7 +1477,7 @@ const editing_ = (kind: "cut" | "copy" | "paste" | "selectAll") => async (): Pro
 };
 const win = currentWindow();
 register([
-  { id: "refresh", label: "Refresh Every App", menu: "File", group: "library", shortcut: { key: "r" }, description: "read every app's latest released skills again", enabled: () => clickable("refresh"), run: () => click("refresh") },
+  { id: "refresh", label: "Refresh Every App", menu: "File", group: "library", shortcut: { key: "r" }, description: "read every app's latest released skills again", enabled: () => !refreshButton.disabled, run: () => click("refresh") },
   { id: "own-new", label: "New Skill of Your Own", menu: "File", group: "library", shortcut: { key: "n" }, description: "open Your skills to write one from the template", run: () => click("own-card") },
   { id: "download-skill", label: "Download Skill", menu: "File", group: "save", shortcut: { key: "d" }, description: "save the open skill as a zip", enabled: () => clickable("download-skill"), run: () => click("download-skill") },
   { id: "download-app", label: "Download All of This App", menu: "File", group: "save", description: "save every skill of the chosen app as one zip", enabled: () => clickable("download-app"), run: () => click("download-app") },
@@ -1381,7 +1487,15 @@ register([
   { id: "copy", label: "Copy", menu: "Edit", group: "clip", native: "copy", assistant: false, shortcut: { key: "c", page: true }, run: editing_("copy") },
   { id: "paste", label: "Paste", menu: "Edit", group: "clip", native: "paste", assistant: false, shortcut: { key: "v", page: true }, run: editing_("paste") },
   { id: "select-all", label: "Select All", menu: "Edit", group: "clip", native: "select-all", assistant: false, shortcut: { key: "a", page: true }, run: editing_("selectAll") },
-  { id: "find", label: "Search Skills", menu: "Edit", group: "find", shortcut: { key: "f" }, description: "put the cursor in the search box", run: () => searchBox.focus() },
+  { id: "find", label: "Search Skills", menu: "Edit", group: "find", shortcut: { key: "f" }, description: "put the cursor in the search box", run: () => {
+    toBrowse();
+    searchBox.focus();
+  } },
+  ...(home ? [
+    { id: "start", label: "Start", menu: "View" as const, group: "pages", description: "show the start page", run: () => goHome("start") },
+    { id: "browse", label: "All Skills", menu: "View" as const, group: "pages", description: "show every app's skills", run: () => goHome("browse") },
+    { id: "side-panel", label: "Show or Hide Side Panel", menu: "View" as const, group: "pages", assistant: false, enabled: () => clickable("home-hide") || clickable("home-show"), run: () => home.togglePanel() },
+  ] : []),
   { id: "installed", label: "Installed", menu: "Skills", group: "installs", description: "list what FormSkills installed into each agent", run: () => click("installed-open") },
   { id: "install-skill", label: "Install This Skill...", menu: "Skills", group: "installs", description: "open the install choices for the open skill", enabled: () => clickable("install-skill"), run: () => click("install-skill") },
   { id: "install-app", label: "Install All of This App...", menu: "Skills", group: "installs", description: "open the install choices for every skill of the chosen app", enabled: () => clickable("install-app"), run: () => click("install-app") },
@@ -1400,12 +1514,12 @@ register([
   { id: "about", label: "About and Licences", menu: "Help", group: "about", run: () => setOverlay("about") },
 ]);
 watchShortcuts();
-const assistant = mountAssistant({ invoke, say, open: () => setOverlay("assistant"), close: paneBack, settings: () => setOverlay("settings") });
+const assistant = mountAssistant({ invoke, say, open: () => setOverlay("assistant"), close: paneBack, settings: () => prefs?.open("providers") });
 mountAgents({
   invoke,
   say,
   folder: () => ((document.querySelector('input[name="scope"]:checked') as HTMLInputElement | null)?.value === "project" ? installPath.value.trim() : ""),
-  providers: () => setOverlay("settings"),
+  providers: () => prefs?.open("providers"),
   ollama: assistant.useOllama,
 });
 if (OS === "android") {
@@ -1413,6 +1527,8 @@ if (OS === "android") {
   document.documentElement.dataset.form = form;
   const cursor = document.querySelector<HTMLInputElement>('input[name="agent"][value="cursor"]')?.closest("label");
   if (cursor) cursor.hidden = true;
+  const cursorChip = document.querySelector<HTMLElement>('#home-agents [data-agent="cursor"]');
+  if (cursorChip) cursorChip.hidden = true;
   const hint = document.getElementById("install-hint");
   if (hint) setText(hint, "On Android, agents live in Termux: FormSkills writes skills into Termux's home through Termux's command service. A project folder is a folder inside Termux's home, such as ~/my-project.");
   register([
@@ -1441,8 +1557,10 @@ function apply(next: string): void {
   if (overlay === "results") renderHits();
   else if (filter !== "all" && !topic) {
     if (overlay) setOverlay("");
+    toBrowse();
     choose(filter);
   } else if (chosen && chosen !== OWN && !list.apps.some((a) => a.id === chosen)) choose("");
+  markHome();
 }
 
 for (const c of chips) c.addEventListener("click", () => apply(c.dataset.filter ?? "all"));
@@ -1454,6 +1572,7 @@ chipsBox.addEventListener("wheel", (e) => {
 for (const { app, node } of cards) {
   node.firstElementChild?.addEventListener("click", () => {
     if (overlay) setOverlay("");
+    toBrowse();
     choose(app.id);
   });
 }
@@ -1461,8 +1580,7 @@ apply("all");
 
 if (invoke) {
   refreshButton.addEventListener("click", () => void load("refresh"));
-  void load("library");
-  void loadOwn();
+  libraryRead = Promise.all([load("library"), loadOwn()]).then(() => undefined);
 } else {
   setText(status, "Preview in a browser: open the formskills app to read the released skills.");
 }
@@ -1510,7 +1628,7 @@ function paneShown(): string {
 
 function viewSnapshot() {
   const now = selection();
-  return { what: "view", app: "formskills", version: __APP_VERSION__, chosen: now.chosen, pane: paneShown(), reading: now.reading, filter, search: searchBox.value.trim() };
+  return { what: "view", app: "formskills", version: __APP_VERSION__, chosen: now.chosen, pane: onStart() ? "start" : paneShown(), reading: now.reading, filter, search: searchBox.value.trim() };
 }
 
 function librarySnapshot() {
@@ -1602,6 +1720,7 @@ async function runAppCommand(command: string, raw: unknown, step: Step): Promise
       const app = str("app");
       if (app !== OWN && !list.apps.some((x) => x.id === app)) throw new HostError(ERR.REFUSED, `no Form app ships skills under ${app}`);
       if (overlay) setOverlay("");
+      toBrowse();
       choose(app);
       if (app === OWN) await loadOwn();
       return viewSnapshot();
@@ -1611,6 +1730,7 @@ async function runAppCommand(command: string, raw: unknown, step: Step): Promise
       const skill = str("skill");
       if (!library.get(app)?.skills.some((s) => s.folder === skill)) throw new HostError(ERR.REFUSED, `${appName(app)} has no skill ${skill}`);
       if (overlay) setOverlay("");
+      toBrowse();
       if (app === OWN) await openOwn(skill);
       else {
         choose(app);
@@ -1623,6 +1743,7 @@ async function runAppCommand(command: string, raw: unknown, step: Step): Promise
       if (!reading) throw new HostError(ERR.REFUSED, "no skill is open");
       const files = editing ? editsMap.get(editKey(reading.app, reading.folder))?.files : currentSkill()?.files;
       if (!files?.some((f) => f.path === path)) throw new HostError(ERR.REFUSED, `${reading.folder} has no file ${path}`);
+      toBrowse();
       await (editing ? openEditFile(path) : openFile(path));
       return viewSnapshot();
     }
@@ -1630,12 +1751,14 @@ async function runAppCommand(command: string, raw: unknown, step: Step): Promise
       const next = str("filter");
       const ok = next === "all" || (next.startsWith("topic:") && list.topics.includes(next.slice(6))) || list.apps.some((x) => x.id === next);
       if (!ok) throw new HostError(ERR.INVALID, `${next} is not all, topic:<Topic> or an app id`);
+      toBrowse();
       apply(next);
       return viewSnapshot();
     }
     case "search": {
       const query = str("query");
       if (query.trim().length < 2) throw new HostError(ERR.INVALID, "search needs two characters or more");
+      toBrowse();
       searchBox.value = query;
       await runSearch();
       return hits ?? [];

@@ -3,7 +3,7 @@ import { OS, register } from "./commands";
 import type { Invoke } from "./engine-bridge";
 import { UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS, clampScale, readScale, scaleChord, setScale, syncScale, zoomIn, zoomOut, zoomReset } from "./ui-scale";
 
-type Hooks = { open: () => void; close: () => void; say: (text: string) => void; invoke?: Invoke };
+type Hooks = { toggle: () => void; say: (text: string) => void; invoke?: Invoke };
 
 function find<T extends HTMLElement>(id: string): T | null {
   return document.getElementById(id) as T | null;
@@ -52,7 +52,7 @@ function mountView(hooks: Hooks): void {
     { id: "zoom-in", label: "Zoom In", menu: "View", group: "zoom", shortcut: { key: "=", page: true }, run: step(zoomIn) },
     { id: "zoom-out", label: "Zoom Out", menu: "View", group: "zoom", shortcut: { key: "-", page: true }, run: step(zoomOut) },
     { id: "zoom-reset", label: "Actual Size", menu: "View", group: "zoom", shortcut: { key: "0", page: true }, run: step(zoomReset) },
-    { id: "settings-open", label: "Settings", menu: "View", group: "settings", shortcut: { key: "," }, run: hooks.open },
+    { id: "settings-open", label: "Preferences...", menu: "View", group: "settings", shortcut: { key: "," }, run: hooks.toggle },
   ]);
 }
 
@@ -118,5 +118,5 @@ export function mountSettings(hooks: Hooks): void {
   mountTitlebar(hooks);
   mountTheme(hooks.say);
   mountScale(hooks.say);
-  find<HTMLButtonElement>("settings-close")?.addEventListener("click", hooks.close);
+  find<HTMLButtonElement>("prefs-open")?.addEventListener("click", hooks.toggle);
 }

@@ -2,8 +2,40 @@
 
 Living log for formskills' window. Source files stay comment-free; what they would have said lives here.
 
-Current build version: v0.16.0
-Last updated: 2026-12-17 · after v0.16.0 Vite 8.3.8 for GHSA-p4f5-76q4-ffq7, no version change; 2026-12-15 · v0.16.0 one command list, the titlebar and the macOS menu; the Agents menu; providers and the assistant; the Android bridge and layouts; 2026-12-11 · v0.15.1 version bump only (the demos' changes are in their own logs); v0.15.0 Grok Build on the Install page; the interface size, Settings and the View menu; 26 themes, FORM-DARK and the accent; the applications menu notice and switch; About names the version; 2026-11-30 · v0.14.0 the Extensions and Help menus take a cap and the more-below hint; 2026-11-20 · v0.13.0 version bump only; Antigravity named where the window lists the agent programs; FormVis's token names and values, own names as aliases; 2026-11-19 · the footer names the list's repository with no commit and no version (the entries are in the core log); 2026-11-11 · v0.10.4 version bump only; 2026-11-10 · skill lists notice a changed name or description; the extension check command for your own skills; FORM_FAMILY_DIR without a trailing slash; the reader's front matter quotes and comments; the dev engine bridge refuses foreign pages; v0.10.2 version bump only; 2026-10-25 · the Install and Installed pages; Your skills, the Release row, Trust; search, topics, the format page and Check; editing your own copy; the reader and downloads; where each app's skills come from; chips, cards and the detail pane
+Current build version: v0.17.0
+Last updated: 2026-12-21 · v0.17.0 a start page and a side panel; Preferences in two panels, menus from the keyboard, themed lists; 2026-12-17 · after v0.16.0 Vite 8.3.8 for GHSA-p4f5-76q4-ffq7, no version change; 2026-12-15 · v0.16.0 one command list, the titlebar and the macOS menu; the Agents menu; providers and the assistant; the Android bridge and layouts; 2026-12-11 · v0.15.1 version bump only (the demos' changes are in their own logs); v0.15.0 Grok Build on the Install page; the interface size, Settings and the View menu; 26 themes, FORM-DARK and the accent; the applications menu notice and switch; About names the version; 2026-11-30 · v0.14.0 the Extensions and Help menus take a cap and the more-below hint; 2026-11-20 · v0.13.0 version bump only; Antigravity named where the window lists the agent programs; FormVis's token names and values, own names as aliases; 2026-11-19 · the footer names the list's repository with no commit and no version (the entries are in the core log); 2026-11-11 · v0.10.4 version bump only; 2026-11-10 · skill lists notice a changed name or description; the extension check command for your own skills; FORM_FAMILY_DIR without a trailing slash; the reader's front matter quotes and comments; the dev engine bridge refuses foreign pages; v0.10.2 version bump only; 2026-10-25 · the Install and Installed pages; Your skills, the Release row, Trust; search, topics, the format page and Check; editing your own copy; the reader and downloads; where each app's skills come from; chips, cards and the detail pane
+
+## v0.17.0 · Preferences and the family's menus {#v0-17-0}
+
+### home.ts, styles/home.css · a start page, and a side panel beside every page
+- refers-to: frontend/src/home.ts · frontend/src/styles/home.css · frontend/index.html :: #home · frontend/src/main.ts :: goHome, toBrowse, markHome, setOverlay, openRecent, tellInstalled
+- kind: decision
+- logged: v0.17.0 · 2026-12-21
+
+The owner wants every Form app but four to open on a home page arranged like FormDeck's, so FormSkills has one. The side panel stands beside both pages and is not part of Start, because its rows (Your skills, Installed, the groups, Trust, Skill format) are pages of the library. All skills is the window as it was: the search, the chips and the two columns are the same nodes with the same ids.
+
+- Nothing was rebuilt around `main.ts`: `home` is null when the page has no `#home`, which is the case in the three demos' own pages, and every call to it is optional.
+- Opening Trust, Skill format, About, Installed or the Assistant from Start goes back to Start when it is closed (`fromStart`). Any other step (a card, a chip, a search) stays in the library.
+- The status line, Undo and the list's source moved from two rows of the library to one foot under both pages, so a message is seen on Start too. Refresh moved into the header row.
+- The panel has no agent row: FormSkills has an Agents menu, not an agents page.
+- The panel needs 946 px of window, not the family's 720. The library's columns stack under 760 px of window, so the panel only shows where the library keeps that much; its grid column gives way down to 180 px first. Under that it is a scrolling row of the same buttons at the top.
+- Width, hidden and the last 12 opened skills are in local storage (`formskills.homeNav`, `formskills.homeNavHidden`, `formskills.recentSkills`), beside the theme and the Preferences rail, and are read before the first paint. A recent skill keeps its name and 200 characters of its description, so its card is whole in the first frame. Recently opened is not shown while it is empty; that too is known before the first paint.
+- Installed arrives late, so its row has a fixed height and an empty card until then. A skill in several agents is one card.
+- The three demo cards on Start are copies of the ones in the library's empty pane, made once at start.
+
+### prefs-window.ts, styles/prefs.css · two panels and a wire
+- refers-to: frontend/src/prefs-window.ts · frontend/src/styles/prefs.css · frontend/index.html :: #prefs-open · frontend/src/settings.ts
+- kind: decision
+- logged: v0.17.0 · 2026-12-21
+
+Settings became the family's Preferences window: a floating rail of section tabs, a panel with every section on one page, and a wire from the chosen tab to the panel. It opens from the gear at the right end of the header (FormDeck's gear), View > Preferences or `Ctrl+,`, which also closes it. The sections are the ones that were there, moved, so their ids and handlers are unchanged. The Window section shows only on Linux, the one system with something in it. The rail folds with its arrow and is always icons on a narrow window.
+
+### menubar.ts, popmenu.ts, select-menu.ts · keyboard and themed lists
+- refers-to: frontend/src/menubar.ts :: buildMenus · frontend/src/popmenu.ts · frontend/src/select-menu.ts
+- kind: decision
+- logged: v0.17.0 · 2026-12-21
+
+Alt or F10 reaches the menu bar, Alt and a first letter opens a menu, Home, End and first letters move in it, Tab closes it. A menu that would leave the window on the right moves left. Drop-down lists draw the same menu, with a search box from 16 choices up, because the system's popup ignores the theme on Linux and Windows; the `select` stays the control and still sends `input` and `change`. Android keeps the system's list.
 
 ## after v0.16.0 · Vite 8.3.8, no version change {#after-v0-16-0}
 

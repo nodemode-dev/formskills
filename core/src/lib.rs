@@ -8,6 +8,7 @@ pub mod extensions;
 pub mod fetch;
 pub mod formportal_paths;
 pub mod install;
+pub mod keys;
 pub mod library;
 pub mod own;
 pub mod pack;
