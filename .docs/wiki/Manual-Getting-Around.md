@@ -15,15 +15,18 @@ Installing FormSkills and finding your way around its window. Part of the [[User
 | Part | What is there |
 | --- | --- |
 | Menu bar | File, Edit, View, Skills, Agents, Extensions, Window and Help. On Windows and Linux it sits in FormSkills' own title bar with minimise, maximise and close (double-click the bar to maximise, drag any edge to resize); on macOS the menus are in the menu bar at the top of the screen |
+| Side panel | Start, All skills (with how many there are), Your skills, Installed, the groups (Media, Design, Documents, Family), Trust, Skill format, Local only (where your files stay) and Preferences. Drag its edge to make it 180 to 420 pixels wide, or use the arrow keys on the edge; double-click it for the usual width. The arrow on the edge hides the panel and brings it back; FormSkills remembers both. In a narrow window the panel is a row of buttons at the top |
+| Start | the first page: Browse the skills, Write your own and Search skills; the skills you opened last; what is installed, with See all; and the three demos. Refresh and Preferences are at the top right |
+| All skills | the library: the search field, chips, cards and detail pane below |
 | Search | the search field finds skills holding every word you type, best first; Clear search empties it |
 | Chips | All skills and one chip per app; a chip shows only that app's card |
 | Cards | one card per app that ships skills, with its skill count and where its skills came from: a release (signed and checked), a kept copy (with the reason the latest could not be read), dev mode, or missing |
 | Detail pane | the app or skill you chose: its skills, Download all, Install all, Update this app, and for a skill its files, the formatted SKILL.md, Edit a copy, Download skill, Install |
-| Status line | what just happened, such as where a download was saved |
+| Status line | at the foot of every page: what just happened, such as where a download was saved |
 
 ## Preferences
 
-The gear in the header, or View > Preferences (`Ctrl+,`). The tabs at the left jump to each group; the arrow under them folds them to icons.
+The gear at the top right, the last row of the side panel, or View > Preferences (`Ctrl+,`). The tabs at the left jump to each group; the arrow under them folds them to icons.
 
 | Group | What it sets |
 | --- | --- |

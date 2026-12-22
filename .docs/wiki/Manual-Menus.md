@@ -18,7 +18,7 @@ Undo Extension Step (the last change an extension made, while its result is unch
 
 ## View
 
-Preferences (`Ctrl+,`), Zoom In (`Ctrl+=`), Zoom Out (`Ctrl+-`), Actual Size (`Ctrl+0`).
+Zoom In (`Ctrl+=`), Zoom Out (`Ctrl+-`), Actual Size (`Ctrl+0`), Preferences (`Ctrl+,`), Start, All Skills, Show or Hide Side Panel.
 
 ## Skills
 
@@ -42,7 +42,7 @@ One item per command an extension adds (`Name: Title`), then Extensions Panel, R
 
 ## Window
 
-Assistant (when it is turned on in Settings); on the desktop Minimise, Maximise or Restore (Zoom on macOS) and Close Window (`Ctrl+W`).
+Assistant (when it is turned on in Preferences); on the desktop Minimise, Maximise or Restore (Zoom on macOS) and Close Window (`Ctrl+W`).
 
 ## Help
 
