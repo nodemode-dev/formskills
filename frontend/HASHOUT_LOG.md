@@ -18,7 +18,7 @@ The window is a web page, so a right-click opened the browser's own menu (Back, 
 - The module also keeps it on a terminal (FormSkills has none): xterm moves its text box under the pointer, so the menu there is Cut, Copy, Paste.
 - Android is skipped: a long press selects text there and no browser menu exists.
 - The call is in `demos.ts`, not `main.ts`, because the browser demos are built from `main.ts` too and right-click on a web page belongs to its visitor. `demos.ts` is loaded only by the app's own page.
-- The demo frame and the extension frames have no `allow-same-origin`, so the window cannot reach into them and the browser's menu still opens inside them. The sandbox stays as it is.
+- The demo frame and the extension frames have no `allow-same-origin`, so this page cannot reach into them. The shell covers them (`src-tauri/src/browser_menu.rs`). The sandbox stays as it is.
 - The splash loads no module, so it has a one-line listener of its own.
 
 ## v0.17.0 · Preferences and the family's menus {#v0-17-0}

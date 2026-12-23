@@ -1,3 +1,4 @@
+mod browser_menu;
 mod chrome;
 #[cfg(target_os = "linux")]
 mod desktop_entry;
@@ -245,6 +246,7 @@ pub fn run() -> ExitCode {
             ui_scale::apply(webview);
         }
     });
+    let builder = builder.plugin(tauri::plugin::Builder::<_, ()>::new("browser-menu").js_init_script_on_all_frames(browser_menu::FRAMES).build());
     match builder.manage(Shown::default()).setup(|app| {
         let handle = app.handle().clone();
         #[cfg(target_os = "linux")]
