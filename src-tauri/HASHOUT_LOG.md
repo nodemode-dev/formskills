@@ -2,8 +2,17 @@
 
 Living log for formskills' desktop shell. Source files stay comment-free; what they would have said lives here.
 
-Current build version: v0.17.0
-Last updated: 2026-12-21 · v0.17.0 version bump only; 2026-12-15 · v0.16.0 the titlebar, the macOS menu bar, agent start and the provider commands; 2026-12-11 · v0.15.1 version bump only; v0.15.0 FormPortal opens on Windows without cmd.exe; the AppImage's Wayland libraries; the interface size engine; the applications menu entry; the opener is waited for; 2026-11-30 · v0.14.0 version bump only; 2026-11-20 · v0.13.0 version bump only; v0.12.0 version bump only; 2026-11-19 · v0.11.0 version bump only; 2026-11-11 · the unused BACKGROUND colour removed; 2026-11-10 · install_remove for a project folder that is gone; 2026-11-03 · v0.7.5 the bundle names the publisher and the licence; 2026-10-25 · the install commands; one app at a time, pins, your own skills; search and the check commands; the edit commands; read_file and download; library and refresh; the shell
+Current build version: v0.17.1
+Last updated: 2026-12-23 · v0.17.1 no browser menu on right-click inside a demo or an extension's panel; 2026-12-21 · v0.17.0 version bump only; 2026-12-15 · v0.16.0 the titlebar, the macOS menu bar, agent start and the provider commands; 2026-12-11 · v0.15.1 version bump only; v0.15.0 FormPortal opens on Windows without cmd.exe; the AppImage's Wayland libraries; the interface size engine; the applications menu entry; the opener is waited for; 2026-11-30 · v0.14.0 version bump only; 2026-11-20 · v0.13.0 version bump only; v0.12.0 version bump only; 2026-11-19 · v0.11.0 version bump only; 2026-11-11 · the unused BACKGROUND colour removed; 2026-11-10 · install_remove for a project folder that is gone; 2026-11-03 · v0.7.5 the bundle names the publisher and the licence; 2026-10-25 · the install commands; one app at a time, pins, your own skills; search and the check commands; the edit commands; read_file and download; library and refresh; the shell
+
+## v0.17.1 · right-click inside frames {#v0-17-1}
+
+### browser_menu.rs, lib.rs · no browser menu inside a demo or an extension's panel
+- refers-to: src-tauri/src/browser_menu.rs :: FRAMES · src-tauri/src/lib.rs :: run
+- kind: fix
+- logged: v0.17.1 · 2026-12-23
+
+The demo frame and the extension frames are sandboxed without `allow-same-origin`, so `browser-menu.ts` in the window's page cannot reach into them. The shell runs the family's `FRAMES` script in every frame instead: the browser's menu opens only where text is typed. The windows come from `tauri.conf.json`, so there is no window builder to give the script to; a plugin named `browser-menu` with no commands carries it, and needs no capability. The script does nothing in the window's own page. No sandbox or content security policy changed, and nothing is written into the framed pages.
 
 ## v0.16.0 · the Android suite update {#v0-16-0}
 
