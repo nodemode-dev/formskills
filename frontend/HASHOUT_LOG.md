@@ -2,8 +2,24 @@
 
 Living log for formskills' window. Source files stay comment-free; what they would have said lives here.
 
-Current build version: v0.17.0
-Last updated: 2026-12-21 · v0.17.0 a start page and a side panel; Preferences in two panels, menus from the keyboard, themed lists; 2026-12-17 · after v0.16.0 Vite 8.3.8 for GHSA-p4f5-76q4-ffq7, no version change; 2026-12-15 · v0.16.0 one command list, the titlebar and the macOS menu; the Agents menu; providers and the assistant; the Android bridge and layouts; 2026-12-11 · v0.15.1 version bump only (the demos' changes are in their own logs); v0.15.0 Grok Build on the Install page; the interface size, Settings and the View menu; 26 themes, FORM-DARK and the accent; the applications menu notice and switch; About names the version; 2026-11-30 · v0.14.0 the Extensions and Help menus take a cap and the more-below hint; 2026-11-20 · v0.13.0 version bump only; Antigravity named where the window lists the agent programs; FormVis's token names and values, own names as aliases; 2026-11-19 · the footer names the list's repository with no commit and no version (the entries are in the core log); 2026-11-11 · v0.10.4 version bump only; 2026-11-10 · skill lists notice a changed name or description; the extension check command for your own skills; FORM_FAMILY_DIR without a trailing slash; the reader's front matter quotes and comments; the dev engine bridge refuses foreign pages; v0.10.2 version bump only; 2026-10-25 · the Install and Installed pages; Your skills, the Release row, Trust; search, topics, the format page and Check; editing your own copy; the reader and downloads; where each app's skills come from; chips, cards and the detail pane
+Current build version: v0.17.1
+Last updated: 2026-12-23 · v0.17.1 right-click no longer opens the browser's menu; 2026-12-21 · v0.17.0 a start page and a side panel; Preferences in two panels, menus from the keyboard, themed lists; 2026-12-17 · after v0.16.0 Vite 8.3.8 for GHSA-p4f5-76q4-ffq7, no version change; 2026-12-15 · v0.16.0 one command list, the titlebar and the macOS menu; the Agents menu; providers and the assistant; the Android bridge and layouts; 2026-12-11 · v0.15.1 version bump only (the demos' changes are in their own logs); v0.15.0 Grok Build on the Install page; the interface size, Settings and the View menu; 26 themes, FORM-DARK and the accent; the applications menu notice and switch; About names the version; 2026-11-30 · v0.14.0 the Extensions and Help menus take a cap and the more-below hint; 2026-11-20 · v0.13.0 version bump only; Antigravity named where the window lists the agent programs; FormVis's token names and values, own names as aliases; 2026-11-19 · the footer names the list's repository with no commit and no version (the entries are in the core log); 2026-11-11 · v0.10.4 version bump only; 2026-11-10 · skill lists notice a changed name or description; the extension check command for your own skills; FORM_FAMILY_DIR without a trailing slash; the reader's front matter quotes and comments; the dev engine bridge refuses foreign pages; v0.10.2 version bump only; 2026-10-25 · the Install and Installed pages; Your skills, the Release row, Trust; search, topics, the format page and Check; editing your own copy; the reader and downloads; where each app's skills come from; chips, cards and the detail pane
+
+## v0.17.1 · right-click {#v0-17-1}
+
+### browser-menu.ts, demos.ts, splash.html · no browser menu on right-click
+- refers-to: frontend/src/browser-menu.ts :: hideBrowserMenu, keepsBrowserMenu · frontend/src/demos.ts · frontend/public/splash.html
+- kind: fix
+- logged: v0.17.1 · 2026-12-23
+
+The window is a web page, so a right-click opened the browser's own menu (Back, Refresh, Save as, Print). The family's `browser-menu.ts`, copied as it is, hides it from one listener on `document`.
+
+- The menu stays only where text is typed, for Cut, Copy and Paste. The input types are listed because `closest("input")` alone would also keep it on sliders, checkboxes and colour swatches.
+- The module also keeps it on a terminal (FormSkills has none): xterm moves its text box under the pointer, so the menu there is Cut, Copy, Paste.
+- Android is skipped: a long press selects text there and no browser menu exists.
+- The call is in `demos.ts`, not `main.ts`, because the browser demos are built from `main.ts` too and right-click on a web page belongs to its visitor. `demos.ts` is loaded only by the app's own page.
+- The demo frame and the extension frames have no `allow-same-origin`, so the window cannot reach into them and the browser's menu still opens inside them. The sandbox stays as it is.
+- The splash loads no module, so it has a one-line listener of its own.
 
 ## v0.17.0 · Preferences and the family's menus {#v0-17-0}
 

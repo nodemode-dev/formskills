@@ -15,6 +15,7 @@
   </style>
 </head>
 <body><img src="formskills.png" width="72" height="72" alt="formskills"><p>Starting formskills</p><div class="bar" role="progressbar" aria-label="Starting formskills"><div class="fill"></div></div><script>
+document.addEventListener('contextmenu', (e) => e.preventDefault());
 window.formskillsSplashDone = function () {
   var fill = document.querySelector('.fill');
   fill.style.transform = getComputedStyle(fill).transform;

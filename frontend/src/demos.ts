@@ -1,4 +1,7 @@
+import { hideBrowserMenu } from "./browser-menu";
 import { register } from "./commands";
+
+hideBrowserMenu();
 
 export const DEMOS: Record<string, { title: string; page: string }> = {
   explore: { title: "Explore: read, search and check skills", page: "demo/index.html" },
