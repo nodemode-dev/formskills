@@ -2,7 +2,7 @@
 
 formskills is where the Form family's skills are found: every Form app's released skills, listed by app, to read, download and keep your own edited copies of.
 
-**Current version:** v0.17.0 · **Stack:** Rust (`formskills-core`, `formskills-cli`) · Tauri 2 shell · vanilla TypeScript and Vite window · Kotlin Android shell running the CLI · **Platforms:** macOS, Windows, Linux, Android (experimental) · **Team:** one owner (nodemode-ai)
+**Current version:** v0.17.1 · **Stack:** Rust (`formskills-core`, `formskills-cli`) · Tauri 2 shell · vanilla TypeScript and Vite window · Kotlin Android shell running the CLI · **Platforms:** macOS, Windows, Linux, Android (experimental) · **Team:** one owner (nodemode-ai)
 
 ## Status at a glance
 

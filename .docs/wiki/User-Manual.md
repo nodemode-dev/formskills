@@ -1,6 +1,6 @@
 # User Manual
 
-This is the manual for the person using FormSkills: finding every Form app's released skills in one place, reading them, downloading them, keeping your own edited copies and installing them into Claude Code, Codex, Cursor or Grok Build. It describes FormSkills v0.17.0 on macOS, Windows, Linux and Android. FormSkills runs on your own computer; it reads skills only from the signed family catalogue, so what you see is exactly what shipped.
+This is the manual for the person using FormSkills: finding every Form app's released skills in one place, reading them, downloading them, keeping your own edited copies and installing them into Claude Code, Codex, Cursor or Grok Build. It describes FormSkills v0.17.1 on macOS, Windows, Linux and Android. FormSkills runs on your own computer; it reads skills only from the signed family catalogue, so what you see is exactly what shipped.
 
 ## How to read these pages
 

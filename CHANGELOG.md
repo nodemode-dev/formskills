@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.17.1 · 2026-12-23
+
+### Fixed
+
+- Right-clicking the window no longer opens the browser's menu (Back, Refresh, Save as, Print). Text fields keep Cut, Copy and Paste. The same goes for a demo or an extension's panel inside the window.
+
 ## v0.17.0 · 2026-12-21
 
 ### Added
