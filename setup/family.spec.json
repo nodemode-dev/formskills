@@ -6,7 +6,7 @@
     "repository": "nodemode-dev/formcompiler",
     "registry_version": "0.34.1"
   },
-  "content_sha256": "157c6c83afcdd0ecb03a6530b18383e345a855b03d55de0ebbcbb29ff2e3fa6c",
+  "content_sha256": "9b1ea17f538a83880847cc5fe558454de2c84d50f5d4d344bbf6f53fb555906a",
   "apps": [
     {
       "id": "formai",
@@ -1552,7 +1552,7 @@
       "app": "formdeck",
       "repo": "formdeck",
       "repository": "nodemode-dev/formdeck",
-      "site": "formslide",
+      "site": "formdeck",
       "name": "FormDeck",
       "kind": "slides",
       "summary": "Presentations: build slides, present and export.",
