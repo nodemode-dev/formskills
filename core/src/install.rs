@@ -109,6 +109,7 @@ pub struct State {
     pub state: &'static str,
     pub changed: Vec<String>,
     pub update: Option<String>,
+    pub behind: Option<String>,
 }
 
 fn records_path() -> PathBuf {
@@ -192,7 +193,7 @@ fn state_of(record: &Record) -> State {
         changed.dedup();
         (if changed.is_empty() { "ok" } else { "modified" }, changed)
     };
-    State { record: record.clone(), path: path.display().to_string(), where_: record.target.describe(), state, changed, update: None }
+    State { record: record.clone(), path: path.display().to_string(), where_: record.target.describe(), state, changed, update: None, behind: None }
 }
 
 pub fn source(library: &[AppSkills], app: &str, folder: &str, copy: bool) -> Result<(PathBuf, Origin), String> {
@@ -350,9 +351,10 @@ pub fn list(library: Option<&[AppSkills]>) -> Vec<State> {
                 continue;
             }
             let Some(app) = apps.iter().find(|a| a.id == s.record.origin.app) else { continue };
-            if let Source::Release { version, .. } = &app.source {
+            if let Source::Release { version, pinned, .. } = &app.source {
                 if version != &s.record.origin.version && app.skills.iter().any(|k| k.folder == s.record.folder) {
-                    s.update = Some(version.clone());
+                    let slot = if *pinned { &mut s.behind } else { &mut s.update };
+                    *slot = Some(version.clone());
                 }
             }
         }

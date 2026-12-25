@@ -1239,7 +1239,7 @@ trustOpen.addEventListener("click", () => setOverlay(overlay === "trust" && !onS
 
 type Outcome = { folder: string; where: string; path: string | null; error: string | null };
 type Origin = { kind: string; app: string; version: string };
-type Installed = { target: { agent: string; project: string | null }; folder: string; origin: Origin; installed: number; path: string; where: string; state: "ok" | "modified" | "missing"; changed: string[]; update: string | null };
+type Installed = { target: { agent: string; project: string | null }; folder: string; origin: Origin; installed: number; path: string; where: string; state: "ok" | "modified" | "missing"; changed: string[]; update: string | null; behind?: string | null };
 type InstallSpec = { app: string; skill: string | null; copy: boolean; label: string };
 type ReturnTo = { kind: "skill" | "own" | "app"; app: string; folder: string; editing: boolean };
 const installPane = document.getElementById("install") as HTMLElement;
@@ -1326,7 +1326,7 @@ function originText(o: Origin): string {
 }
 
 function installedState(r: Installed): string {
-  return r.state === "missing" ? "No longer in the folder" : r.state === "modified" ? `Changed there: ${r.changed.join(", ")}` : r.update ? `Newer release ${r.update}` : "As installed";
+  return r.state === "missing" ? "No longer in the folder" : r.state === "modified" ? `Changed there: ${r.changed.join(", ")}` : r.update ? `Newer release ${r.update}` : r.behind ? `Pinned release ${r.behind}; installed from ${r.origin.version}` : "As installed";
 }
 
 function tellInstalled(rows: Installed[]): void {
@@ -1335,7 +1335,7 @@ function tellInstalled(rows: Installed[]): void {
   const byFolder = new Map<string, Installed[]>();
   for (const r of rows) byFolder.set(r.folder, [...(byFolder.get(r.folder) ?? []), r]);
   const cards = [...byFolder].map(([folder, all]) => {
-    const odd = all.find((r) => r.state !== "ok" || r.update);
+    const odd = all.find((r) => r.state !== "ok" || r.update || r.behind);
     return { folder, at: Math.max(...all.map((r) => r.installed)), where: [...new Set(all.map((r) => r.where))].join(", "), state: installedState(odd ?? all[0]), note: !!odd };
   });
   home.installed(cards.sort((a, b) => b.at - a.at));
@@ -1369,10 +1369,10 @@ async function showInstalled(): Promise<void> {
       const state = installedState(r);
       const info = el("span", "installed-info", state);
       info.title = state;
-      info.classList.toggle("is-note", r.state !== "ok" || !!r.update);
-      const update = el("button", "btn btn-small", r.state === "missing" ? "Install again" : "Update");
+      info.classList.toggle("is-note", r.state !== "ok" || !!r.update || !!r.behind);
+      const update = el("button", "btn btn-small", r.state === "missing" ? "Install again" : r.behind ? "Install pinned" : "Update");
       update.type = "button";
-      update.disabled = r.state === "modified" || (r.origin.kind === "release" && !r.update && r.state === "ok");
+      update.disabled = r.state === "modified" || (r.origin.kind === "release" && !r.update && !r.behind && r.state === "ok");
       update.title = r.state === "modified" ? "Changed there; remove it, or install again from the skill with Install anyway" : "";
       update.addEventListener("click", async () => {
         update.disabled = true;
