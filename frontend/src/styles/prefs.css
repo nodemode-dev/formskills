@@ -478,7 +478,7 @@
   visibility: visible;
 }
 
-.is-menu-mnemonics .menubar-button::first-letter {
+.is-menu-mnemonics .menubar-key {
   text-decoration: underline;
 }
 

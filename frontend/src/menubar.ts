@@ -76,9 +76,11 @@ function syncEnabled(listBox: HTMLElement): void {
   }
 }
 
-type Built = { root: HTMLElement; button: HTMLButtonElement; pop: HTMLElement; list: HTMLElement; key: string; names: MenuName[] };
+type Built = { root: HTMLElement; button: HTMLButtonElement; pop: HTMLElement; list: HTMLElement; key: string; names: MenuName[]; mnemonic: string };
 
-function buildMenus(bar: HTMLElement, groups: { label: string; names: MenuName[] }[]): void {
+const MNEMONICS: Record<MenuName, string> = { File: "f", Edit: "e", View: "v", Skills: "s", Agents: "a", Extensions: "x", Window: "w", Help: "h" };
+
+function buildMenus(bar: HTMLElement, groups: { label: string; names: MenuName[]; mnemonic: string }[]): void {
   const built: Built[] = [];
   let open: Built | null = null;
   const close = (): void => {
@@ -109,8 +111,12 @@ function buildMenus(bar: HTMLElement, groups: { label: string; names: MenuName[]
   };
   for (const g of groups) {
     const root = el("div", "menubar-menu");
-    const button = el("button", "menubar-button", g.label);
+    const button = el("button", "menubar-button");
     button.type = "button";
+    const at = g.label.toLowerCase().indexOf(g.mnemonic);
+    const text = el("span", "");
+    text.append(g.label.slice(0, at), el("span", "menubar-key", g.label.charAt(at)), g.label.slice(at + 1));
+    button.append(text);
     button.setAttribute("aria-haspopup", "menu");
     button.setAttribute("aria-expanded", "false");
     const pop = el("div", "ext-pop menubar-pop");
@@ -125,7 +131,7 @@ function buildMenus(bar: HTMLElement, groups: { label: string; names: MenuName[]
     pop.append(list, more);
     root.append(button, pop);
     bar.append(root);
-    const b: Built = { root, button, pop, list, key: "", names: g.names };
+    const b: Built = { root, button, pop, list, key: "", names: g.names, mnemonic: g.mnemonic };
     built.push(b);
     watchPop(pop);
     refresh(b);
@@ -185,7 +191,6 @@ function buildMenus(bar: HTMLElement, groups: { label: string; names: MenuName[]
     if (from instanceof HTMLElement && from !== document.body && !from.closest(".menubar-menu")) back = from;
     show(b, true);
   };
-  const letterOf = (b: Built): string => (b.button.textContent ?? "").charAt(0).toLowerCase();
   document.addEventListener("keydown", (e) => {
     if (e.key === "Alt") {
       lone = !e.repeat && !open && !e.ctrlKey && !e.metaKey && !e.shiftKey && !document.querySelector("dialog[open]");
@@ -202,7 +207,7 @@ function buildMenus(bar: HTMLElement, groups: { label: string; names: MenuName[]
     const at = bars.findIndex((b) => b.button === document.activeElement);
     if (e.key === "F10" && !e.altKey) reach(bars[0]);
     else if (e.altKey && /^Key[A-Z]$/.test(e.code)) {
-      const hit = bars.find((b) => letterOf(b) === e.code.slice(3).toLowerCase());
+      const hit = bars.find((b) => b.mnemonic === e.code.slice(3).toLowerCase());
       if (!hit) return;
       reach(hit);
     } else if (at >= 0 && !e.altKey && (e.key === "ArrowRight" || e.key === "ArrowLeft")) bars[(at + (e.key === "ArrowRight" ? 1 : bars.length - 1)) % bars.length].button.focus();
@@ -317,8 +322,8 @@ export async function mountMenubar(invoke: Invoke | undefined, title: string): P
     const wide = window.matchMedia("(min-width: 1024px) and (pointer: fine)");
     const overflow = el("nav", "menubar appbar-overflow");
     overflow.setAttribute("aria-label", "Commands");
-    buildMenus(overflow, [{ label: "Menu", names: [...MENUS] }]);
-    buildMenus(nav, MENUS.map((m) => ({ label: m, names: [m] })));
+    buildMenus(overflow, [{ label: "Menu", names: [...MENUS], mnemonic: "m" }]);
+    buildMenus(nav, MENUS.map((m) => ({ label: m, names: [m], mnemonic: MNEMONICS[m] })));
     const pick = (): void => {
       nav.hidden = !wide.matches;
       overflow.hidden = wide.matches;
@@ -327,7 +332,7 @@ export async function mountMenubar(invoke: Invoke | undefined, title: string): P
     pick();
     bar.append(el("span", "titlebar-title", title), nav, overflow);
   } else {
-    buildMenus(nav, MENUS.map((m) => ({ label: m, names: [m] })));
+    buildMenus(nav, MENUS.map((m) => ({ label: m, names: [m], mnemonic: MNEMONICS[m] })));
     if (chrome.own_titlebar && win) {
       const mark = el("img", "titlebar-icon") as HTMLImageElement;
       mark.src = "/formskills.png";
