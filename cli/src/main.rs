@@ -330,10 +330,10 @@ fn main() -> ExitCode {
             }
             out
         };
-        let lib = library::load(&apps, None, false);
+        let load = |only: Option<&str>| library::load(&apps, only, false);
         let project = value("--project");
         let result: Result<serde_json::Value, String> = match command {
-            "installed" => Ok(json!({ "installed": install::list(Some(&lib.apps)) })),
+            "installed" => Ok(json!({ "installed": install::list(Some(&load(None).apps)) })),
             "install" => (|| {
                 let id = plain.first().copied().ok_or("install needs an app id (or yours) and --to")?;
                 let id = if id == own::OWN { own::OWN.to_string() } else { apps.get(id).map(|a| a.id.clone()).ok_or_else(|| format!("no Form app ships skills under {id:?}"))? };
@@ -342,7 +342,8 @@ fn main() -> ExitCode {
                 if skill.is_none() && id == own::OWN {
                     return Err("install yours needs the skill's name".to_string());
                 }
-                let rows = install::install_many(&lib.apps, &id, skill, has("--copy"), &agents, project.as_deref(), has("--force"))?;
+                let lib = load(Some(&id));
+                let rows = install::install_many(&lib.apps,&id, skill, has("--copy"), &agents, project.as_deref(), has("--force"))?;
                 let failed = rows.iter().filter(|r| r.error.is_some()).count();
                 if failed == rows.len() {
                     return Err(rows.iter().filter_map(|r| r.error.clone()).collect::<Vec<_>>().join("; "));
@@ -354,6 +355,7 @@ fn main() -> ExitCode {
                 let agent = value(if command == "update" { "--for" } else { "--from" }).ok_or_else(|| format!("{command} needs {} claude, codex, cursor or grok",if command == "update" { "--for" } else { "--from" }))?;
                 let target = if command == "update" { install::Target::new(&agent, project.as_deref())? } else { install::Target::recorded(&agent, project.as_deref())? };
                 if command == "update" {
+                    let lib = load(Some(&install::app_of(&target, folder).unwrap_or_default()));
                     install::update(&lib.apps, &target, folder).map(|s| json!(s))
                 } else {
                     install::uninstall(&target, folder, has("--force")).map(|()| json!({ "removed": folder, "where": target.describe() }))

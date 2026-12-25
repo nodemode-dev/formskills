@@ -336,6 +336,10 @@ pub fn install_many(library: &[AppSkills], app: &str, skill: Option<&str>, copy:
     Ok(out)
 }
 
+pub fn app_of(target: &Target, folder: &str) -> Option<String> {
+    load().ok()?.into_iter().find(|r| r.target == *target && r.folder == folder).map(|r| r.origin.app)
+}
+
 pub fn update(library: &[AppSkills], target: &Target, folder: &str) -> Result<State, String> {
     let record = load()?.into_iter().find(|r| r.target == *target && r.folder == folder).ok_or_else(|| format!("formskills did not install {folder} for {}", target.describe()))?;
     let copy = record.origin.kind == "copy";
