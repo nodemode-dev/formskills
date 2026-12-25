@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.17.2 · 2026-12-25
+
+### Fixed
+
+- FormDeck's card shows its skills again. The list still looked for them under the app's old name in the catalogue. Your edited copies and the skills you installed from FormDeck carry over. If you kept FormDeck on an earlier release, choose it again.
+- FormAnything, FormDAM, FormLingo, FormMark, FormMorpheus, FormSkills and FormTray are back in the list with their skills, so it holds 47 apps instead of 40.
+- On Android, a skill that holds a file over about 44 KB installs and updates. It stopped before with "Termux could not write".
+- Closing the window right after typing keeps your last words. FormSkills finishes saving first, saves sooner while you type, and also saves when you leave the editor. If saving fails, the window stays open and says so; close it again to quit without those words.
+- When you keep an app on an earlier release, Installed no longer calls that release a newer one. It says which release is pinned and which one the skill came from, and the button reads Install pinned.
+- Undoing an extension's step puts back every file it can. If you changed one of them since, Undo leaves that file alone, says why, and stays there so you can try again. It used to stop at that file and disappear.
+- `formskills-cli uninstall` removes a skill at once. It downloaded every app's skills first. `install` and `update` read only the app they need.
+- Alt+X opens the Extensions menu on Windows and Linux. Alt+E was underlined for it but opened Edit.
+- On Windows, `formskills.bat` waits until the interface is ready instead of three seconds, and stops it when you close the app.
+- The manual gives the right number of earlier releases you can keep: four besides the current one.
+
+### Changed
+
+- The template for a skill of your own no longer asks for a `references/` file, which FormSkills cannot add. It says how to add reference files yourself.
+
 ## v0.17.1 · 2026-12-23
 
 ### Fixed
