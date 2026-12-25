@@ -1,14 +1,18 @@
 use std::path::PathBuf;
+use std::time::Duration;
 
 use serde::Deserialize;
 use serde_json::{json, Value};
-use tauri::{AppHandle, Emitter, Manager, Runtime};
+use tauri::{AppHandle, Emitter, Manager, Runtime, Window};
 
 use formskills_core::agents::{self, KNOWN};
 use formskills_core::places::home;
 use formskills_core::providers;
 
 pub const MENU_EVENT: &str = "formskills:menu-command";
+const CLOSING_EVENT: &str = "formskills:closing";
+const CLOSE_WAIT: Duration = Duration::from_secs(3);
+const QUIT: &str = "shell:quit";
 
 pub fn os() -> &'static str {
     if cfg!(target_os = "macos") {
@@ -90,7 +94,7 @@ pub fn menu_set<R: Runtime>(app: AppHandle<R>, menus: Vec<String>, items: Vec<It
         &PredefinedMenuItem::hide_others(&app, None).map_err(e)?,
         &PredefinedMenuItem::show_all(&app, None).map_err(e)?,
         &PredefinedMenuItem::separator(&app).map_err(e)?,
-        &PredefinedMenuItem::quit(&app, None).map_err(e)?,
+        &MenuItem::with_id(&app, QUIT, format!("Quit {name}"), true, Some("CmdOrCtrl+Q")).map_err(e)?,
     ]).map_err(e)?;
     menu.append(&first).map_err(e)?;
     for title in &menus {
@@ -126,7 +130,30 @@ pub fn menu_set(menus: Vec<String>, items: Vec<Item>) {
 }
 
 pub fn forward_menu<R: Runtime>(app: &AppHandle<R>, id: &str) {
+    if id == QUIT {
+        match app.get_webview_window("main") {
+            Some(main) => {
+                let _ = main.close();
+            }
+            None => app.exit(0),
+        }
+        return;
+    }
     let _ = app.emit(MENU_EVENT, id.to_string());
+}
+
+pub fn hold_close<R: Runtime>(window: &Window<R>) {
+    let _ = window.emit(CLOSING_EVENT, ());
+    let window = window.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(CLOSE_WAIT);
+        let _ = window.destroy();
+    });
+}
+
+#[tauri::command]
+pub fn close_ready<R: Runtime>(window: Window<R>) {
+    let _ = window.destroy();
 }
 
 #[tauri::command]

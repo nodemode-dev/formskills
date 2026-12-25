@@ -515,8 +515,9 @@ editor.addEventListener("input", () => {
   window.clearTimeout(previewTimer);
   previewTimer = window.setTimeout(renderPreview, 150);
   window.clearTimeout(saveTimer);
-  saveTimer = window.setTimeout(() => void saveNow(), 800);
+  saveTimer = window.setTimeout(() => void saveNow(), 200);
 });
+editor.addEventListener("blur", () => void saveNow());
 editor.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
     e.preventDefault();
@@ -591,6 +592,8 @@ discardButton.addEventListener("click", async () => {
   }
 });
 window.addEventListener("beforeunload", () => void saveNow());
+const shell = (window as unknown as { __TAURI__?: { event?: { listen?: (name: string, fn: () => void) => Promise<unknown> } } }).__TAURI__;
+void shell?.event?.listen?.("formskills:closing", () => void saveNow().finally(() => void invoke?.("close_ready")));
 
 function currentSkill(): Skill | undefined {
   return reading ? library.get(reading.app)?.skills.find((s) => s.folder === reading?.folder) : undefined;
