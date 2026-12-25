@@ -98,7 +98,7 @@ Not offered to extensions: installing into agents' folders, pinning a release, d
 
 ### One undoable step
 
-formskills had no undo before extensions. Each `document.apply` call, and each `app.run` of `edit-start`, `edit-write` or `own-new`, is one step: the status line says `<label> (Extension name)` with an Undo button, and Undo puts every file the step wrote back to its text before the step and deletes a copy or skill the step made. One step is kept; the next step replaces it. When an op fails, the ops before it stay applied and still form the step, and the call fails with -32004 and the app's own message.
+formskills had no undo before extensions. Each `document.apply` call, and each `app.run` of `edit-start`, `edit-write` or `own-new`, is one step: the status line says `<label> (Extension name)` with an Undo button, and Undo puts every file the step wrote back to its text before the step and deletes a copy or skill the step made. A file or copy the person changed since stays as it is: the status line says why, the rest is put back, and Undo stays for another try. One step is kept; the next step replaces it. When an op fails, the ops before it stay applied and still form the step, and the call fails with -32004 and the app's own message.
 
 ```js
 await call('document.apply', {

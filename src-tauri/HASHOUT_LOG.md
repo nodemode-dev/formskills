@@ -2,8 +2,19 @@
 
 Living log for formskills' desktop shell. Source files stay comment-free; what they would have said lives here.
 
-Current build version: v0.17.1
-Last updated: 2026-12-23 · v0.17.1 no browser menu on right-click inside a demo or an extension's panel; 2026-12-21 · v0.17.0 version bump only; 2026-12-15 · v0.16.0 the titlebar, the macOS menu bar, agent start and the provider commands; 2026-12-11 · v0.15.1 version bump only; v0.15.0 FormPortal opens on Windows without cmd.exe; the AppImage's Wayland libraries; the interface size engine; the applications menu entry; the opener is waited for; 2026-11-30 · v0.14.0 version bump only; 2026-11-20 · v0.13.0 version bump only; v0.12.0 version bump only; 2026-11-19 · v0.11.0 version bump only; 2026-11-11 · the unused BACKGROUND colour removed; 2026-11-10 · install_remove for a project folder that is gone; 2026-11-03 · v0.7.5 the bundle names the publisher and the licence; 2026-10-25 · the install commands; one app at a time, pins, your own skills; search and the check commands; the edit commands; read_file and download; library and refresh; the shell
+Current build version: v0.17.2
+Last updated: 2026-12-25 · v0.17.2 the window waits for the last save before it closes; 2026-12-23 · v0.17.1 no browser menu on right-click inside a demo or an extension's panel; 2026-12-21 · v0.17.0 version bump only; 2026-12-15 · v0.16.0 the titlebar, the macOS menu bar, agent start and the provider commands; 2026-12-11 · v0.15.1 version bump only; v0.15.0 FormPortal opens on Windows without cmd.exe; the AppImage's Wayland libraries; the interface size engine; the applications menu entry; the opener is waited for; 2026-11-30 · v0.14.0 version bump only; 2026-11-20 · v0.13.0 version bump only; v0.12.0 version bump only; 2026-11-19 · v0.11.0 version bump only; 2026-11-11 · the unused BACKGROUND colour removed; 2026-11-10 · install_remove for a project folder that is gone; 2026-11-03 · v0.7.5 the bundle names the publisher and the licence; 2026-10-25 · the install commands; one app at a time, pins, your own skills; search and the check commands; the edit commands; read_file and download; library and refresh; the shell
+
+## v0.17.2 · closing the window {#v0-17-2}
+
+### chrome.rs, lib.rs · the window waits for the last save
+- refers-to: src-tauri/src/chrome.rs :: hold_close, close_held, close_ready, forward_menu, QUIT · src-tauri/src/lib.rs :: run
+- kind: decision
+- logged: v0.17.2 · 2026-12-25
+
+`CloseRequested` on the main window is always held, and the page is asked to save first. A page that is stuck must not keep the window open for ever, so the shell closes it after three seconds unless `close_held` came. `CLOSE_ASK` counts asks and answers, so a timer left over from an earlier close never ends a window that has answered since. `close_ready` destroys the window, which does not ask again; the program ends with its last window. The splash is not held.
+
+On macOS the system's own Quit item ends the program without asking a window, so the app menu has its own Quit item with the same name and `Cmd+Q`, which closes the main window. Quitting from the Dock or at log out still goes the system's way. Not run on macOS.
 
 ## v0.17.1 · right-click inside frames {#v0-17-1}
 
