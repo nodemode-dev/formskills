@@ -4,6 +4,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 
+use crate::apps::{current_id, former_id};
 use crate::check;
 use crate::fetch::{hex_sha256, plain};
 use crate::library::{self, AppSkills, FileText, Source};
@@ -54,7 +55,11 @@ fn check(app: &str, folder: &str) -> Result<(), String> {
 }
 
 fn copy_root(app: &str) -> PathBuf {
-    edits_dir().join(app)
+    let dir = edits_dir().join(app);
+    match former_id(app).map(|was| edits_dir().join(was)) {
+        Some(old) if !dir.exists() && old.is_dir() => old,
+        _ => dir,
+    }
 }
 
 fn record_path(app: &str, folder: &str) -> PathBuf {
@@ -62,7 +67,8 @@ fn record_path(app: &str, folder: &str) -> PathBuf {
 }
 
 fn read_record(app: &str, folder: &str) -> Option<Record> {
-    serde_json::from_slice(&std::fs::read(record_path(app, folder)).ok()?).ok()
+    let record: Record = serde_json::from_slice(&std::fs::read(record_path(app, folder)).ok()?).ok()?;
+    Some(Record { app: app.to_string(), ..record })
 }
 
 fn write_atomic(target: &Path, bytes: &[u8]) -> Result<(), String> {
@@ -143,7 +149,9 @@ pub fn list(library: Option<&[AppSkills]>) -> Vec<Edit> {
         for entry in entries.flatten() {
             let name = entry.file_name().to_string_lossy().to_string();
             let Some(folder) = name.strip_suffix(".edit.json") else { continue };
-            let app_id = app.file_name().to_string_lossy().to_string();
+            let dir = app.file_name().to_string_lossy().to_string();
+            let now = current_id(&dir);
+            let app_id = if copy_root(now) == app.path() { now.to_string() } else { dir };
             if let Some(record) = read_record(&app_id, folder) {
                 let original = library.and_then(|l| l.iter().find(|a| a.id == app_id));
                 found.push(describe(&record, original));

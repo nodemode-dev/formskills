@@ -2,6 +2,15 @@ use serde::{Deserialize, Serialize};
 
 const BUNDLED: &str = include_str!("../data/apps.json");
 pub const APPS_FORMAT: &str = "formskills-apps";
+const RENAMED: &[(&str, &str)] = &[("formslide", "formdeck")];
+
+pub fn current_id(id: &str) -> &str {
+    RENAMED.iter().find(|(was, _)| *was == id).map_or(id, |(_, now)| *now)
+}
+
+pub fn former_id(id: &str) -> Option<&'static str> {
+    RENAMED.iter().find(|(_, now)| *now == id).map(|(was, _)| *was)
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct App {
@@ -42,7 +51,8 @@ impl Apps {
     }
 
     pub fn get(&self, name: &str) -> Option<&App> {
-        let wanted = name.trim().to_lowercase();
+        let name = name.trim().to_lowercase();
+        let wanted = current_id(&name);
         self.apps.iter().find(|a| a.id == wanted || a.app.to_lowercase() == wanted || a.name.to_lowercase() == wanted)
     }
 

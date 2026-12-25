@@ -4,6 +4,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 
+use crate::apps::current_id;
 use crate::edits;
 use crate::fetch::{hex_sha256, plain};
 use crate::library::{AppSkills, Source};
@@ -119,7 +120,14 @@ fn records_path() -> PathBuf {
 fn load() -> Result<Vec<Record>, String> {
     let file = records_path();
     match std::fs::read(&file) {
-        Ok(bytes) => serde_json::from_slice(&bytes).map_err(|e| format!("{} cannot be read ({e}); formskills changes no install until it is repaired or moved away", file.display())),
+        Ok(bytes) => serde_json::from_slice::<Vec<Record>>(&bytes)
+            .map(|mut found| {
+                for r in &mut found {
+                    r.origin.app = current_id(&r.origin.app).to_string();
+                }
+                found
+            })
+            .map_err(|e| format!("{} cannot be read ({e}); formskills changes no install until it is repaired or moved away", file.display())),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Vec::new()),
         Err(e) => Err(format!("{}: {e}", file.display())),
     }
