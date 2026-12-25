@@ -13,7 +13,7 @@ description: "Lists installed skills and their state, updates them to a newer re
 - `modified`: changed there since; `changed` lists the files.
 - `missing`: no longer in the folder.
 
-`update` names a newer release when the catalogue has one for that app.
+`update` names a newer release when the catalogue has one for that app. `behind` names the pinned release instead when the app is pinned and the skill came from another release. The update command below then installs the pinned release, which can be older: say so first.
 
 ## Update
 
