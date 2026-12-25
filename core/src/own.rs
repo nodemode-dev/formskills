@@ -37,7 +37,7 @@ pub fn template(name: &str, description: &str) -> String {
     let said = one_line(description);
     let said = if said.is_empty() { PLACEHOLDER.to_string() } else { said };
     format!(
-        "---\nname: {name}\ndescription: \"{said}\"\n---\n\n# {}\n\nOne paragraph: what this skill is for, and what it is not for.\n\n## When to use\n\n- The person asks for ...\n- The task involves ...\n\n## Steps\n\n1. First ...\n2. Then ...\n3. Check the result by ...\n\n## Examples\n\nInput: ...\n\nOutput: ...\n\n## Notes\n\n- Edge cases and what to do about them.\n- Keep this file under 500 lines; put long reference material in a `references/` file and link it.\n",
+        "---\nname: {name}\ndescription: \"{said}\"\n---\n\n# {}\n\nOne paragraph: what this skill is for, and what it is not for.\n\n## When to use\n\n- The person asks for ...\n- The task involves ...\n\n## Steps\n\n1. First ...\n2. Then ...\n3. Check the result by ...\n\n## Examples\n\nInput: ...\n\nOutput: ...\n\n## Notes\n\n- Edge cases and what to do about them.\n- Keep this file under 500 lines. FormSkills cannot add files to a skill; for reference files, download this one and add them in a folder of your own.\n",
         title(name)
     )
 }
