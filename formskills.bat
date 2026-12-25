@@ -14,7 +14,7 @@ where cargo >nul 2>nul || (echo Rust is required: https://rustup.rs. Then run fo
 if not exist frontend\node_modules (echo Run formskills_oc_install.bat first. & exit /b 1)
 
 set "OWN="
-powershell -NoProfile -Command "if (Get-NetTCPConnection -LocalPort 5630 -State Listen -ErrorAction SilentlyContinue) { exit 1 }"
+powershell -NoProfile -Command "if (Get-NetTCPConnection -LocalPort 5630 -State Listen -ErrorAction SilentlyContinue) { exit 1 }; exit 0"
 if not errorlevel 1 (
   set "OWN=1"
   start "formskills interface" /b cmd /c "cd frontend && npm run dev"
