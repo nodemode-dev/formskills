@@ -343,7 +343,7 @@ fn main() -> ExitCode {
                     return Err("install yours needs the skill's name".to_string());
                 }
                 let lib = load(Some(&id));
-                let rows = install::install_many(&lib.apps,&id, skill, has("--copy"), &agents, project.as_deref(), has("--force"))?;
+                let rows = install::install_many(&lib.apps, &id, skill, has("--copy"), &agents, project.as_deref(), has("--force"))?;
                 let failed = rows.iter().filter(|r| r.error.is_some()).count();
                 if failed == rows.len() {
                     return Err(rows.iter().filter_map(|r| r.error.clone()).collect::<Vec<_>>().join("; "));
