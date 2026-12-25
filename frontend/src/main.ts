@@ -1897,18 +1897,27 @@ async function runOne(ext: ExtensionRecord, command: string, args: unknown): Pro
 undoButton?.addEventListener("click", async () => {
   const step = lastStep;
   if (!step) return;
-  lastStep = null;
   undoButton.disabled = true;
-  try {
-    for (const undo of [...step.undo].reverse()) await undo();
-    setText(status, `Undid ${step.label} (${step.ext})`);
-    emit("document.changed", { reason: "undo" });
-  } catch (e) {
-    setText(status, `Could not undo ${step.label}: ${String(e)}`);
-  } finally {
-    undoButton.disabled = false;
+  const kept: Step["undo"] = [];
+  const faults: string[] = [];
+  for (const undo of [...step.undo].reverse()) {
+    try {
+      await undo();
+    } catch (e) {
+      kept.unshift(undo);
+      faults.push(String(e));
+    }
+  }
+  if (kept.length < step.undo.length) emit("document.changed", { reason: "undo" });
+  undoButton.disabled = false;
+  if (lastStep !== step) return;
+  step.undo = kept;
+  if (!kept.length) {
+    lastStep = null;
     show(undoButton, false);
   }
+  setText(status, kept.length ? `Could not undo all of ${step.label}: ${[...new Set(faults)].join("; ")}` : `Undid ${step.label} (${step.ext})`);
+  status.title = status.textContent ?? "";
 });
 
 const extensionsListed = initExtensions({
