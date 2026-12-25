@@ -116,7 +116,7 @@ FormSkills has an Android build (Android 14 or newer, arm64): `setup/build_andro
 - **Trust:** the catalogue is verified with the same key model as FormPortal and formMCP, and reads never leave the skills folder.
 - **Shell and window:** a Tauri 2 shell around a vanilla TypeScript and Vite window with zero runtime dependencies, with the family's 26 themes (FORM-DARK by default), an accent colour and an interface size from 50 to 200% in Settings.
 - **Generated list:** the public apps that ship skills come from the family spec that formadaptor builds from formcompiler's registry (`./formskills apps --family PATH`).
-- **Tested:** 36 Rust tests (catalogue trust, digests, safe unpacking, the format checks, link resolution).
+- **Tested:** 38 Rust tests (catalogue trust, digests, safe unpacking, the format checks, link resolution).
 
 ## Demo
 

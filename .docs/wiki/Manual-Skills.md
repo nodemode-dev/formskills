@@ -37,7 +37,7 @@ File > New Skill of Your Own (`Ctrl+N`) makes a skill from the template under Yo
 
 ## Keeping an earlier release
 
-An app's detail pane has a **Release** list with every release that carries skills (up to five earlier ones). Choose an earlier release to keep it: the status line says "Keeping X.Y.Z of this app's skills", and the card says it is pinned and which release is out. Choose the latest again to follow releases ("Following this app's latest release again"). From the command line: `./formskills cli pin formvis 1.97.1`, and `pin formvis latest` to follow again.
+An app's detail pane has a **Release** list with every release that carries skills (the current one and up to four earlier). Choose an earlier release to keep it: the status line says "Keeping X.Y.Z of this app's skills", and the card says it is pinned and which release is out. Choose the latest again to follow releases ("Following this app's latest release again"). From the command line: `./formskills cli pin formvis 1.97.1`, and `pin formvis latest` to follow again.
 
 ## Trust
 

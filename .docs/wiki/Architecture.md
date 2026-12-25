@@ -51,7 +51,7 @@ The shell's `library` and `refresh` commands return that, off the main thread.
 
 ## Releases, pins and your own skills (v0.6.0)
 
-formcompiler's catalogue gives each app's stable release a `history` of up to five earlier releases, each with its own skills asset. `catalog.rs` keeps them, and the library lists every release that carries skills. `pins.rs` keeps pins.json beside the release cache; a pinned app's asset is fetched and checked exactly like the latest (same signature, digest and unpacking), and the source says it is pinned and which release is newest. A pin the catalogue no longer lists falls back to the kept copy with the reason. `fetch <id>` and the window's Update this app re-read one app.
+formcompiler's catalogue gives each app's stable release a `history` of up to four earlier releases, each with its own skills asset. `catalog.rs` keeps them, and the library lists every release that carries skills. `pins.rs` keeps pins.json beside the release cache; a pinned app's asset is fetched and checked exactly like the latest (same signature, digest and unpacking), and the source says it is pinned and which release is newest. A pin the catalogue no longer lists falls back to the kept copy with the reason. `fetch <id>` and the window's Update this app re-read one app.
 
 Your own skills live in `edits/yours/<name>/`, made by `own.rs` from a template and registered with the same record as an edited copy (base "your own skill", no original), so editing, the format check, download (as `<name>.zip`) and discard are the copy code. Names are refused unless they meet the format.
 
