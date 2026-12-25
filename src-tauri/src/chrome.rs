@@ -1,4 +1,5 @@
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
 use serde::Deserialize;
@@ -13,6 +14,7 @@ pub const MENU_EVENT: &str = "formskills:menu-command";
 const CLOSING_EVENT: &str = "formskills:closing";
 const CLOSE_WAIT: Duration = Duration::from_secs(3);
 const QUIT: &str = "shell:quit";
+static CLOSE_ASK: AtomicUsize = AtomicUsize::new(0);
 
 pub fn os() -> &'static str {
     if cfg!(target_os = "macos") {
@@ -143,12 +145,20 @@ pub fn forward_menu<R: Runtime>(app: &AppHandle<R>, id: &str) {
 }
 
 pub fn hold_close<R: Runtime>(window: &Window<R>) {
+    let asked = CLOSE_ASK.fetch_add(1, Ordering::SeqCst) + 1;
     let _ = window.emit(CLOSING_EVENT, ());
     let window = window.clone();
     std::thread::spawn(move || {
         std::thread::sleep(CLOSE_WAIT);
-        let _ = window.destroy();
+        if CLOSE_ASK.load(Ordering::SeqCst) == asked {
+            let _ = window.destroy();
+        }
     });
+}
+
+#[tauri::command]
+pub fn close_held() {
+    CLOSE_ASK.fetch_add(1, Ordering::SeqCst);
 }
 
 #[tauri::command]

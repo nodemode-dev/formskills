@@ -378,7 +378,7 @@ function setSave(text: string, fault = false): void {
 
 async function saveNow(): Promise<void> {
   window.clearTimeout(saveTimer);
-  if (saving) await saving;
+  while (saving) await saving;
   if (!dirty || !saveTarget || !invoke) return;
   const { app, folder, path, text } = saveTarget;
   dirty = false;
@@ -593,7 +593,24 @@ discardButton.addEventListener("click", async () => {
 });
 window.addEventListener("beforeunload", () => void saveNow());
 const shell = (window as unknown as { __TAURI__?: { event?: { listen?: (name: string, fn: () => void) => Promise<unknown> } } }).__TAURI__;
-void shell?.event?.listen?.("formskills:closing", () => void saveNow().finally(() => void invoke?.("close_ready")));
+let closing = false;
+let closeWarned = false;
+// The shell closes by itself unless close_held answers it; after that only close_ready closes the window.
+async function closeWindow(): Promise<void> {
+  if (!invoke) return;
+  void invoke("close_held");
+  if (closing) return void invoke("close_ready");
+  closing = true;
+  await saveNow();
+  closing = false;
+  if (!dirty || closeWarned) return void invoke("close_ready");
+  closeWarned = true;
+  const why = "Your last changes are not saved. Copy them, or close again to quit without them.";
+  setText(status, why);
+  status.title = why;
+}
+editor.addEventListener("input", () => (closeWarned = false));
+void shell?.event?.listen?.("formskills:closing", () => void closeWindow());
 
 function currentSkill(): Skill | undefined {
   return reading ? library.get(reading.app)?.skills.find((s) => s.folder === reading?.folder) : undefined;
