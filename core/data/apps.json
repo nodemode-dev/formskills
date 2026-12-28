@@ -72,7 +72,7 @@
       "licence": "Apache-2.0",
       "summary": "2.5D character avatars made layer by layer in FormVis: rig, animate and give them a voice, on your own computer.",
       "repository": "https://github.com/nodemode-dev/formavatar",
-      "skills": "skills",
+      "skills": ".claude/skills",
       "state": "live",
       "released": true
     },
@@ -85,7 +85,7 @@
       "licence": "Apache-2.0",
       "summary": "Brick building on the open LDraw parts library: find parts, place and snap them in 3D, colour them and save LDraw files.",
       "repository": "https://github.com/nodemode-dev/formblocks",
-      "skills": "skills",
+      "skills": ".claude/skills",
       "state": "live",
       "released": true
     },
@@ -98,7 +98,7 @@
       "licence": "Apache-2.0",
       "summary": "CAD studio: 2D drafting, parametric parts, NURBS surfaces and automation on OpenCascade.",
       "repository": "https://github.com/nodemode-dev/formCAD",
-      "skills": "skills",
+      "skills": ".claude/skills",
       "state": "live",
       "released": true
     },
@@ -181,7 +181,7 @@
       "released": true
     },
     {
-      "id": "formdeck",
+      "id": "formslide",
       "app": "formdeck",
       "name": "FormDeck",
       "kind": "slides",
@@ -202,7 +202,7 @@
       "licence": "Apache-2.0",
       "summary": "Depth maps, masks and 3D from pictures and video, made on your own computer.",
       "repository": "https://github.com/nodemode-dev/formdepth",
-      "skills": "skills",
+      "skills": ".claude/skills",
       "state": "live",
       "released": true
     },
