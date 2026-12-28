@@ -110,13 +110,14 @@ class Engine(private val context: Context) {
 
     private fun installed(): JSONArray {
         val list = app.termux.installed()
-        val latest = mutableMapOf<String, String?>()
+        val sources = mutableMapOf<String, JSONObject?>()
         for (i in 0 until list.length()) {
             val r = list.getJSONObject(i)
             val o = r.getJSONObject("origin")
             if (o.getString("kind") != "release") continue
-            val version = latest.getOrPut(o.getString("app")) { runCatching { origin(o.getString("app"), false).getString("version") }.getOrNull() }
-            if (version != null && version.isNotEmpty() && version != o.getString("version")) r.put("update", version)
+            val source = sources.getOrPut(o.getString("app")) { runCatching { obj(listOf("skills", o.getString("app"))).getJSONArray("apps").getJSONObject(0).getJSONObject("source") }.getOrNull() } ?: continue
+            val version = source.optString("version", "")
+            if (version.isNotEmpty() && version != o.getString("version")) r.put(if (source.optBoolean("pinned")) "behind" else "update", version)
         }
         return list
     }

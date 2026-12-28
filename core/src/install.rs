@@ -4,6 +4,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 
+use crate::apps::current_id;
 use crate::edits;
 use crate::fetch::{hex_sha256, plain};
 use crate::library::{AppSkills, Source};
@@ -109,6 +110,7 @@ pub struct State {
     pub state: &'static str,
     pub changed: Vec<String>,
     pub update: Option<String>,
+    pub behind: Option<String>,
 }
 
 fn records_path() -> PathBuf {
@@ -118,7 +120,14 @@ fn records_path() -> PathBuf {
 fn load() -> Result<Vec<Record>, String> {
     let file = records_path();
     match std::fs::read(&file) {
-        Ok(bytes) => serde_json::from_slice(&bytes).map_err(|e| format!("{} cannot be read ({e}); formskills changes no install until it is repaired or moved away", file.display())),
+        Ok(bytes) => serde_json::from_slice::<Vec<Record>>(&bytes)
+            .map(|mut found| {
+                for r in &mut found {
+                    r.origin.app = current_id(&r.origin.app).to_string();
+                }
+                found
+            })
+            .map_err(|e| format!("{} cannot be read ({e}); formskills changes no install until it is repaired or moved away", file.display())),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Vec::new()),
         Err(e) => Err(format!("{}: {e}", file.display())),
     }
@@ -192,7 +201,7 @@ fn state_of(record: &Record) -> State {
         changed.dedup();
         (if changed.is_empty() { "ok" } else { "modified" }, changed)
     };
-    State { record: record.clone(), path: path.display().to_string(), where_: record.target.describe(), state, changed, update: None }
+    State { record: record.clone(), path: path.display().to_string(), where_: record.target.describe(), state, changed, update: None, behind: None }
 }
 
 pub fn source(library: &[AppSkills], app: &str, folder: &str, copy: bool) -> Result<(PathBuf, Origin), String> {
@@ -335,6 +344,10 @@ pub fn install_many(library: &[AppSkills], app: &str, skill: Option<&str>, copy:
     Ok(out)
 }
 
+pub fn app_of(target: &Target, folder: &str) -> Option<String> {
+    load().ok()?.into_iter().find(|r| r.target == *target && r.folder == folder).map(|r| r.origin.app)
+}
+
 pub fn update(library: &[AppSkills], target: &Target, folder: &str) -> Result<State, String> {
     let record = load()?.into_iter().find(|r| r.target == *target && r.folder == folder).ok_or_else(|| format!("formskills did not install {folder} for {}", target.describe()))?;
     let copy = record.origin.kind == "copy";
@@ -350,9 +363,10 @@ pub fn list(library: Option<&[AppSkills]>) -> Vec<State> {
                 continue;
             }
             let Some(app) = apps.iter().find(|a| a.id == s.record.origin.app) else { continue };
-            if let Source::Release { version, .. } = &app.source {
+            if let Source::Release { version, pinned, .. } = &app.source {
                 if version != &s.record.origin.version && app.skills.iter().any(|k| k.folder == s.record.folder) {
-                    s.update = Some(version.clone());
+                    let slot = if *pinned { &mut s.behind } else { &mut s.update };
+                    *slot = Some(version.clone());
                 }
             }
         }

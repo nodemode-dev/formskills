@@ -2,8 +2,56 @@
 
 Living log for `formskills-core`, `formskills-cli` and `setup/apps.py`. Source files stay comment-free; what they would have said lives here.
 
-Current build version: v0.17.1
-Last updated: 2026-12-23 · v0.17.1 version bump only; 2026-12-21 · v0.17.0 keys in the keychain or a sealed file, and the list of saved keys; 2026-12-15 · v0.16.0 thirteen apps join the list; runnable scripts stay runnable; dev checkouts by repository name; FormPortal's apps folder; providers, the assistant turn and agent detection; 2026-12-11 · v0.15.1 version bump only; v0.15.0 Grok Build is an install target; 2026-11-30 · v0.14.0 version bump only; 2026-11-20 · v0.13.0 version bump only; v0.12.0 version bump only; 2026-11-19 · the list of apps comes from the family spec, public apps only, and carries no registry version; the generator keeps the copy of the spec; 2026-11-11 · read and edit read fail on a file that is not text; setup/apps.py's bytecode cache is ignored; 2026-11-10 · edit read notes a non-text file; removing a project install whose folder is gone; formskills.bat forwards every argument; backslashes in a new skill's description; FormPortal's macOS folder for the kept catalogue; front matter comments, nested maps and lists, and quotes as YAML reads them; a changed install without SKILL.md or with extra entries needs force; plain multi-line front matter values, quotes off the joined value, formskills.bat cli and apps; 2026-11-02 · the catalogue from the public download store; 2026-10-26 · the test suite; installing into Claude Code, Codex and Cursor; pins, one-app update, your own skills, script counts; search, the format check, licences and topics; registered in formcompiler; personal edited copies; no partial download; reading one file and packing downloads; released skills fetched, checked and kept, and the dev mode; the generated list of apps that ship skills
+Current build version: v0.17.2
+Last updated: 2026-12-25 · v0.17.2 FormDeck's catalogue id and seven apps back in the list; copies and installs kept under an app's old id; a pinned release is not a newer one; uninstall reads no library; the new-skill template; formskills.bat waits and stops its server; 2026-12-23 · v0.17.1 version bump only; 2026-12-21 · v0.17.0 keys in the keychain or a sealed file, and the list of saved keys; 2026-12-15 · v0.16.0 thirteen apps join the list; runnable scripts stay runnable; dev checkouts by repository name; FormPortal's apps folder; providers, the assistant turn and agent detection; 2026-12-11 · v0.15.1 version bump only; v0.15.0 Grok Build is an install target; 2026-11-30 · v0.14.0 version bump only; 2026-11-20 · v0.13.0 version bump only; v0.12.0 version bump only; 2026-11-19 · the list of apps comes from the family spec, public apps only, and carries no registry version; the generator keeps the copy of the spec; 2026-11-11 · read and edit read fail on a file that is not text; setup/apps.py's bytecode cache is ignored; 2026-11-10 · edit read notes a non-text file; removing a project install whose folder is gone; formskills.bat forwards every argument; backslashes in a new skill's description; FormPortal's macOS folder for the kept catalogue; front matter comments, nested maps and lists, and quotes as YAML reads them; a changed install without SKILL.md or with extra entries needs force; plain multi-line front matter values, quotes off the joined value, formskills.bat cli and apps; 2026-11-02 · the catalogue from the public download store; 2026-10-26 · the test suite; installing into Claude Code, Codex and Cursor; pins, one-app update, your own skills, script counts; search, the format check, licences and topics; registered in formcompiler; personal edited copies; no partial download; reading one file and packing downloads; released skills fetched, checked and kept, and the dev mode; the generated list of apps that ship skills
+
+## v0.17.2 · the list, pins and the launcher {#v0-17-2}
+
+### setup/family.spec.json, core/data/apps.json · FormDeck's id, and seven apps back
+- refers-to: setup/family.spec.json · core/data/apps.json · setup/apps.py
+- kind: data
+- logged: v0.17.2 · 2026-12-25
+
+The kept spec was built on 2026-12-12. Since then formcompiler renamed FormDeck's catalogue id from `formslide` to `formdeck`, and FormAnything, FormDAM, FormLingo, FormMark, FormMorpheus, FormSkills and FormTray have released skills. No newer spec exists to regenerate from, so those eight entries were brought up to date by hand in formadaptor's own shape, from formcompiler's `apps/<app>.json`, formadaptor's `spec/ids.json` (site) and each app's released tag, and `content_sha256` was recomputed with formadaptor's rule. The list was then written by `setup/apps.py`. Its 47 rows were compared with the registry and with the published `releases.json`: name, kind, summary, licence, state and repository agree, and every row's current release carries a skills archive.
+
+`source.registry_version` and `generated` stay as they were because the other entries are still that spec's. `--check` compares the list with this copy only, so it cannot see that the copy itself is old. FormAvatar, FormBlocks, FormCAD and FormDepth still name `skills` where the registry now says `.claude/skills`; the path is read in dev mode only and those repositories keep both folders. The three browser demos keep `formslide` in their pages, styles and bundles until they are rebuilt together.
+
+### apps.rs, edits.rs, install.rs · an app's old id still reaches what the person kept
+- refers-to: core/src/apps.rs :: RENAMED, current_id, former_id · core/src/edits.rs :: copy_root, read_record, list · core/src/install.rs :: load
+- kind: decision
+- logged: v0.17.2 · 2026-12-25
+
+Edited copies live under `edits/<id>/` and installs record the id they came from, so a new id alone left a FormDeck copy on disk with no way to open it, and refused to update an installed FormDeck skill. Nothing is moved: `copy_root` uses the old folder while no folder exists under the new id, the app of a record is the one its folder stands for, and `installed.json` is read with the current id and written with it at the next save. `Apps::get` accepts the old id, which also serves Android, whose own install records keep it.
+
+A pin is not carried over: FormDeck starts on its latest release. `released/formslide/` is not read any more. The next id the catalogue changes needs a row in `RENAMED`.
+
+### install.rs · a pinned release is not a newer one
+- refers-to: core/src/install.rs :: State, list
+- kind: fix
+- logged: v0.17.2 · 2026-12-25
+
+`list` compared versions for inequality, so with an app pinned to an earlier release every skill installed from a later one was offered that earlier release as an update. `update` is now set only when the app follows its latest release; `behind` names the pinned release when the install came from another one, older or newer. The two are never set together.
+
+### cli · only the library a command needs
+- refers-to: cli/src/main.rs :: main · core/src/install.rs :: app_of
+- kind: fix
+- logged: v0.17.2 · 2026-12-25
+
+One `library::load` of every app served `install`, `installed`, `update` and `uninstall`, and loading fetches each release not kept yet. `uninstall` reads no library, `install` and `update` read the one app they act on (`update` finds it in the install record), and `installed` still reads all of them for the newer-release column.
+
+### own.rs · the template asks only for what FormSkills can do
+- refers-to: core/src/own.rs :: template · demo/src/model.ts :: template
+- kind: decision
+- logged: v0.17.2 · 2026-12-25
+
+`edits::write` replaces files and never adds one, on purpose, so the template's advice to move long material into a `references/` file could not be followed. The template says so now. Adding files to a skill of your own would be a feature of its own.
+
+### formskills.bat · the interface server on Windows
+- refers-to: formskills.bat
+- kind: fix
+- logged: v0.17.2 · 2026-12-25
+
+The launcher waits until port 5630 is listening, up to twenty seconds, as the shell launcher does. It stops the server when the app closes only if it started it: a server that was already on the port is used and left alone. Not run: there was no Windows machine.
 
 ## v0.17.0 · the family's key store {#v0-17-0}
 

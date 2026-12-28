@@ -2,8 +2,40 @@
 
 Living log for formskills' window. Source files stay comment-free; what they would have said lives here.
 
-Current build version: v0.17.1
-Last updated: 2026-12-23 · v0.17.1 right-click no longer opens the browser's menu; 2026-12-21 · v0.17.0 a start page and a side panel; Preferences in two panels, menus from the keyboard, themed lists; 2026-12-17 · after v0.16.0 Vite 8.3.8 for GHSA-p4f5-76q4-ffq7, no version change; 2026-12-15 · v0.16.0 one command list, the titlebar and the macOS menu; the Agents menu; providers and the assistant; the Android bridge and layouts; 2026-12-11 · v0.15.1 version bump only (the demos' changes are in their own logs); v0.15.0 Grok Build on the Install page; the interface size, Settings and the View menu; 26 themes, FORM-DARK and the accent; the applications menu notice and switch; About names the version; 2026-11-30 · v0.14.0 the Extensions and Help menus take a cap and the more-below hint; 2026-11-20 · v0.13.0 version bump only; Antigravity named where the window lists the agent programs; FormVis's token names and values, own names as aliases; 2026-11-19 · the footer names the list's repository with no commit and no version (the entries are in the core log); 2026-11-11 · v0.10.4 version bump only; 2026-11-10 · skill lists notice a changed name or description; the extension check command for your own skills; FORM_FAMILY_DIR without a trailing slash; the reader's front matter quotes and comments; the dev engine bridge refuses foreign pages; v0.10.2 version bump only; 2026-10-25 · the Install and Installed pages; Your skills, the Release row, Trust; search, topics, the format page and Check; editing your own copy; the reader and downloads; where each app's skills come from; chips, cards and the detail pane
+Current build version: v0.17.2
+Last updated: 2026-12-25 · v0.17.2 a save finishes before the window closes; an Undo that cannot finish; a letter for each menu; Install pinned; 2026-12-23 · v0.17.1 right-click no longer opens the browser's menu; 2026-12-21 · v0.17.0 a start page and a side panel; Preferences in two panels, menus from the keyboard, themed lists; 2026-12-17 · after v0.16.0 Vite 8.3.8 for GHSA-p4f5-76q4-ffq7, no version change; 2026-12-15 · v0.16.0 one command list, the titlebar and the macOS menu; the Agents menu; providers and the assistant; the Android bridge and layouts; 2026-12-11 · v0.15.1 version bump only (the demos' changes are in their own logs); v0.15.0 Grok Build on the Install page; the interface size, Settings and the View menu; 26 themes, FORM-DARK and the accent; the applications menu notice and switch; About names the version; 2026-11-30 · v0.14.0 the Extensions and Help menus take a cap and the more-below hint; 2026-11-20 · v0.13.0 version bump only; Antigravity named where the window lists the agent programs; FormVis's token names and values, own names as aliases; 2026-11-19 · the footer names the list's repository with no commit and no version (the entries are in the core log); 2026-11-11 · v0.10.4 version bump only; 2026-11-10 · skill lists notice a changed name or description; the extension check command for your own skills; FORM_FAMILY_DIR without a trailing slash; the reader's front matter quotes and comments; the dev engine bridge refuses foreign pages; v0.10.2 version bump only; 2026-10-25 · the Install and Installed pages; Your skills, the Release row, Trust; search, topics, the format page and Check; editing your own copy; the reader and downloads; where each app's skills come from; chips, cards and the detail pane
+
+## v0.17.2 · saving, undo and the menu letters {#v0-17-2}
+
+### main.ts · a save finishes before the window closes
+- refers-to: frontend/src/main.ts :: closeWindow, saveNow · src-tauri/src/chrome.rs :: hold_close, close_held, close_ready
+- kind: decision
+- logged: v0.17.2 · 2026-12-25
+
+`beforeunload` cannot wait, so words typed just before closing were lost. The shell now holds the close and sends `formskills:closing`. The page answers `close_held` at once, which ends the shell's three-second limit, saves, and sends `close_ready`. If the save failed, the window stays open and the status line says so; closing again quits without those words, and typing again brings the warning back. Closing a second time while a save still runs also quits. `beforeunload` stays for a reload in a browser tab.
+
+`saveNow` waits in a loop, because another save can start while it waits for the first. Autosave runs 200 ms after the last key, and when the editor loses focus.
+
+### main.ts · an Undo that cannot finish
+- refers-to: frontend/src/main.ts :: undoButton
+- kind: decision
+- logged: v0.17.2 · 2026-12-25
+
+Each part of an extension's step undoes itself and may refuse, by design, when the person changed the file or copy since. One refusal used to end the whole Undo and take the button away. Every part is tried now, newest first; the ones that refused stay in the step, the button stays, and the status line gives each reason. `document.changed` is sent when anything was put back.
+
+### menubar.ts, prefs.css · a letter for each menu
+- refers-to: frontend/src/menubar.ts :: MNEMONICS, buildMenus · frontend/src/styles/prefs.css :: .menubar-key
+- kind: decision
+- logged: v0.17.2 · 2026-12-25
+
+The letter came from the label, so Edit and Extensions both had E and Extensions could not be reached. The letters are a table now: the first letter of each menu, X for Extensions. The label sits in one span with the letter in its own, so the button's name stays one word for a screen reader and only that letter is underlined while Alt is held. A new menu needs a letter there; the type of the table asks for it.
+
+### main.ts · Install pinned
+- refers-to: frontend/src/main.ts :: installedState, showInstalled, tellInstalled
+- kind: fix
+- logged: v0.17.2 · 2026-12-25
+
+The engine's `behind` (see the core log) shows as "Pinned release X; installed from Y" and the button reads Install pinned, because it can put an older release in place of a newer one.
 
 ## v0.17.1 · right-click {#v0-17-1}
 

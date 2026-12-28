@@ -1,6 +1,14 @@
 # HASHOUT_LOG (android)
 
-Last updated: 2026-12-15 (US Eastern) · the Android build, Termux installs, FormSlot (v0.16.0)
+Last updated: 2026-12-25 (US Eastern) · large files in a skill, and a pinned release (v0.17.2); 2026-12-15 · the Android build, Termux installs, FormSlot (v0.16.0)
+
+## 2026-12-25 · A large file in pieces, and a pinned release (v0.17.2)
+
+`TermuxSkills.write` splits a file's base64 text every 60,000 characters and Termux decodes each piece on its own. `Base64.DEFAULT` puts a line break after every 76 characters, so a piece did not hold whole groups of four and a file over about 44 KB failed to install. `Base64.NO_WRAP` leaves the breaks out. `CHUNK` must stay a multiple of four. The digests in the install records are of the file, not of the base64, so earlier installs are not touched.
+
+`Engine.installed` sets `behind` instead of `update` when the app is pinned, the rule the desktop has in `core/src/install.rs`.
+
+Neither was built or run on Android. The split was tried with coreutils' `base64`, the decoder Termux ships.
 
 ## 2026-12-15 · Why FormSkills on Android installs through Termux (v0.16.0)
 

@@ -378,7 +378,7 @@ function setSave(text: string, fault = false): void {
 
 async function saveNow(): Promise<void> {
   window.clearTimeout(saveTimer);
-  if (saving) await saving;
+  while (saving) await saving;
   if (!dirty || !saveTarget || !invoke) return;
   const { app, folder, path, text } = saveTarget;
   dirty = false;
@@ -515,8 +515,9 @@ editor.addEventListener("input", () => {
   window.clearTimeout(previewTimer);
   previewTimer = window.setTimeout(renderPreview, 150);
   window.clearTimeout(saveTimer);
-  saveTimer = window.setTimeout(() => void saveNow(), 800);
+  saveTimer = window.setTimeout(() => void saveNow(), 200);
 });
+editor.addEventListener("blur", () => void saveNow());
 editor.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
     e.preventDefault();
@@ -591,6 +592,25 @@ discardButton.addEventListener("click", async () => {
   }
 });
 window.addEventListener("beforeunload", () => void saveNow());
+const shell = (window as unknown as { __TAURI__?: { event?: { listen?: (name: string, fn: () => void) => Promise<unknown> } } }).__TAURI__;
+let closing = false;
+let closeWarned = false;
+// The shell closes by itself unless close_held answers it; after that only close_ready closes the window.
+async function closeWindow(): Promise<void> {
+  if (!invoke) return;
+  void invoke("close_held");
+  if (closing) return void invoke("close_ready");
+  closing = true;
+  await saveNow();
+  closing = false;
+  if (!dirty || closeWarned) return void invoke("close_ready");
+  closeWarned = true;
+  const why = "Your last changes are not saved. Copy them, or close again to quit without them.";
+  setText(status, why);
+  status.title = why;
+}
+editor.addEventListener("input", () => (closeWarned = false));
+void shell?.event?.listen?.("formskills:closing", () => void closeWindow());
 
 function currentSkill(): Skill | undefined {
   return reading ? library.get(reading.app)?.skills.find((s) => s.folder === reading?.folder) : undefined;
@@ -1236,7 +1256,7 @@ trustOpen.addEventListener("click", () => setOverlay(overlay === "trust" && !onS
 
 type Outcome = { folder: string; where: string; path: string | null; error: string | null };
 type Origin = { kind: string; app: string; version: string };
-type Installed = { target: { agent: string; project: string | null }; folder: string; origin: Origin; installed: number; path: string; where: string; state: "ok" | "modified" | "missing"; changed: string[]; update: string | null };
+type Installed = { target: { agent: string; project: string | null }; folder: string; origin: Origin; installed: number; path: string; where: string; state: "ok" | "modified" | "missing"; changed: string[]; update: string | null; behind?: string | null };
 type InstallSpec = { app: string; skill: string | null; copy: boolean; label: string };
 type ReturnTo = { kind: "skill" | "own" | "app"; app: string; folder: string; editing: boolean };
 const installPane = document.getElementById("install") as HTMLElement;
@@ -1323,7 +1343,7 @@ function originText(o: Origin): string {
 }
 
 function installedState(r: Installed): string {
-  return r.state === "missing" ? "No longer in the folder" : r.state === "modified" ? `Changed there: ${r.changed.join(", ")}` : r.update ? `Newer release ${r.update}` : "As installed";
+  return r.state === "missing" ? "No longer in the folder" : r.state === "modified" ? `Changed there: ${r.changed.join(", ")}` : r.update ? `Newer release ${r.update}` : r.behind ? `Pinned release ${r.behind}; installed from ${r.origin.version}` : "As installed";
 }
 
 function tellInstalled(rows: Installed[]): void {
@@ -1332,7 +1352,7 @@ function tellInstalled(rows: Installed[]): void {
   const byFolder = new Map<string, Installed[]>();
   for (const r of rows) byFolder.set(r.folder, [...(byFolder.get(r.folder) ?? []), r]);
   const cards = [...byFolder].map(([folder, all]) => {
-    const odd = all.find((r) => r.state !== "ok" || r.update);
+    const odd = all.find((r) => r.state !== "ok" || r.update || r.behind);
     return { folder, at: Math.max(...all.map((r) => r.installed)), where: [...new Set(all.map((r) => r.where))].join(", "), state: installedState(odd ?? all[0]), note: !!odd };
   });
   home.installed(cards.sort((a, b) => b.at - a.at));
@@ -1366,10 +1386,10 @@ async function showInstalled(): Promise<void> {
       const state = installedState(r);
       const info = el("span", "installed-info", state);
       info.title = state;
-      info.classList.toggle("is-note", r.state !== "ok" || !!r.update);
-      const update = el("button", "btn btn-small", r.state === "missing" ? "Install again" : "Update");
+      info.classList.toggle("is-note", r.state !== "ok" || !!r.update || !!r.behind);
+      const update = el("button", "btn btn-small", r.state === "missing" ? "Install again" : r.behind ? "Install pinned" : "Update");
       update.type = "button";
-      update.disabled = r.state === "modified" || (r.origin.kind === "release" && !r.update && r.state === "ok");
+      update.disabled = r.state === "modified" || (r.origin.kind === "release" && !r.update && !r.behind && r.state === "ok");
       update.title = r.state === "modified" ? "Changed there; remove it, or install again from the skill with Install anyway" : "";
       update.addEventListener("click", async () => {
         update.disabled = true;
@@ -1894,18 +1914,27 @@ async function runOne(ext: ExtensionRecord, command: string, args: unknown): Pro
 undoButton?.addEventListener("click", async () => {
   const step = lastStep;
   if (!step) return;
-  lastStep = null;
   undoButton.disabled = true;
-  try {
-    for (const undo of [...step.undo].reverse()) await undo();
-    setText(status, `Undid ${step.label} (${step.ext})`);
-    emit("document.changed", { reason: "undo" });
-  } catch (e) {
-    setText(status, `Could not undo ${step.label}: ${String(e)}`);
-  } finally {
-    undoButton.disabled = false;
+  const kept: Step["undo"] = [];
+  const faults: string[] = [];
+  for (const undo of [...step.undo].reverse()) {
+    try {
+      await undo();
+    } catch (e) {
+      kept.unshift(undo);
+      faults.push(String(e));
+    }
+  }
+  if (kept.length < step.undo.length) emit("document.changed", { reason: "undo" });
+  undoButton.disabled = false;
+  if (lastStep !== step) return;
+  step.undo = kept;
+  if (!kept.length) {
+    lastStep = null;
     show(undoButton, false);
   }
+  setText(status, kept.length ? `Could not undo all of ${step.label}: ${[...new Set(faults)].join("; ")}` : `Undid ${step.label} (${step.ext})`);
+  status.title = status.textContent ?? "";
 });
 
 const extensionsListed = initExtensions({

@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.17.1" src="https://img.shields.io/badge/version-0.17.1-eef0f4?style=flat-square">
+  <img alt="version 0.17.2" src="https://img.shields.io/badge/version-0.17.2-eef0f4?style=flat-square">
   <img alt="Rust" src="https://img.shields.io/badge/Rust-stable-B7410E?style=flat-square&logo=rust&logoColor=white">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square">
   <img alt="License: GPL-3.0-only" src="https://img.shields.io/badge/license-GPL--3.0--only-3a3a3a?style=flat-square">
-  <img alt="Status: Live - v0.17.1" src="https://img.shields.io/badge/status-Live%20--%20v0.17.1-2ea043?style=flat-square">
+  <img alt="Status: Live - v0.17.2" src="https://img.shields.io/badge/status-Live%20--%20v0.17.2-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -116,7 +116,7 @@ FormSkills has an Android build (Android 14 or newer, arm64): `setup/build_andro
 - **Trust:** the catalogue is verified with the same key model as FormPortal and formMCP, and reads never leave the skills folder.
 - **Shell and window:** a Tauri 2 shell around a vanilla TypeScript and Vite window with zero runtime dependencies, with the family's 26 themes (FORM-DARK by default), an accent colour and an interface size from 50 to 200% in Settings.
 - **Generated list:** the public apps that ship skills come from the family spec that formadaptor builds from formcompiler's registry (`./formskills apps --family PATH`).
-- **Tested:** 36 Rust tests (catalogue trust, digests, safe unpacking, the format checks, link resolution).
+- **Tested:** 38 Rust tests (catalogue trust, digests, safe unpacking, the format checks, link resolution).
 
 ## Demo
 

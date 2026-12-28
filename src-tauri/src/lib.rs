@@ -247,6 +247,14 @@ pub fn run() -> ExitCode {
         }
     });
     let builder = builder.plugin(tauri::plugin::Builder::<_, ()>::new("browser-menu").js_init_script_on_all_frames(browser_menu::FRAMES).build());
+    let builder = builder.on_window_event(|window, event| {
+        if window.label() == "main" {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                api.prevent_close();
+                chrome::hold_close(window);
+            }
+        }
+    });
     match builder.manage(Shown::default()).setup(|app| {
         let handle = app.handle().clone();
         #[cfg(target_os = "linux")]
@@ -263,7 +271,7 @@ pub fn run() -> ExitCode {
             reveal::conceal(&main);
         }
         Ok(())
-    }).on_menu_event(|app, event| chrome::forward_menu(app, event.id().as_ref())).invoke_handler(tauri::generate_handler![chrome::window_chrome, chrome::window_titlebar_set, chrome::menu_set, chrome::agents_detect, chrome::agent_start, chrome::providers_get, chrome::providers_set, chrome::provider_key_set, chrome::provider_models, chrome::assistant_send, reveal::app_ready, library, refresh, read_file, download, edits, edit_start, edit_read, edit_write, edit_seen, edit_discard, edit_download, search, check_skill, edit_check, refresh_app, pin, own_list, own_new, install_skills, installed, install_update, install_remove, extensions::extensions_list, extensions::extensions_stamp, extensions::extension_requests, extensions::extension_answer, extensions::extension_save, extensions::open_portal, notices::notices, ui_scale::ui_scale_get, ui_scale::ui_scale_set, desktop_entry_status, desktop_entry_set]).run(tauri::generate_context!()) {
+    }).on_menu_event(|app, event| chrome::forward_menu(app, event.id().as_ref())).invoke_handler(tauri::generate_handler![chrome::window_chrome, chrome::window_titlebar_set, chrome::menu_set, chrome::agents_detect, chrome::agent_start, chrome::providers_get, chrome::providers_set, chrome::provider_key_set, chrome::provider_models, chrome::assistant_send, chrome::close_ready, chrome::close_held, reveal::app_ready, library, refresh, read_file, download, edits, edit_start, edit_read, edit_write, edit_seen, edit_discard, edit_download, search, check_skill, edit_check, refresh_app, pin, own_list, own_new, install_skills, installed, install_update, install_remove, extensions::extensions_list, extensions::extensions_stamp, extensions::extension_requests, extensions::extension_answer, extensions::extension_save, extensions::open_portal, notices::notices, ui_scale::ui_scale_get, ui_scale::ui_scale_set, desktop_entry_status, desktop_entry_set]).run(tauri::generate_context!()) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("formskills: the window could not start: {e}");

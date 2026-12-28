@@ -428,5 +428,5 @@ function title(name: string): string {
 
 export function template(name: string, description: string): string {
   const said = description.split(/\s+/).filter(Boolean).join(" ").replace(/\\/g, "\\\\").replace(/"/g, "'") || "Says what this skill does and when an agent should use it, with the words a person would use.";
-  return `---\nname: ${name}\ndescription: "${said}"\n---\n\n# ${title(name)}\n\nOne paragraph: what this skill is for, and what it is not for.\n\n## When to use\n\n- The person asks for ...\n- The task involves ...\n\n## Steps\n\n1. First ...\n2. Then ...\n3. Check the result by ...\n\n## Examples\n\nInput: ...\n\nOutput: ...\n\n## Notes\n\n- Edge cases and what to do about them.\n- Keep this file under 500 lines; put long reference material in a \`references/\` file and link it.\n`;
+  return `---\nname: ${name}\ndescription: "${said}"\n---\n\n# ${title(name)}\n\nOne paragraph: what this skill is for, and what it is not for.\n\n## When to use\n\n- The person asks for ...\n- The task involves ...\n\n## Steps\n\n1. First ...\n2. Then ...\n3. Check the result by ...\n\n## Examples\n\nInput: ...\n\nOutput: ...\n\n## Notes\n\n- Edge cases and what to do about them.\n- Keep this file under 500 lines. FormSkills cannot add files to a skill; for reference files, download this one and add them in a folder of your own.\n`;
 }

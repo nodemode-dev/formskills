@@ -6,7 +6,7 @@
     "repository": "nodemode-dev/formcompiler",
     "registry_version": "0.34.1"
   },
-  "content_sha256": "157c6c83afcdd0ecb03a6530b18383e345a855b03d55de0ebbcbb29ff2e3fa6c",
+  "content_sha256": "9b1ea17f538a83880847cc5fe558454de2c84d50f5d4d344bbf6f53fb555906a",
   "apps": [
     {
       "id": "formai",
@@ -58,6 +58,35 @@
           "tabs": 0
         },
         "extensions": null
+      }
+    },
+    {
+      "id": "formanything",
+      "public": true,
+      "app": "formanything",
+      "repo": "formanything",
+      "repository": "nodemode-dev/formanything",
+      "site": "formanything",
+      "name": "FormAnything",
+      "kind": "appstudio",
+      "summary": "App studio: start a Form app from a working template, specify it clean room, check it against the Form App Contract, build it and submit it.",
+      "licence": "GPL-3.0-only",
+      "state": "live",
+      "launcher": "formanything",
+      "agents": {
+        "mcp": true,
+        "skills": ".claude/skills"
+      },
+      "release": {
+        "version": "0.14.1",
+        "tag": "v0.14.1",
+        "published": "2026-12-24T09:13:44Z",
+        "url": "https://github.com/nodemode-dev/formanything/releases/tag/v0.14.1",
+        "skills": [
+          "form-app-author",
+          "formanything-driving",
+          "formanything-harness"
+        ]
       }
     },
     {
@@ -503,14 +532,17 @@
       "launcher": "formDAM",
       "agents": {
         "mcp": false,
-        "skills": ""
+        "skills": ".claude/skills"
       },
       "release": {
-        "version": "1.34.0",
-        "tag": "v1.34.0",
-        "published": "2026-12-12T02:42:38Z",
-        "url": "https://github.com/nodemode-dev/formDAM/releases/tag/v1.34.0",
-        "skills": []
+        "version": "1.36.1",
+        "tag": "v1.36.1",
+        "published": "2026-12-24T09:13:47Z",
+        "url": "https://github.com/nodemode-dev/formDAM/releases/tag/v1.36.1",
+        "skills": [
+          "formdam-automation",
+          "formdam-skillset"
+        ]
       }
     },
     {
@@ -842,6 +874,34 @@
       }
     },
     {
+      "id": "formlingo",
+      "public": true,
+      "app": "formlingo",
+      "repo": "formlingo",
+      "repository": "nodemode-dev/formlingo",
+      "site": "formlingo",
+      "name": "FormLingo",
+      "kind": "language",
+      "summary": "Local first language learning and translator: lessons, review, speaking and an offline translator, no account.",
+      "licence": "Apache-2.0",
+      "state": "live",
+      "launcher": "formlingo",
+      "agents": {
+        "mcp": true,
+        "skills": ".claude/skills"
+      },
+      "release": {
+        "version": "0.16.1",
+        "tag": "v0.16.1",
+        "published": "2026-12-24T09:13:48Z",
+        "url": "https://github.com/nodemode-dev/formlingo/releases/tag/v0.16.1",
+        "skills": [
+          "formlingo-driving",
+          "formlingo-harness"
+        ]
+      }
+    },
+    {
       "id": "formlit",
       "public": true,
       "app": "formlit",
@@ -897,6 +957,36 @@
         "extensions": {
           "host_api": "1"
         }
+      }
+    },
+    {
+      "id": "formmark",
+      "public": true,
+      "app": "formmark",
+      "repo": "formmark",
+      "repository": "nodemode-dev/formmark",
+      "site": "formmark",
+      "name": "FormMark",
+      "kind": "studio",
+      "summary": "The icon and font studio: draw icons and glyphs on one grid, keep a searchable library, build icon sets, icon fonts and OpenType fonts.",
+      "licence": "Apache-2.0",
+      "state": "live",
+      "launcher": "formmark",
+      "agents": {
+        "mcp": true,
+        "skills": ".claude/skills"
+      },
+      "release": {
+        "version": "0.24.0",
+        "tag": "v0.24.0",
+        "published": "2026-12-25T03:56:44Z",
+        "url": "https://github.com/nodemode-dev/formmark/releases/tag/v0.24.0",
+        "skills": [
+          "formmark-driving",
+          "formmark-harness",
+          "formmark-icon-design",
+          "formmark-type-design"
+        ]
       }
     },
     {
@@ -997,14 +1087,16 @@
       "launcher": "formmorpheus",
       "agents": {
         "mcp": true,
-        "skills": ""
+        "skills": ".claude/skills"
       },
       "release": {
-        "version": "0.51.0",
-        "tag": "v0.51.0",
-        "published": "2026-12-12T02:42:11Z",
-        "url": "https://github.com/nodemode-dev/formmorpheus/releases/tag/v0.51.0",
-        "skills": []
+        "version": "1.1.3",
+        "tag": "v1.1.3",
+        "published": "2026-12-25T02:37:04Z",
+        "url": "https://github.com/nodemode-dev/formmorpheus/releases/tag/v1.1.3",
+        "skills": [
+          "formmorpheus"
+        ]
       }
     },
     {
@@ -1442,23 +1534,25 @@
       "launcher": "formskills",
       "agents": {
         "mcp": false,
-        "skills": ""
+        "skills": ".claude/skills"
       },
       "release": {
-        "version": "0.15.0",
-        "tag": "v0.15.0",
-        "published": "2026-12-12T02:42:44Z",
-        "url": "https://github.com/nodemode-dev/formskills/releases/tag/v0.15.0",
-        "skills": []
+        "version": "0.17.1",
+        "tag": "v0.17.1",
+        "published": "2026-12-24T09:13:57Z",
+        "url": "https://github.com/nodemode-dev/formskills/releases/tag/v0.17.1",
+        "skills": [
+          "formskills-packs"
+        ]
       }
     },
     {
-      "id": "formslide",
+      "id": "formdeck",
       "public": true,
       "app": "formdeck",
       "repo": "formdeck",
       "repository": "nodemode-dev/formdeck",
-      "site": "formslide",
+      "site": "formdeck",
       "name": "FormDeck",
       "kind": "slides",
       "summary": "Presentations: build slides, present and export.",
@@ -1692,14 +1786,16 @@
       "launcher": "formtray",
       "agents": {
         "mcp": false,
-        "skills": ""
+        "skills": ".claude/skills"
       },
       "release": {
-        "version": "0.20.0",
-        "tag": "v0.20.0",
-        "published": "2026-12-12T02:42:13Z",
-        "url": "https://github.com/nodemode-dev/formtray/releases/tag/v0.20.0",
-        "skills": []
+        "version": "0.22.1",
+        "tag": "v0.22.1",
+        "published": "2026-12-24T09:14:14Z",
+        "url": "https://github.com/nodemode-dev/formtray/releases/tag/v0.22.1",
+        "skills": [
+          "formtray-harness"
+        ]
       }
     },
     {

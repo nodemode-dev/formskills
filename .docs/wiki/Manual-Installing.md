@@ -23,7 +23,7 @@ Cursor also reads the Claude Code and Codex folders, so a skill installed for th
 
 ## Installed
 
-Skills > Installed lists everything FormSkills put in an agent's folder, with its state: up to date, a newer release available, changed by hand, or missing. Update installs the current source again; Remove takes it out.
+Skills > Installed lists everything FormSkills put in an agent's folder, with its state: up to date, a newer release available, changed by hand, or missing. Update installs the current source again; Remove takes it out. When you keep an app on an earlier release, a skill installed from another one says which release is pinned and where it came from, and the button reads Install pinned.
 
 ## What FormSkills will not do
 

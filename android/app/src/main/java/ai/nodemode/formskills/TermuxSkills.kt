@@ -26,6 +26,7 @@ class TermuxSkills(context: Context) {
         const val ACTION = "com.termux.RUN_COMMAND"
         const val PREFIX = "/data/data/com.termux/files/usr"
         const val HOME = "/data/data/com.termux/files/home"
+        // Must stay a multiple of 4: each base64 piece is decoded on its own.
         private const val CHUNK = 60_000
         private const val WAIT_SECONDS = 90L
         val AGENT_DIRS = linkedMapOf("claude" to ".claude/skills", "codex" to ".agents/skills", "grok" to ".grok/skills")
@@ -208,7 +209,7 @@ class TermuxSkills(context: Context) {
         val batches = mutableListOf(StringBuilder("set -e\nmkdir -p ${quote(rootPath)}\nrm -rf ${quote(part)}\nmkdir -p ${quote(part)}\n"))
         for (f in files) {
             val target = "$part/${f.path}"
-            val text = Base64.encodeToString(f.bytes, Base64.DEFAULT)
+            val text = Base64.encodeToString(f.bytes, Base64.NO_WRAP)
             var at = 0
             var first = true
             do {
