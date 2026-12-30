@@ -125,6 +125,21 @@ Open [`demo/index.html`](demo/index.html) in a browser, from `file://` or any st
 - [`demos/author/index.html`](demos/author/index.html): write a skill, fix what Check reports as you type, edit a copy of a released skill beside its original, package it as a zip.
 - [`demos/install/index.html`](demos/install/index.html): install into Claude Code, Codex and Cursor, read what an update changes file by file, pin a release, read what Trust promises.
 
+<!-- formbench:start -->
+## FormBench
+
+<p>
+  <a href="https://formai.tools/benchmarks/formskills/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://formai.tools/benchmarks/formskills/score-dark.svg">
+      <img src="https://formai.tools/benchmarks/formskills/score.svg" alt="FormSkills's current FormBench scores: Parity and Beyond" width="720">
+    </picture>
+  </a>
+</p>
+
+How FormSkills compares with what it replaces and with its open rivals, check by check: [formai.tools/benchmarks/formskills](https://formai.tools/benchmarks/formskills/). The picture always shows the newest scores.
+<!-- formbench:end -->
+
 ## Download
 
 | Platform | Download | Release |
